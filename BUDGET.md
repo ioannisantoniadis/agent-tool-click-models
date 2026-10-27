@@ -5,6 +5,7 @@ the author approved in `STATUS.md`, never beyond its limit. Record spend as it h
 
 | Experiment | Gate id | Planned (GPU-hours or API $) | Approved limit | Spent so far | Notes |
 |---|---|---|---|---|---|
-| Minimal experiment | | | | | |
-| Full study | | | | | |
+| Pilot (E0, M0) | pilot-api (requested) | ~$21 API (see STATUS.md) | not yet approved | $0 | |
+| Minimal experiment (E1, M2) | | ~$130 (paper estimate) | | $0 | |
+| Full study | | | | $0 | |
 | **Total** | | | | | |
