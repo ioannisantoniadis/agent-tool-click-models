@@ -1,0 +1,18 @@
+[project]
+name = "agent-tool-click-models"
+version = "0.1.0"
+description = "Click models for how LLM agents pick tools from a ranked list"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "statsmodels>=0.14",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
