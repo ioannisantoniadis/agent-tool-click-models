@@ -18,9 +18,24 @@ The rules below protect the result. Follow them even when it's inconvenient.
 4. **Log every run** in `experiments/LOG.md`: date, git commit, script and arguments, model and data
    versions, seed, hardware, wall-clock time, cost, and where the outputs are. Failed and abandoned
    runs too.
-5. **Track the budget** in `BUDGET.md`: planned against spent, per experiment. Stop and ask the author
-   before going more than 20% over.
+5. **Track the budget** in `BUDGET.md`: planned, approved limit and spent, per experiment. Spending
+   happens only under an approved gate (below) and never beyond its limit.
 6. **Report what happened, including nulls.** A refuted hypothesis is a result. Don't change the
    analysis after seeing the data to rescue it; if you explore, label it exploratory.
 7. Keep `STATUS.md` current; its front matter is how the garden follows this project. Don't push to
    other repos, submit, or post preprints unless the author asks.
+
+## Gates: ask before spending
+
+Anything that spends money or is heavy needs the author's approval first: paid API calls, GPU time,
+downloads over 5 GB, new accounts or API keys, contacting people, publishing. Before such a step, add a
+request under `needs` in `STATUS.md` (an id, what it is, the estimated cost and how you worked it out, a
+recommended hard limit, and cheaper options), commit, and stop there; work on anything else that isn't
+gated. Continue only once its id appears under `approved`. Never exceed the approved limit. Enforce it in
+code as well (estimate before starting, stop at the limit) and record actual spend in `BUDGET.md`.
+
+For GPU work, use the provider's API with the author's prepaid credit as the hard ceiling, and also stop
+each run at the approved runtime: compute the maximum cost (rate × hours) before starting, set the
+instance to terminate at that time, and terminate it in a `finally` block. Never leave an instance
+running. For paid model APIs, use the key the author provides for this project, and count calls and
+tokens against the approved limit as you go.
