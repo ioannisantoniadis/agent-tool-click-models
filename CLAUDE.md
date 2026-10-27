@@ -28,11 +28,14 @@ The rules below protect the result. Follow them even when it's inconvenient.
 ## Gates: ask before spending
 
 Anything that spends money or is heavy needs the author's approval first: paid API calls, GPU time,
-downloads over 5 GB, new accounts or API keys, contacting people, publishing. Before such a step, add a
-request under `needs` in `STATUS.md` (an id, what it is, the estimated cost and how you worked it out, a
-recommended hard limit, and cheaper options), commit, and stop there; work on anything else that isn't
-gated. Continue only once its id appears under `approved`. Never exceed the approved limit. Enforce it in
-code as well (estimate before starting, stop at the limit) and record actual spend in `BUDGET.md`.
+downloads over 5 GB, new accounts or API keys, contacting people, publishing. Before such a step, add
+a request under `needs` in `STATUS.md` (an id, what it is, the estimated cost and how you worked it
+out, a recommended hard limit, and cheaper options), commit, and stop there; work on anything else
+that isn't gated. Continue only once its id appears under `approved`. Never add, change or remove
+entries under `approved`: only the author approves (by editing it, or by telling Claude in a session,
+which commits as the author). The garden reports who committed every new approval, and one committed
+by you is flagged as not the author's. Never exceed the approved limit. Enforce it in code as well
+(estimate before starting, stop at the limit) and record actual spend in `BUDGET.md`.
 
 For GPU work, use the provider's API with the author's prepaid credit as the hard ceiling, and also stop
 each run at the approved runtime: compute the maximum cost (rate × hours) before starting, set the
