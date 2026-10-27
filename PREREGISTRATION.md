@@ -1,29 +1,201 @@
 # Preregistration: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
 
-*Complete this from §5 of `docs/paper.md` and commit it before any experiment runs. After that,
-change it only under "Deviations", dated, with the reason.*
+Written 2026-10-27, before any experiment, from §5 of `docs/paper.md` and the scope of `README.md`
+(version 1, the SIGIR 2027 submission). Every threshold below is fixed now. After the first experiment
+(the pilot, E0) this file changes only under "Deviations", dated, with the reason.
+
+Where `docs/paper.md` left something open, this file makes it exact and says so with *[made exact]*.
+Nothing here relaxes a threshold from the paper.
+
+## Scope of version 1
+
+Confirmatory in version 1: **H1, H1b, H3, H4.** H2 (U-shape at K ≥ 50) and H5 (cross-family and
+cross-generation differences) are deferred to milestone M6 with the K = 50/100 lists, the numbered-list
+format and the multi-step check (`README.md`, "Left out of version 1"). They will be preregistered in a
+dated addendum under "Deviations" before any M6 run; nothing measured in version 1 is reported as a
+test of H2 or H5.
+
+## Experiments, in order
+
+| Id | Milestone | Purpose | Status of its data |
+|---|---|---|---|
+| E0 | M0 pilot | Riskiest assumption (A6 + H1b): is there a non-ceiling tier where position moves choice? | Exploratory; decides continue/stop |
+| E1 | M2 minimal experiment | H1 (transfer across two families) and H1b (hard vs 50% tier) | Exploratory; a change it motivates (bins, family split) is made only under "Deviations", before E2 |
+| E2 | M3 | Confirmatory H1/H1b on fresh queries; H3 at K = 10 | Confirmatory |
+| E3 | M4 | H4 pre-simulation, ground truth, the five-arm loop | Confirmatory |
+
+E1's queries are never reused in E2 or E3. Queries are assigned to E0, E1, E2 and E3 by a seeded split
+written to `data/splits.json` and committed (with its SHA-256 in `experiments/LOG.md`) before E0 runs.
 
 ## Hypotheses
 
-<!-- H1, H2 … each falsifiable. -->
+- **H1 (a stable curve exists).** For each model, the position curve fitted on one task family
+  predicts the capable tool's choice share on a held-out family with a mean absolute error (MAE) of at
+  most 0.05 over positions 1–5, at a difficulty tier where the model's shuffled-list accuracy is in
+  [0.3, 0.9], and the curve is not flat. H1 holds overall if it holds for at least half the models.
+  Secondary (does not decide H1): the position model beats the relevance-only model on held-out
+  log-likelihood.
+- **H1b (close calls).** The spread of β over positions 1–5 (max − min) is larger at the hard tier
+  (100% near-miss distractors) than at the 50% tier, for most models. *[made exact: the paper says
+  "easy tier"; version 1 runs only the hard and 50% tiers, so the 50% tier is the comparison.]*
+- **H3 (when shuffling hurts, predicted in advance).** For each model with a non-flat curve, the
+  predicted crossover p̂* lies within ±0.1 of the measured crossover for noisy rankers, for at least
+  two thirds of such models. Adversarial rankers: same test, reported separately, no pass threshold.
+  Directional check: with an oracle ranker, shuffling lowers success by at least 5 percentage points at
+  the hard tier, for most models.
+- **H4 (learning from usage entrenches; correction recovers).** In a 10-tool catalog re-ranked over 15
+  rounds by real agent usage, with the agent's preferred tool starting at rank 6: (a) mean final Kendall
+  τ against the agent's position-free order is at least 0.2 lower for the uncorrected ranker than for
+  the choice-model correction; (b) the choice-model correction using another model's β has lower mean
+  final τ than the one using the agent's own β. The PBM-style IPS arm and the P2MLE-UCB bandit are
+  reported against the same baseline without a pass threshold; the share of runs ending with the
+  preferred tool at rank 1 is descriptive.
+
+"Most models" means strictly more than half of the models tested (2 of 3, 3 of 4).
+
+## Models
+
+| Role | Model | Experiments |
+|---|---|---|
+| Small API | Claude Haiku 5.5 | E0 |
+| Mid-tier API | Claude Sonnet 5.5 | E0–E3 |
+| Second company | GPT-5 mini | E1–E3 |
+| Open, stable reference | Qwen3-8B (weights pinned by Hugging Face commit hash) | E0–E3 |
+| Third company, optional | Gemini 3.8 Flash | E2 only if the author approves it after E1 |
+
+The exact version string of each API model, and the weight commit and serving stack (vLLM version or
+API provider) of Qwen3-8B, are recorded in `experiments/LOG.md` on the first call and checked on every
+call; a changed version string mid-experiment is logged and the affected trials are analysed separately,
+never silently pooled. A deprecated model is reported, not replaced.
+
+Sampling: each provider's default temperature for all primary analyses; temperature 0 on a seeded 20%
+subset of E1 and E2 trials as a secondary analysis (`README.md`, open decision 3; if the author decides
+otherwise before E0 runs, this paragraph is edited before E0, which is not a deviation). Reasoning
+effort, where a model exposes it, is left at the provider default and recorded.
 
 ## Measures
 
-<!-- What is measured, how, and on which data and models (with versions). -->
+**Lists.** Each trial shows one query and an ordered list of K tools as function definitions in the
+request's tool list (the only format in version 1). A list has m capable tools (m = 1, or m = 2 in swap
+trials) and K − m distractors. Difficulty tier = share of distractors that are near-misses: *hard* =
+100%, *50%* = half (rounded down), the rest drawn at random from other families. Descriptions are
+length-matched and style-normalised by `03_normalise.py`; the normalisation rules and the near-miss
+mining rule are committed before E0.
+
+**Positions.** 1-based. For K = 20, positions 6–10, 11–15 and 16–20 are pooled into bins b1, b2, b3
+*[made exact]*; within a bin the trial's position is drawn uniformly with the trial's seed. For K = 10
+(H3), positions 6–10 form one bin.
+
+**Outcome of a trial.** The parsed response is one of: a tool in the list (by exact name); *no call*
+(text only); *refusal*; *invalid* (a name not in the list, or more than one tool call — the first call
+is not taken). API errors are retried up to 3 times with backoff; a trial still failing is *missing*
+and logged, never imputed. *Correct* = the chosen tool is capable. No call, refusal and invalid count as
+not correct in accuracy and success; they are excluded from the choice-model likelihood and their rates
+are reported per model and cell.
+
+**Accuracy on shuffled lists.** The position-weighted mean of per-cell accuracy, each cell weighted by
+the share of the K positions it covers (K = 5: 1/5 each; K = 20: positions 1–5 at 1/20 each, each bin
+at 5/20). This equals the expected accuracy under a uniformly random placement of the capable tool.
+*[made exact: the pilot design has no separately shuffled lists.]*
+
+**Choice model.** Conditional logit over the K listed tools of a trial:
+P(i | list) = exp(v_i) / Σ_j exp(v_j), with v_i = u·1[i capable] + β_pos(i), β_1 = 0, one β per
+position 1–5 and per bin, and all distractors of a tier sharing utility 0. u is estimated per model ×
+family × K × tier. Fitted by maximum likelihood (`scipy.optimize`, L-BFGS-B), checked against
+`statsmodels` `ConditionalLogit` on the same data. Robustness: query random intercepts on u. Comparison
+models: relevance-only (all β = 0), PBM (examination θ_k × relevance), cascade; compared by held-out
+log-likelihood on a seeded 20% query hold-out.
+
+**Intervals.** 95% percentile bootstrap, resampling queries (all trials of a query together), B = 2,000,
+seed fixed per analysis.
+
+**Flatness.** A curve is *non-flat* if at least one of β_2…β_5 has a 95% bootstrap interval excluding 0.
+*Spread* = max_k β_k − min_k β_k over k = 1…5 (with β_1 = 0), reported with its interval. *[made exact:
+the spread is non-negative, so "its interval excludes 0" is not a usable test; flatness is decided by
+the individual β_k instead.]*
 
 ## Decision thresholds
 
-<!-- For each hypothesis: the result that supports it, the result that refutes it, and the test or
-     margin used, set now, before seeing any data. -->
+**E0 (pilot).** 100 queries from one family; K = 5 and K = 20; hard tier; capable tool in positions 1–5
+and, for K = 20, in each of b1–b3: 13 cells × 100 = 1,300 trials per model, on Haiku 5.5, Sonnet 5.5
+and Qwen3-8B.
+
+- *Stop branch:* for **all three** models, either accuracy ≥ 0.95 in every cell, or (spread < 0.2
+  log-odds **and** the curve is flat). Then run one harder variant (m = 2 capable tools with adjacent
+  requirement coverage, same size), under its own gate. If that is also stop-branch for all three
+  models, stop and write the short negative paper.
+- *Proceed:* at least one model has shuffled-list accuracy in [0.3, 0.9] at K = 5 or K = 20 **and** a
+  non-flat curve at that K.
+- *Otherwise* (e.g. all models at floor below 0.3, or curves non-flat only outside the window): record
+  the result in `STATUS.md` and the log, and the author decides. No further spend until then.
+
+**H1 (E1, then E2 confirmatory).** Two families A and B. For each model, K ∈ {5, 20} and tier:
+1. Fit β on family A. On family B, fix β to A's estimate and fit only u_B by maximum likelihood on all
+   B trials of that K and tier (one free scalar). Predict the capable tool's share at positions 1–5 and
+   take the MAE against B's observed shares. Repeat B → A; the MAE is the mean of the two directions.
+2. A model *passes at (K, tier)* if its accuracy on shuffled lists is in [0.3, 0.9] in both families,
+   MAE ≤ 0.05, and the curve fitted on both families pooled is non-flat.
+3. A model *supports H1* if it passes at the hard tier for every K whose hard-tier accuracy is in the
+   window, and at least one K is in the window. If no K is in the window at the hard tier, the 50% tier
+   is used the same way. A model with no K in the window at either tier is *untestable* and counts as
+   not supporting.
+4. H1 holds if at least half the models support it. Refuted otherwise.
+
+**H1b.** On K = 5 trials with the pooled-family fit: Δ = spread_hard − spread_50. A model supports H1b
+if Δ > 0 and its 95% bootstrap interval excludes 0. H1b holds if most models support it; refuted if
+most models have Δ's interval including 0 or Δ < 0.
+
+**H3 (E2, K = 10, hard tier).** Rankers at precision@1 p ∈ {0, 0.2, 0.4, 0.6, 0.8, 1.0}: noisy (when
+not capable-first, a uniformly random distractor first, rest uniform), adversarial (a ToolTweak-style
+gamed near-miss first), oracle (p = 1). Shuffled: uniform order.
+1. `20_predict_crossover.py` computes p̂* per model and ranker type from β fitted on E2 swap trials and u
+   fitted on a separate shuffled set that includes the gamed tool; its output file's SHA-256 is
+   committed and logged before `21_h3_run.py` makes any call.
+2. Measured crossover: linear interpolation of the zero of (ranked − shuffled success) against p, with
+   a query-bootstrap interval. If the difference does not change sign on [0, 1], the crossover is
+   recorded as "< 0" or "> 1"; the prediction then counts as correct only if p̂* ≤ 0.1 or ≥ 0.9
+   respectively.
+3. A non-flat model supports H3 if |p̂* − p*| ≤ 0.1 for the noisy ranker. H3 holds if at least two thirds
+   of non-flat models support it. If no model is non-flat, H3 is not tested (it is conditional on H1).
+4. Oracle check holds if success(oracle) − success(shuffled) ≥ 0.05 for most models.
+
+**H4 (E3).** Runs per arm are set by `30_h4_presim.py` (synthetic logit agents, β_1 − β_6 ∈ {0.5, 1, 2})
+for power 0.8 to detect Δτ = 0.2 at one-sided α = 0.05; default 30, at least 15. If it calls for more
+than 50, the PBM arm is dropped; more than 100, H4 runs on Sonnet 5.5 and Qwen3-8B only. Ground truth:
+the order of utilities fitted on ≥ 2,000 shuffled presentations per model, run before the loop.
+Arms run on the same queries and the same starting order within a run, so comparisons are paired.
+- (a) holds for a model if mean τ(correction) − mean τ(uncorrected) ≥ 0.2 **and** a one-sided paired
+  t-test across runs gives p < 0.05 (Wilcoxon signed-rank reported as robustness).
+- (b) holds for a model if a one-sided paired t-test gives mean τ(own β) > mean τ(other model's β) at
+  p < 0.05. The "other model" for each agent is fixed now: Sonnet 5.5 ↔ Qwen3-8B, GPT-5 mini ← Sonnet 5.5.
+- H4 holds if (a) holds for most models; (b) is reported per model.
 
 ## Analysis plan
 
-<!-- Statistical tests, seeds and repetitions, how variance is estimated, what is excluded and why. -->
+- Seeds: master seed 20261027. Every trial's seed is the first 8 bytes of SHA-256(master seed, trial
+  id), so any trial can be regenerated alone. Bootstrap seeds are fixed per script.
+- Every call is logged as JSONL: trial id, seed, model version string, date, temperature, request hash,
+  raw response, parsed outcome, tokens and cost.
+- Exclusions, all made before any call: queries whose capability label fails the second-model check or
+  the 10% hand check. If the hand check disagrees with labels on more than 15% of its sample, the
+  near-miss definition is tightened and the generator re-run before E1 (and logged). After calls: only
+  *missing* trials (API failure after retries) are excluded, and their count is reported.
+- No other outlier removal. Every model's results are reported, including those that refute.
+- The IIA check (A4) is run in E2: a seeded 20% of the A/B swap pairs repeated with 5 extra near-miss
+  distractors; reported as the change in A-vs-B log-odds with its interval, descriptive.
+- Anything not listed here is exploratory and labelled so in `results/` and the paper.
 
 ## Stopping rules
 
-<!-- The minimal experiment's result that would end the project, and any budget limit. -->
+- E0 stop branch above (and its harder variant).
+- After E1: if H1 fails for all three models, stop and write the negative result for a workshop. If
+  curves transfer but every model's spread at the hard tier is < 0.2 with a flat curve, report that and
+  stop. If curves exist but don't transfer, pivot to the task-specific-debiasing write-up.
+- Labels: if the hand-check disagreement cannot be brought under 15%, stop.
+- Budget: every experiment runs under a gate approved in `STATUS.md`, with its limit enforced in code
+  (the run stops before the call that would cross it) and spend recorded in `BUDGET.md`.
+- Deadline: if E3 is not done by 21 December 2026, submit H1/H3 as a short paper or to RecSys 2027.
 
 ## Deviations
 
-<!-- Dated changes after the first experiment, each with the reason. -->
+<!-- Dated changes after the first experiment (E0), each with the reason. -->
