@@ -70,6 +70,24 @@ The author approves by adding the id to `approved` with the limit they chose (or
 in a session): `approved: [{id: pilot-api, limit: $25, date: 2026-10-28}]`. Work under a gate starts
 only once it is approved, never exceeds the approved limit, and records its spend in `BUDGET.md`.
 
+## Execution agent
+
+What works on this repo automatically, as set up on 2026-10-27. Update this section when any of it
+changes, so it's always clear what runs here and with what access.
+
+| | |
+|---|---|
+| What | a scheduled task (cloud routine) running Claude Code in Anthropic's cloud |
+| Where to see, pause or delete it | [claude.ai/code/routines/trig_01VPHUTCm6nwV7UGk9HPCtkf](https://claude.ai/code/routines/trig_01VPHUTCm6nwV7UGk9HPCtkf) |
+| When | daily at 03:00 UTC |
+| Model | Claude Opus 5.5, on the author's Claude subscription (counts against its usage limits) |
+| Instructions | follow `CLAUDE.md`; do the next ungated step of the plan; raise gates under `needs`; update this file; push |
+| Tools | Bash, Read, Write, Edit, Glob, Grep, WebSearch, WebFetch; no MCP connectors |
+| Environment | the account's `Default` cloud environment (shared with the other spin-off's agent) |
+| Network | the environment's default policy: `arxiv.org` and `huggingface.co` were found blocked on 2026-10-28 (see the Log) |
+| Secrets | none yet; a key is added only when a gate is approved (see `docs/spending-gates.md` in the idea garden) |
+| Pushes | straight to `main`, as `Claude <noreply@anthropic.com>`; review its commits there |
+
 ## Log
 
 - 2026-10-27: spun off from the idea garden (https://github.com/ioannisantoniadis/idea-garden/tree/main/ideas/human/2026-10-26-position-bias-agent-tool-selection).
@@ -86,3 +104,4 @@ only once it is approved, never exceeds the approved limit, and records its spen
   BiasBusters/ToolBench is reachable but unlicensed. Gate `data-source` ($0, a decision) requested;
   `pilot-api` still waiting and no OPENROUTER_API_KEY is set. Next: `01_fetch.py` and a BiasBusters
   catalog with TF-IDF near-misses (if the author agrees), then the harness with a mocked-provider dry run.
+- 2026-10-28: recorded the execution agent's setup above (by the author, via Claude in a session).
