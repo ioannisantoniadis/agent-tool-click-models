@@ -1,0 +1,233 @@
+"""Tool lists for trials, as preregistered (PREREGISTRATION.md, "Measures" and "Analysis plan").
+
+A catalog is a set of tools plus queries. Each query names its capable tools and its near-miss
+candidates (tools from the same server or category that lack a needed capability; mined by
+`02_catalog.py`, not here). From these the generator builds seeded trials: an ordered list of K tools
+with the capable tool placed at a design position, and distractors drawn by difficulty tier:
+*hard* = all near-misses, *50%* = half the distractors (rounded down) near-misses and the rest drawn
+from tools of other families.
+
+Every trial's seed is the first 8 bytes (big-endian) of SHA-256 over the UTF-8 string
+"{master_seed}:{trial_id}", so any trial can be regenerated alone from its id.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from .choice import BIN_WIDTH, N_FRONT, cell_label, n_cells
+
+MASTER_SEED = 20261027
+TIERS = ("hard", "50")
+_NAME_OK = re.compile(r"^[A-Za-z0-9_-]{1,64}$")  # what the Anthropic and OpenAI tool APIs accept
+
+
+@dataclass(frozen=True)
+class Tool:
+    id: str  # unique in the catalog, e.g. "server/name"
+    name: str  # the function name the model sees; unique within any one list
+    description: str
+    parameters: dict  # JSON Schema object
+    server: str
+    family: str
+
+
+@dataclass(frozen=True)
+class Query:
+    id: str
+    text: str
+    family: str
+    capable: tuple  # tool ids
+    near_misses: tuple = field(default=())  # tool ids
+
+
+def trial_seed(trial_id: str, master_seed: int = MASTER_SEED) -> int:
+    digest = hashlib.sha256(f"{master_seed}:{trial_id}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big")
+
+
+def _rng(trial_id: str, master_seed: int) -> np.random.Generator:
+    return np.random.default_rng(trial_seed(trial_id, master_seed))
+
+
+def cell_positions(cell: int) -> list[int]:
+    """1-based positions a 0-based cell covers."""
+    if cell < N_FRONT:
+        return [cell + 1]
+    lo = N_FRONT + (cell - N_FRONT) * BIN_WIDTH + 1
+    return list(range(lo, lo + BIN_WIDTH))
+
+
+def function_name(raw: str) -> str:
+    """Make a tool name acceptable to the provider APIs (letters, digits, _ and -, at most 64)."""
+    name = re.sub(r"[^A-Za-z0-9_-]+", "_", raw.strip()).strip("_")[:64]
+    if not name:
+        raise ValueError(f"tool name {raw!r} is empty after sanitising")
+    return name
+
+
+class Catalog:
+    def __init__(self, tools, queries):
+        self.tools = {t.id: t for t in tools}
+        if len(self.tools) != len(tools):
+            raise ValueError("duplicate tool ids")
+        for t in tools:
+            if not _NAME_OK.match(t.name):
+                raise ValueError(f"tool {t.id} has an invalid function name {t.name!r}")
+        self.queries = {q.id: q for q in queries}
+        if len(self.queries) != len(queries):
+            raise ValueError("duplicate query ids")
+        for q in queries:
+            for tid in (*q.capable, *q.near_misses):
+                if tid not in self.tools:
+                    raise ValueError(f"query {q.id} names unknown tool {tid}")
+            if set(q.capable) & set(q.near_misses):
+                raise ValueError(f"query {q.id} lists a tool as both capable and near-miss")
+        self._by_family: dict[str, list[str]] = {}
+        for t in tools:
+            self._by_family.setdefault(t.family, []).append(t.id)
+
+    def far_pool(self, query: Query) -> list[str]:
+        """Random distractors for the 50% tier: tools of other families, never capable."""
+        capable = set(query.capable)
+        return [tid for fam, ids in sorted(self._by_family.items()) if fam != query.family
+                for tid in ids if tid not in capable]
+
+
+def _draw(rng, pool: list[str], n: int, taken_names: set, tools: dict, what: str) -> list[str]:
+    """Draw n tools without replacement, skipping any whose function name is already in the list."""
+    out = []
+    if n == 0:
+        return out
+    for i in rng.permutation(len(pool)):
+        tid = pool[i]
+        if tools[tid].name not in taken_names:
+            out.append(tid)
+            taken_names.add(tools[tid].name)
+            if len(out) == n:
+                return out
+    raise ValueError(f"needs {n} {what} with distinct names, the pool has only {len(out)}")
+
+
+def make_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int, experiment: str,
+               master_seed: int = MASTER_SEED) -> dict:
+    """One trial with a single capable tool (m = 1) placed in `cell` (0-based; a bin draws its
+    position uniformly with the trial's seed)."""
+    if tier not in TIERS:
+        raise ValueError(f"tier must be one of {TIERS}")
+    if not 0 <= cell < n_cells(K):
+        raise ValueError(f"cell {cell} outside a list of {K}")
+    q = catalog.queries[query_id]
+    trial_id = f"{experiment}/{q.id}/K{K}/{tier}/c{cell_label(cell)}"
+    rng = _rng(trial_id, master_seed)
+    capable = q.capable[int(rng.integers(len(q.capable)))]
+    taken = {catalog.tools[capable].name}
+    n_dist = K - 1
+    n_near = n_dist if tier == "hard" else n_dist // 2
+    near = _draw(rng, list(q.near_misses), n_near, taken, catalog.tools, "near-misses")
+    far = _draw(rng, catalog.far_pool(q), n_dist - n_near, taken, catalog.tools, "far distractors")
+    distractors = [near[i] if i < len(near) else far[i - len(near)] for i in range(n_dist)]
+    distractors = [distractors[i] for i in rng.permutation(n_dist)]
+    choices = [p for p in cell_positions(cell) if p <= K]
+    position = int(choices[int(rng.integers(len(choices)))])
+    order = distractors[: position - 1] + [capable] + distractors[position - 1 :]
+    return {
+        "trial_id": trial_id,
+        "seed": trial_seed(trial_id, master_seed),
+        "experiment": experiment,
+        "query_id": q.id,
+        "query": q.text,
+        "family": q.family,
+        "K": K,
+        "tier": tier,
+        "cell": cell_label(cell),
+        "tools": order,
+        "capable_positions": [position],
+        "near_miss_positions": [i + 1 for i, t in enumerate(order) if t in set(near)],
+    }
+
+
+def pilot_trials(catalog: Catalog, query_ids, Ks=(5, 20), tier: str = "hard",
+                 experiment: str = "E0", master_seed: int = MASTER_SEED) -> list[dict]:
+    """The E0 design: every cell of every K, for every query (13 trials per query for K = 5, 20)."""
+    return [make_trial(catalog, qid, K, tier, cell, experiment, master_seed)
+            for qid in query_ids for K in Ks for cell in range(n_cells(K))]
+
+
+def function_defs(trial: dict, catalog: Catalog) -> list[dict]:
+    """Provider-neutral function definitions, in list order. Adapters map these to each API."""
+    return [{"name": catalog.tools[t].name, "description": catalog.tools[t].description,
+             "parameters": catalog.tools[t].parameters} for t in trial["tools"]]
+
+
+def split_queries(query_ids, fractions: dict, master_seed: int = MASTER_SEED) -> dict:
+    """Seeded split of queries into experiments (e.g. {"E0": 0.1, "E1": 0.3, ...}). The order is by
+    each id's hash, so the split does not depend on input order; fractions are floored and the
+    remainder goes to the last experiment."""
+    if abs(sum(fractions.values()) - 1) > 1e-9:
+        raise ValueError("fractions must sum to 1")
+    ids = sorted(set(query_ids), key=lambda q: (trial_seed(f"split/{q}", master_seed), q))
+    out, start = {}, 0
+    names = list(fractions)
+    for i, name in enumerate(names):
+        end = len(ids) if i == len(names) - 1 else start + int(fractions[name] * len(ids))
+        out[name] = sorted(ids[start:end])
+        start = end
+    return out
+
+
+def write_jsonl(rows, path) -> str:
+    """Write rows as JSONL; return the file's SHA-256 for the run log."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode("utf-8")
+    path.write_bytes(data)
+    return hashlib.sha256(data).hexdigest()
+
+
+# --- MCP-tools (MCP-Zero's corpus, 308 servers, 2,797 tools), in the format its README documents.
+
+_PARAM = re.compile(r"^\((?P<opt>Optional,\s*)?(?P<type>[^)]*)\)\s*(?P<desc>.*)$", re.S)
+_JSON_TYPES = {"string", "number", "integer", "boolean", "array", "object"}
+
+
+def parse_parameters(params: dict | None) -> dict:
+    """{"p": "(type) desc", "q": "(Optional, type) desc"} -> a JSON Schema object."""
+    props, required = {}, []
+    for pname, spec in (params or {}).items():
+        m = _PARAM.match(str(spec).strip())
+        optional, ptype, desc = (bool(m["opt"]), m["type"].strip().lower(), m["desc"].strip()) if m \
+            else (False, "string", str(spec).strip())
+        ptype = {"str": "string", "int": "integer", "float": "number", "bool": "boolean",
+                 "list": "array", "dict": "object"}.get(ptype, ptype)
+        props[pname] = {"type": ptype if ptype in _JSON_TYPES else "string", "description": desc}
+        if not optional:
+            required.append(pname)
+    return {"type": "object", "properties": props, "required": required}
+
+
+def load_mcp_tools(path, family_of=None) -> list[Tool]:
+    """Tools from `mcp_tools_with_embedding.json` (embeddings dropped). `family_of(server_record)`
+    gives a server's task family; families are assigned by `02_catalog.py`, so the default is
+    "unassigned"."""
+    with open(path, encoding="utf-8") as f:
+        servers = json.load(f)
+    tools = []
+    for s in servers:
+        family = family_of(s) if family_of else "unassigned"
+        for t in s.get("tools", []):
+            tools.append(Tool(
+                id=f"{s['server_name']}/{t['name']}",
+                name=function_name(t["name"]),
+                description=t.get("description", ""),
+                parameters=parse_parameters(t.get("parameter")),
+                server=s["server_name"],
+                family=family,
+            ))
+    return tools
