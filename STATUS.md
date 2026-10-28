@@ -84,9 +84,9 @@ changes, so it's always clear what runs here and with what access.
 | Model | Claude Opus 5.5, on the author's Claude subscription (counts against its usage limits) |
 | Instructions | follow `CLAUDE.md`; do the next ungated step of the plan; raise gates under `needs`; update this file; push |
 | Tools | Bash, Read, Write, Edit, Glob, Grep, WebSearch, WebFetch; no MCP connectors |
-| Environment | the account's `Default` cloud environment (shared with the other spin-off's agent) |
-| Network | the environment's default policy: `arxiv.org` and `huggingface.co` were found blocked on 2026-10-28 (see the Log) |
-| Secrets | none yet; a key is added only when a gate is approved (see `docs/spending-gates.md` in the idea garden) |
+| Environment | its own cloud environment, `agent-tool-click-models` (since 2026-10-28; until then the shared `Default`) |
+| Network | *Limited*, with package managers allowed, plus `pypi.org`, `files.pythonhosted.org`, `raw.githubusercontent.com`, `arxiv.org`, `huggingface.co`, `cdn-lfs.huggingface.co`; GitHub and Anthropic's API are always reachable |
+| Secrets | none yet. A key is added only when a gate is approved, as a network secret on this environment, so the agent never sees it (see `docs/spending-gates.md` in the idea garden) |
 | Pushes | straight to `main`, as `Claude <noreply@anthropic.com>`; review its commits there |
 
 ## Log
@@ -107,3 +107,4 @@ changes, so it's always clear what runs here and with what access.
   catalog with TF-IDF near-misses (if the author agrees), then the harness with a mocked-provider dry run.
 - 2026-10-28: recorded the execution agent's setup above (by the author, via Claude in a session).
 - 2026-10-28: the author decided `data-source`: option (a), BiasBusters/ToolBench (recorded by Claude in a session at the author's request). The paid requests (`pilot-api`) wait for the author.
+- 2026-10-28: the agent moved to its own cloud environment, with arXiv and Hugging Face reachable; its instructions now say keys arrive as network secrets, never as environment variables (by the author, via Claude in a session).
