@@ -1,0 +1,775 @@
+{
+ "source": {
+  "repo": "https://github.com/thierry123454/tool-selection-bias",
+  "commit": "bdebc4ae796509222be24c7e985ebe183aa280f0"
+ },
+ "rule": "src/clickmodels/biasbusters.py (module docstring), N_NEAR=30",
+ "capable": {
+  "c1": [
+   "Mapping/Geocode - Forward and Reverse/Forward geocode",
+   "Tools/Geolocate/GET coordinates",
+   "Mapping/TrueWay Geocoding/Geocode",
+   "Location/Geokeo Forward Geocoding/search.php",
+   "Mapping/Address Normalization and Geocoding/Geocoding"
+  ],
+  "c2": [
+   "Mapping/Geocode - Forward and Reverse/Reverse geocode",
+   "Mapping/Forward & Reverse Geocoding/ReverseGeocoding",
+   "Mapping/Geocoding by API-Ninjas//v1/reversegeocoding",
+   "Data/Address From To Latitude Longitude/Coordinates (latitude longitude) to Address",
+   "Location/Feroeg - Reverse Geocoding/ReverseGeocode"
+  ],
+  "c3": [
+   "Data/Real-Time News Data/Topic Headlines",
+   "News_Media/Newscatcher//v1/latest_headlines",
+   "Data/TheClique/Top Headlines",
+   "News_Media/NewsData/news",
+   "Data/Web Search/newsSearch"
+  ],
+  "c4": [
+   "Location/IP Geolocation Find IP Location and IP Info/Get IP Geolocation",
+   "Location/IP Geolocalization API/IP Address Lookup",
+   "Advertising/Free IP Geolocation/Any IP",
+   "Location/IP Address Geolocation/IP Geolocation",
+   "Data/IP Geo Location - Find IP Location and Details/iplocation"
+  ],
+  "c5": [
+   "Data/Domain WHOIS Lookup API/domain_name",
+   "Tools/Whois by API-Ninjas//v1/whois",
+   "Monitoring/Newly Registered Domains/whois",
+   "Database/WHOIS v2/WHOIS lookup v2",
+   "Tools/Whois /whois"
+  ],
+  "c6": [
+   "Email/Validate Email/Validate Email",
+   "Tools/Email Validator//email-validator/validate",
+   "Tools/Email Verifier/Verify Email",
+   "Business/Email Validation and Verification/Email Validation API",
+   "Communication/Email Checker and Validator/Check Email"
+  ],
+  "c7": [
+   "Text_Analysis/Sentiment Analysis Service/Analyze Text",
+   "Text_Analysis/Multi-lingual Sentiment Analysis/Sentiment Analysis",
+   "Artificial_Intelligence_Machine_Learning/TextSentAI  -  AI powered Text Sentiment Analyzer /TextSentAI API 📊",
+   "Text_Analysis/Sentiment by API-Ninjas//v1/sentiment",
+   "Text_Analysis/Sentiment Analysis_v12/Text Analysis"
+  ],
+  "c8": [
+   "Text_Analysis/What's Language/LanguageDetection",
+   "Text_Analysis/Quick Language Detector/Detect Language",
+   "Text_Analysis/Text Language by API-Ninjas//v1/textlanguage",
+   "Translation/Translate_v3/Fast Language Detection",
+   "Translation/Translate All Languages/Detect"
+  ],
+  "c9": [
+   "Tools/QR Code API_v33/QR code image",
+   "Tools/QR Code API_v67/QR Code Image Copy",
+   "Tools/QR Code Generator_v14/Generate QR Code",
+   "Tools/QR Code API Generator/QR CODE GENERATOR",
+   "Media/Easy QR Code Generator/Create QR Code"
+  ],
+  "c10": [
+   "Weather/Forecast/RapidApiGetForecastSummaryByCoordinates",
+   "Weather/WeatherAPI.com/Forecast Weather API",
+   "Weather/World Weather Online API/Local Weather API",
+   "Data/Weather/16 Day Forecast",
+   "Weather/weather forecast 14 days/Get forecastdata by lat/lon"
+  ]
+ },
+ "capable_if": {
+  "c3": [
+   "news|headline|article|press|journal|blog|stories|story|media|magazine|rss|feed|publication|reporter|editorial|gazette|times\\b|post\\b|tribune"
+  ],
+  "c4": [
+   "\\bip\\b|\\bips\\b|ipv[46]|ip[-_ ]?address|geo[-_ ]?ip|ip[-_ ]?(lookup|location|geo|info|api|to)|\\bip[a-z]*(info|locat|geo|lookup|api|whois|stack|data|finder)",
+   "locat|geo|country|countries|city|cities|region|coordinat|latitude|longitude|\\blat\\b|whois|timezone|time zone|\\bzip\\b|postal|\\basn\\b|\\bisp\\b|lookup|look up|details|info"
+  ],
+  "c10": [
+   "forecast|outlook|predict|projection|future|upcoming|tomorrow|next\\s+\\d*\\s*(day|week|hour)|\\d+[- ]?days?|multi[- ]?day|\\bdays\\b|hourly|daily|weekly|week\\b|16|14|10[- ]?day|7[- ]?day"
+  ]
+ },
+ "dropped_by_pattern": {
+  "c3": {
+   "dropped_of_top_n": 30,
+   "n": 30
+  },
+  "c4": {
+   "dropped_of_top_n": 27,
+   "n": 30
+  },
+  "c10": {
+   "dropped_of_top_n": 30,
+   "n": 30
+  }
+ },
+ "near_misses": {
+  "c3": [
+   [
+    "Data/TheClique/Search",
+    0.105044
+   ],
+   [
+    "Data/TheClique/Weekly Artist 100",
+    0.07858
+   ],
+   [
+    "Data/TheClique/Events",
+    0.074593
+   ],
+   [
+    "Data/G Search//search",
+    0.071844
+   ],
+   [
+    "Data/GTrend/relatedTopic",
+    0.068221
+   ],
+   [
+    "Data/Store Apps/Search",
+    0.067379
+   ],
+   [
+    "Data/Email Search/Search Emails",
+    0.063465
+   ],
+   [
+    "Data/Real-Time Web Search/Search",
+    0.062316
+   ],
+   [
+    "Data/Web Search Autocomplete/Autocomplete",
+    0.060181
+   ],
+   [
+    "Data/JSearch/Search",
+    0.058792
+   ],
+   [
+    "Data/JSearch/Search Filters",
+    0.056853
+   ],
+   [
+    "Data/Real-Time Image Search/Search",
+    0.05668
+   ],
+   [
+    "Data/Yelp Reviews/Business Search",
+    0.056131
+   ],
+   [
+    "Data/Store Apps/App Details",
+    0.056096
+   ],
+   [
+    "Data/Store Apps/Top Free Games",
+    0.056018
+   ],
+   [
+    "Data/Local Business Data/Search In Area",
+    0.05348
+   ],
+   [
+    "Data/Yelp Reviews/Business Reviews",
+    0.050988
+   ],
+   [
+    "Data/GeoDB Cities/Country Places",
+    0.049092
+   ],
+   [
+    "Data/Keyword Analysis/QueryKeywords",
+    0.047886
+   ],
+   [
+    "News_Media/A.I. Smartable/GetCompaniesByTopic",
+    0.047635
+   ],
+   [
+    "Data/Keyword Analysis/SimilarQueries",
+    0.047525
+   ],
+   [
+    "News_Media/A.I. Smartable/GetProjectsByTopic",
+    0.047485
+   ],
+   [
+    "Data/Location and Time/Search Country by Name",
+    0.046642
+   ],
+   [
+    "Data/Twitter/Search",
+    0.046584
+   ],
+   [
+    "Data/EV Charge Finder/Search by Coordinates Point",
+    0.046375
+   ],
+   [
+    "News_Media/A.I. Smartable/GetLearningResourcesByTopic",
+    0.046189
+   ],
+   [
+    "Data/Keyword Analysis/PopularSitesForQuery",
+    0.045545
+   ],
+   [
+    "News_Media/Election2020 Smartable/GetPeopleByTopic",
+    0.045496
+   ],
+   [
+    "Data/Youtube Search/Trending Videos",
+    0.045055
+   ],
+   [
+    "Data/GeoDB Cities/Country Details",
+    0.044668
+   ]
+  ],
+  "c4": [
+   [
+    "Location/IP Address/Get User IP",
+    0.326426
+   ],
+   [
+    "Data/Websites on same IP/Search domains / websites on same IP (shared)",
+    0.248031
+   ],
+   [
+    "Advertising/pe-demo/View IP address",
+    0.246173
+   ],
+   [
+    "Data/BlockIt/BlockIt",
+    0.148952
+   ],
+   [
+    "Data/Location and Time/Search City by Location",
+    0.119093
+   ],
+   [
+    "Data/Address From To Latitude Longitude/Coordinates (latitude longitude) to Address",
+    0.103486
+   ],
+   [
+    "Location/Senegal API/Geocode",
+    0.10239
+   ],
+   [
+    "Location/Tunisia API/Geocode",
+    0.10239
+   ],
+   [
+    "Location/Egypt API/Geocode",
+    0.098373
+   ],
+   [
+    "Location/Ghana API/Geocode",
+    0.090187
+   ],
+   [
+    "Data/Location and Time/Search City by Name",
+    0.084348
+   ],
+   [
+    "Data/Country Location API/Country Location API",
+    0.079498
+   ],
+   [
+    "Location/Nigeria API/Geocode",
+    0.078332
+   ],
+   [
+    "Location/Senegal API/Reverse Geocode",
+    0.077482
+   ],
+   [
+    "Location/Tunisia API/Reverse Geocode",
+    0.077482
+   ],
+   [
+    "Location/Feroeg - Reverse Geocoding/ReverseGeocode",
+    0.074983
+   ],
+   [
+    "Location/Egypt API/Reverse Geocode",
+    0.074871
+   ],
+   [
+    "Location/Reverse Geocoding_v2/GET Call",
+    0.069731
+   ],
+   [
+    "Location/World Time by API-Ninjas//v1/worldtime",
+    0.069348
+   ],
+   [
+    "Location/GeoSource API/Location By City",
+    0.067287
+   ],
+   [
+    "Data/Location and Time/Get Date and Time by City",
+    0.066087
+   ],
+   [
+    "Location/Location/Get the addresses by latitude and longitude",
+    0.065719
+   ],
+   [
+    "Location/Cameroon/Geocode",
+    0.064905
+   ],
+   [
+    "Location/Uganda API/Geocode",
+    0.064206
+   ],
+   [
+    "Location/Tanzania API/Geocode",
+    0.063725
+   ],
+   [
+    "Location/Find By Address/Find By Address",
+    0.06331
+   ],
+   [
+    "Location/NAVITIME Geocoding/address",
+    0.062382
+   ],
+   [
+    "Location/Timezone By API-Ninjas//v1/timezone",
+    0.060605
+   ],
+   [
+    "Location/Tunisia API/Directions Between 2 Locations",
+    0.058997
+   ],
+   [
+    "Data/Addressr//addresses/{addressId}",
+    0.0586
+   ]
+  ],
+  "c10": [
+   [
+    "Weather/Weather by API-Ninjas//v1/weather",
+    0.216619
+   ],
+   [
+    "Weather/Weather API - By Any City/Get Weather Updates",
+    0.212543
+   ],
+   [
+    "Weather/null/get_weather",
+    0.182564
+   ],
+   [
+    "Weather/Foreca Weather/Current",
+    0.150684
+   ],
+   [
+    "Weather/The Weather API/weather report",
+    0.145736
+   ],
+   [
+    "Weather/Ambee Air Quality/Weather",
+    0.143263
+   ],
+   [
+    "Weather/climate data/Get climate data by lat/lon or Key",
+    0.13104
+   ],
+   [
+    "Weather/Cloud Cast/Get current weather",
+    0.128444
+   ],
+   [
+    "Weather/National Weather Service//products/locations",
+    0.122054
+   ],
+   [
+    "Weather/Foreca Weather/Location search",
+    0.115913
+   ],
+   [
+    "Weather/National Weather Service//products/types",
+    0.114766
+   ],
+   [
+    "Weather/National Weather Service//products/locations/{locationId}/types",
+    0.11412
+   ],
+   [
+    "Weather/Monitoring Syatem/Weather",
+    0.108723
+   ],
+   [
+    "Weather/WeatherTest/Fake Weather",
+    0.106656
+   ],
+   [
+    "Weather/Foreca Weather/Latest observations",
+    0.099477
+   ],
+   [
+    "Weather/Aviation Weather Center/Station Info",
+    0.086166
+   ],
+   [
+    "Weather/Cloud Cast/Get wind speed",
+    0.085487
+   ],
+   [
+    "Weather/Air Quality by API-Ninjas//v1/airquality",
+    0.073313
+   ],
+   [
+    "Weather/Ambee Air Quality/By City",
+    0.072166
+   ],
+   [
+    "Weather/Ambee Air Quality/By Country",
+    0.066719
+   ],
+   [
+    "Weather/Cloud Cast/Get humidty",
+    0.066027
+   ],
+   [
+    "Weather/Stormglass Complete/GET Astronomy Data",
+    0.062662
+   ],
+   [
+    "Weather/RapidWeather/Reverse geocoding",
+    0.059693
+   ],
+   [
+    "Weather/Aviation Weather Center/Most Recent METARs",
+    0.057017
+   ],
+   [
+    "Weather/Aviation Weather Center/Most Recent TAFs",
+    0.056972
+   ],
+   [
+    "Weather/Peak Conditions/search mountain peak by name",
+    0.056006
+   ],
+   [
+    "Weather/Stormglass Complete/Get Tide Extreme Data",
+    0.042244
+   ],
+   [
+    "Data/Google Search Results Scraper/Top News",
+    0.041544
+   ],
+   [
+    "Data/IP Geo Location - Find IP Location and Details/iplocation",
+    0.041401
+   ],
+   [
+    "Data/Address From To Latitude Longitude/Coordinates (latitude longitude) to Address",
+    0.038767
+   ]
+  ]
+ },
+ "far": [
+  "Business_Software/Business Card Maker//api/templates",
+  "Business_Software/LambdaTest Screenshot/Get OS-Browsers",
+  "Business_Software/NPS-Net Promoter Score/NPS Template",
+  "Business_Software/demo/api",
+  "Commerce/Aliexpress True API/Product by ID",
+  "Commerce/Check Disposable Email/checkDisposableEmail",
+  "Commerce/Flance AliExpress/product_id",
+  "Commerce/TokopediaApi/Get Product Detail",
+  "Cryptography/Reddio NFT, Token and IPFS/GetAssetsbycontractinformation",
+  "Devices/Geolocation Simulation For Mobile Apps/View User's Profile",
+  "Education/Dictionary Translation Hablaa/Similar words",
+  "Education/Drillster 2.0/Retrieve objectives",
+  "Education/Drillster 2.0/Retrieve own test result",
+  "Education/Drillster 2.0/Retrieve own user",
+  "Education/Drillster 2.0/Retrieve test result",
+  "Education/Drillster 2.0/Retrieve user",
+  "Education/LeetcodeApi/getRank",
+  "Education/Stars API/Stars list",
+  "Education/Word of the day/Word of the day from ld",
+  "Entertainment/HeyWatch Video Encoding/GetAllFormats",
+  "Entertainment/Humor-Jokes-and-Memes/search-jokes",
+  "Entertainment/Lotto America/Latest 10 Drawings",
+  "Entertainment/Random Yes/No/Yes or No",
+  "Entertainment/Steam/App Reviews",
+  "Entertainment/Watchmode/Search",
+  "Entertainment/animes/Get anime detail",
+  "Events/Enoch Calendar/Count of Days",
+  "Events/Enoch Calendar/Is Sabbath Day",
+  "Events/Sagenda v3/Get bookings information",
+  "Events/WonderboyAPI/All Belgian Races",
+  "Finance/Binance Futures Leaderboard/get_other_performance",
+  "Finance/Binance Smart Chain/Block",
+  "Finance/ByBit Leaderboard/trader/positions",
+  "Finance/CNBC/auto-complete (Deprecated)",
+  "Finance/Chaingateway.io/clearAddress",
+  "Finance/Chaingateway.io/sendEthereum",
+  "Finance/Coinbase/List recurring payments",
+  "Finance/Coinranking/Get coin",
+  "Finance/Coinranking/Get exchanges index",
+  "Finance/Currency Ex/Currency List",
+  "Finance/Date Calculator/eomonth",
+  "Finance/Defi Data/Charts",
+  "Finance/EarningsData/GetCurrentBySymbol",
+  "Finance/Finance Data/Get Company Quarterly  Ratios",
+  "Finance/Finance Data/Get Company Quarterly Income Statement",
+  "Finance/Finance Social Sentiment For Twitter and StockTwits//get-sentiment-trending/bullish",
+  "Finance/Finance Social Sentiment For Twitter and StockTwits//get-social-moving-averages/2w",
+  "Finance/Forecast crypto and fiat currency exchange rates/Get Exchange Rates Forecast",
+  "Finance/Global Ethereum Price Index - GEX/Short Ticker",
+  "Finance/Global Stock Market API Data/Get Global Indices by price",
+  "Finance/Global Stock Market API Data/Get List of Country of Names",
+  "Finance/Hryvna Today//v1/rates/today",
+  "Finance/Investing - Cryptocurrency Markets/coins/get-overview",
+  "Finance/Investing - Cryptocurrency Markets/coins/list",
+  "Finance/JP Funda/getListByEdinetCode",
+  "Finance/MS Finance/market/get-commentaries",
+  "Finance/MS Finance/stock/v2/key-stats/get-growth-table",
+  "Finance/MS Finance/{type}/parent/get-recent-investment-rating-change",
+  "Finance/Mboum Finance/market/undervalued_large_caps",
+  "Finance/Mboum Finance/stock/earnings-history/{stock}",
+  "Finance/Mboum Finance/stock/income-statement/{stock}",
+  "Finance/Morning Star/stock/get-quote (Deprecated)",
+  "Finance/Morning Star/stock/v2/get-dividends",
+  "Finance/Morning Star/stock/v2/get-profile",
+  "Finance/Morning Star/{type}/get-disclosure-flag",
+  "Finance/Morning Star/{type}/get-mini-chart-realtime-data",
+  "Finance/Morning Star/{type}/portfolio/get-current-fixed-income-style",
+  "Finance/Palmy Investing API/datatables_retrieve",
+  "Finance/Palmy Investing API/timeseries_stats_list",
+  "Finance/Rankiteo Climate Risk Assessment/GetPowerplantByRadiusAndAddress",
+  "Finance/Sales Tax Calculator/Supported Countries",
+  "Finance/Seeking Alpha Finance/Feeds Author articles",
+  "Finance/Seeking Alpha Finance/News Trending",
+  "Finance/Seeking Alpha Finance/Symbols Analysis",
+  "Finance/Seeking Alpha/news/list (Deprecated)",
+  "Finance/Seeking Alpha/symbols/get-financials",
+  "Finance/Seeking Alpha/symbols/get-metrics",
+  "Finance/Seeking Alpha/symbols/get-momentum (Deprecated)",
+  "Finance/Stock Prices/Max Historical Monthly Prices",
+  "Finance/Stoxx/Get Company Market Performance",
+  "Finance/Synthetic Financial Data/Get Financial Time Series - Daily",
+  "Finance/Twelve Data/ADX",
+  "Finance/Twelve Data/AVGPRICE",
+  "Finance/Twelve Data/COPPOCK",
+  "Finance/Twelve Data/Composition",
+  "Finance/Twelve Data/EXP",
+  "Finance/Twelve Data/Earnings Calendar",
+  "Finance/Twelve Data/PERCENT_B",
+  "Finance/Twelve Data/PLUS_DM",
+  "Finance/U.S. Economic Indicators/GDP Growth",
+  "Finance/U.S. Economic Indicators/M2 Money Stock Not Adjusted",
+  "Finance/Yahoo Finance_v2/options",
+  "Finance/investing financial stocks/index overview",
+  "Finance/spacHero - SPAC Database/SPAC Calendar",
+  "Financial/Crypto News API/Get Last Cryptocurrency News",
+  "Financial/Crypto Update Live/GET Top gainers losers list",
+  "Financial/Cryptocurrency balance/Get Dogelon Mars Balance From Specific Network",
+  "Financial/Smile/list-invite-templates",
+  "Financial/Smile/list-uploads",
+  "Financial/Yahoo Finance/ESG",
+  "Financial/Yahoo Finance/search",
+  "Financial/📅 Economic Events Calendar 🚀/Events",
+  "Food/Bespoke Diet Generator/Get food replacement options in diet",
+  "Food/Bespoke Diet Generator/Get user's information",
+  "Food/Beverages and Desserts/Get all the Beverages",
+  "Food/Edamam Nutrition Analysis//api/nutrition-data",
+  "Food/Fast Food Restaurants USA - TOP 50 Chains/GET all Restaurants by {Chain}",
+  "Food/Keto Diet/Categories",
+  "Gaming/CSGO matches and tournaments/Played",
+  "Gaming/Dota2 Heroes/Heroes List",
+  "Gaming/Dungeons and Dragon 5e/Get background",
+  "Gaming/Evosis's Game Database/getGameDetailPro",
+  "Gaming/GamerPower/All live giveaways",
+  "Gaming/ID Game Checker/GET username Point Blank",
+  "Gaming/League Of Legends Champion Informaion/Get Champions",
+  "Gaming/League of Legends API/GET player by puiid",
+  "Gaming/League of Legends Champion Meta/Gets all the Meta Data from all Champions based on a rank",
+  "Gaming/Steam Community/Group Trending Topics",
+  "Gaming/Tibia Items/Get all valuable Items",
+  "Gaming/Trackmania/Nadeo Players",
+  "Gaming/Trackmania/TOTD Tracks by Date",
+  "Health_and_Fitness/AirVisual/stations/v2/get-measurements",
+  "Health_and_Fitness/Body Mass Index (BMI) Calculator/Imperial [Pounds]",
+  "Health_and_Fitness/Suggestic/Remove a Meal Plan",
+  "Logistics/Transportistas de Argentina//offices/postcode/:service/:postCode",
+  "Medical/23andMe/ancestry",
+  "Medical/23andMe/carriers",
+  "Music/Apple Music/Single Track",
+  "Music/Billboard API_v2/Greatest of All Time Adult Alternative Songs",
+  "Music/Billboard API_v2/Slovakia Songs",
+  "Music/Billboard-API/Alternative Artists",
+  "Music/Billboard-API/Singapore Songs",
+  "Music/MusicData API//spotify/chart/{countryID}/{timeframe}",
+  "Music/MusicData API//youtube/topviews/{year}",
+  "Music/MusicData API//youtube/trending",
+  "Music/MusicData API//youtube/trending/overall",
+  "Music/ReverbNation Song Downloader/Download ReverbNation Song",
+  "Music/Shazam/artists/get-latest-release",
+  "Music/SoundCloud Scraper/List User Comments",
+  "Music/Spotify Data API/Get playlist tracks",
+  "Other/Test_v2/JSON RPC boolean format",
+  "Other/whois/whois lookup v1",
+  "Payments/NOWPayments/7.Getlistofpayments",
+  "SMS/SMS_v3/send",
+  "SMS/sms77io/Get Analytics",
+  "Science/CarbonSutra/Airports by Keyword",
+  "Science/CarbonSutra/Nearest Airport from Postal Code",
+  "Search/AskTheWorld/getCountryCode",
+  "Social/Check Username/Dev.to",
+  "Social/Hashtag/Category Tags",
+  "Social/Instagram API_v2/Hashtag Info",
+  "Social/Instagram Bulk Profile Scrapper/Bulk Profile - Fast Response",
+  "Social/Instagram Bulk Profile Scrapper/Post Likers",
+  "Social/Instagram Fast/Get instagram media comments",
+  "Social/Instagram Pro/Followers by username",
+  "Social/Instagram Statistics API/Profile by ID",
+  "Social/Instagram_v13/User Guides",
+  "Social/Instagram_v2/Search Hashtags",
+  "Social/Likee Downloader -  Download Likee videos/Get Video Info",
+  "Social/Social Media Data TT/Hashtag metadata (information)",
+  "Social/TikTok Private/User Posts",
+  "Social/TikTok Video No Watermark_v2/Search users",
+  "Social/TikTok Videos Without Watermark/getPostDetails",
+  "Social/TikTok_Solutions/Hashtag Feed by ID",
+  "Social/Tiktok_v2/Profile",
+  "Social/Twitter AIO/Tweet Details",
+  "Social/Twitter V2/Tweet Detail & Conversation",
+  "Social/Twitter V2/User Tweets & Replies  By Screen Name",
+  "Social/Twitter_v5/Get User Tweets",
+  "Social/gwyo-twitch/Get All Channel Infos",
+  "Sports/AllSportsApi/American Football League Last Matches",
+  "Sports/AllSportsApi/Baseball League Total Standings",
+  "Sports/AllSportsApi/Baseball PreMatch Form",
+  "Sports/AllSportsApi/Baseball Team Next Matches",
+  "Sports/AllSportsApi/Basketball Match Best Players",
+  "Sports/AllSportsApi/BasketballLeagueTopPlayersTypes",
+  "Sports/AllSportsApi/Cricket Player Image",
+  "Sports/AllSportsApi/Football League Season Info",
+  "Sports/AllSportsApi/Football Player Overall Heatmaps",
+  "Sports/AllSportsApi/Football Player Transfer History",
+  "Sports/AllSportsApi/FootballRefereeStatistics",
+  "Sports/Baseball/teams-personnel/{teamIds}",
+  "Sports/BaseballApi/CategoryFlag",
+  "Sports/BaseballApi/MatchDetails",
+  "Sports/BasketAPI/MatchH2HDuel",
+  "Sports/BasketAPI/MatchManagers",
+  "Sports/BasketAPI/TeamMedia",
+  "Sports/Basketball Data/Daily Match List-Results",
+  "Sports/Basketball Data/Rebound Leaderboard",
+  "Sports/Betbro Sportbook//fixture_tree/InPlay/sport/{sport_id}",
+  "Sports/Betway/Matches",
+  "Sports/Cbet/Odds",
+  "Sports/Cricbuzz Cricket/series/get-squads",
+  "Sports/CricketAPI2/LeagueSeasons",
+  "Sports/CricketAPI2/MatchIncidents",
+  "Sports/CricketAPI2/MatchLineups",
+  "Sports/CricketAPI2/PlayerNearMatches",
+  "Sports/CricketAPI2/TeamLogoImage",
+  "Sports/Divanscore/matches/get-graph",
+  "Sports/Divanscore/teams/get-statistics",
+  "Sports/F1 drivers quotes/10 interesting quotes",
+  "Sports/FIA Formula 1 Championship Statistics/Hall of Fame",
+  "Sports/FlashLive Sports/Event Summary results",
+  "Sports/FootApi/LeagueGroups",
+  "Sports/FootApi/LeaguePowerRankingRounds",
+  "Sports/FootApi/ManagerNextMatches",
+  "Sports/FootApi/MatchHeadToHeadDuel",
+  "Sports/FootApi/PlayerLastRatings",
+  "Sports/FootApi/PlayerOverallStatistics",
+  "Sports/FootApi/RefereeDetails",
+  "Sports/Football Betting Odds//provider2/live/upcoming",
+  "Sports/Football Data/Tournament List",
+  "Sports/Formula 1 - fixed/Listofallconstructors",
+  "Sports/HandballAPI/LeagueDetails",
+  "Sports/HandballAPI/LeagueTotalStandings",
+  "Sports/HandballAPI/TeamLastMatches",
+  "Sports/Hockey - DataFeeds by Rolling Insights/Player Season Statistics",
+  "Sports/LiveScore Sports/Competitions Details",
+  "Sports/LiveScore Sports/Competitions Standings",
+  "Sports/LiveScore Sports/Events Competition standings",
+  "Sports/LiveScore Sports/Events Lineups",
+  "Sports/LiveScore Sports/Teams Statistics",
+  "Sports/LiveScore_v2/leagues/list (Deprecated)",
+  "Sports/LiveScore_v2/matches/v2/get-statistics",
+  "Sports/Morpheus Predictions /Best Quote",
+  "Sports/MotorsportApi/UniqueStageImage",
+  "Sports/NBA Statistics API/playerShotChartDataSeasonPlayoffs",
+  "Sports/NBA Stats_v2/get_per36_regular_season_by_id",
+  "Sports/OS Sports Perform/Latest media",
+  "Sports/OS Sports Perform/Popular events",
+  "Sports/OS Sports Perform/Ranking by season",
+  "Sports/OS Sports Perform/Referee data",
+  "Sports/OS Sports Perform/Schedule live",
+  "Sports/Premier League Stats/FootballersByName",
+  "Sports/RugbyAPI2/LeagueTotalTeamEvents",
+  "Sports/RugbyAPI2/LiveMatches",
+  "Sports/RugbyAPI2/MatchTvChannelDetails",
+  "Sports/RugbyAPI2/PlayerLastMatches",
+  "Sports/RugbyAPI2/TeamPlayers",
+  "Sports/Soccer Data/Daily Match List-Live",
+  "Sports/Soccer Data/Daily Match List-Scheduled",
+  "Sports/Soccer Data/Seasonal Goal Analysis: Scoring First",
+  "Sports/Soccer Data/Tournament List",
+  "Sports/SofaScores/Event managers",
+  "Sports/SofaScores/Events",
+  "Sports/SofaScores/Goal distributions",
+  "Sports/SofaScores/Player heatmap",
+  "Sports/SofaScores/Players statistics",
+  "Sports/SofaScores/Tournament data",
+  "Sports/SofaScores/Unique stages list (motorsport)",
+  "Sports/SofaScores/Unique tournament seasons",
+  "Sports/SofaSport/Player events",
+  "Sports/SportScore/H2H events by team ID",
+  "Sports/SportScore/Managers by sport ID",
+  "Sports/Sports Live Scores/Baseball League Rankings",
+  "Sports/Sports odds BetApi/Data Tournaments All",
+  "Sports/Sportsbook Odds/Games List",
+  "Sports/Surebets 2/Copa Libertadores latest matches",
+  "Sports/Surebets 2/USA latest Odds",
+  "Sports/Tank01 MLB Live In-Game Real Time Statistics/Get Daily Schedule",
+  "Sports/Tank01 NFL Live In-Game Real Time Statistics NFL/Get NFL Team Schedule",
+  "Sports/Tennis Live Data/Tournaments",
+  "Sports/TransferMarket/matches/get-line-ups",
+  "Sports/TransferMarket/statistic/list-uefa-5year-rankings",
+  "Sports/TransferMarket/transfers/list-rumors",
+  "Sports/TransferMarkt DB/Most valuable players",
+  "Sports/Ultimate Tennis/Live Matches Stats",
+  "Sports/ViperScore/Get Team Logo",
+  "Sports/ViperScore/Get game details",
+  "Transportation/Canadian Gas Prices/State List",
+  "Transportation/InfoCarsAPI/Get Car Models",
+  "Transportation/Travel Hacking Tool/Get Airplane List",
+  "Transportation/US Gas Prices//us/tx",
+  "Travel/Airbnb listings/Listing Prices",
+  "Travel/Booking com/Facilities of the hotel",
+  "Travel/Flight Data_v2/Airport data in json format",
+  "Travel/Flight Data_v2/Special offers",
+  "Travel/Flightera Flight Data/aircraftSearch",
+  "Travel/Priceline com Provider/Download amenities",
+  "Travel/Priceline com Provider/Search hotels locations by geolocation",
+  "Video_Images/Bing Video Search/Trending",
+  "Video_Images/Blurhash URL API/Converting URL to Blurhash",
+  "Video_Images/Snappy: Web Capture/snap",
+  "Video_Images/Video Builder/video/{videoId}",
+  "Video_Images/videogrammer/getResult",
+  "Visual_Recognition/Face Detection_v3/Get version",
+  "Visual_Recognition/NSFW Image Classification_v2/NSFW Image Classification",
+  "eCommerce/Aliexpress DataHub/Aliexpress - Item Detail 3",
+  "eCommerce/Aliexpress DataHub/Aliexpress - Item Detail 5",
+  "eCommerce/Aliexpress DataHub/Aliexpress - Item Shipping Detail 4",
+  "eCommerce/Amazon Turkey Data Scrapeer/Get Product Offers in Turkey",
+  "eCommerce/Appibase/getStockItems",
+  "eCommerce/Axesso - Otto Data Service/Product Details",
+  "eCommerce/Sephora/products/v2/detail",
+  "eCommerce/Sephora/stores/list (Deprecated)",
+  "eCommerce/Sephora/v2/auto-complete",
+  "eCommerce/Shopee_v2/get_product_details_product_get",
+  "eCommerce/Unofficial SHEIN/products/get-reviews",
+  "eCommerce/Zappos Realtime Data/Zappos product detail by Product ID",
+  "eCommerce/Zappos/brands/list"
+ ]
+}

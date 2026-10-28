@@ -36,6 +36,26 @@ needs:                   # requests waiting for the author's approval (see "Gate
       (a) BiasBusters/ToolBench now (recommended); (b) download MCP-tools from Google Drive and commit
       it or allow drive.google.com in the environment's network policy, then generate queries (adds a
       small paid-API gate); (c) wait for a reply from the HumanMCP authors (likely misses 2 Nov).
+  - id: catalog-design
+    what: >-
+      Settle the E0/E1 catalog before E0 runs (details: docs/data-sources.md, last section). (1) Near-misses:
+      plain TF-IDF mining picked mostly capable tools (for c4, nearly all of the 30 most similar endpoints
+      were IP-geolocation APIs), so the rule now drops candidates matching a hand-written per-family
+      capability pattern; accept the rule and the patterns in src/clickmodels/biasbusters.py (CAPABLE_IF)?
+      (2) Schemas: near-misses have no parameter schemas in the source, so every tool gets an empty one;
+      accept? (3) Split by family (seeded): E0 = c4 (IP geolocation), E1 = c3 (news) + c10 (forecast);
+      c3's near-misses are weak (top cosine 0.105), so swap c3 for another family? (4) Who does the hand
+      check of the 90 E0/E1 near-misses (run scripts/02_catalog.py; sheet at data/derived/handcheck.csv,
+      not committed because the source has no license)?
+    cost: $0 (decisions and a ~1 hour hand check); option (c) below is paid
+    recommended_limit: $0
+    options: >-
+      (a) accept all four as they stand, author or a second person hand-checks (recommended);
+      (b) also redraw E1 by the next family in the seeded order instead of c3; (c) add an LLM capability
+      label for every near-miss candidate before the hand check (the preregistered second-model check,
+      moved earlier): ~1,000 Haiku 5.5 calls at ~400 input / 50 output tokens = about $0.07, limit $2, its
+      own gate; (d) fetch ToolBench's tool files for real schemas (Google Drive, or allow the Hugging Face
+      file host for an unofficial 1.76 GB mirror) and run E0 with source schemas for all tools.
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
 ---
@@ -108,3 +128,11 @@ changes, so it's always clear what runs here and with what access.
 - 2026-10-28: recorded the execution agent's setup above (by the author, via Claude in a session).
 - 2026-10-28: the author decided `data-source`: option (a), BiasBusters/ToolBench (recorded by Claude in a session at the author's request). The paid requests (`pilot-api`) wait for the author.
 - 2026-10-28: the agent moved to its own cloud environment, with arXiv and Hugging Face reachable; its instructions now say keys arrive as network secrets, never as environment variables (by the author, via Claude in a session).
+- 2026-10-28: `scripts/01_fetch.py` (BiasBusters at the pinned commit, SHA-256 checked) and
+  `scripts/02_catalog.py` (families = clusters, TF-IDF near-misses with a per-family capability
+  filter, far distractors from unused categories, family-level split: E0 = c4, E1 = c3 + c10), with
+  12 tests; 37 pass. Runs logged ($0). Committed ids and scores only (`data/near_misses.json`,
+  `data/splits.json`). Found: plain similarity mining labels capable tools as near-misses, and the
+  source has no schemas for near-misses; both, plus c3's weak near-misses and the hand check, are in
+  the new $0 request `catalog-design`. `pilot-api` still waits. Next: `03_normalise.py`, then
+  `05_run.py`/`06_parse.py` with a mocked-provider dry run of E0.

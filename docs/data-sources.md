@@ -39,3 +39,31 @@ Use BiasBusters/ToolBench for E0 and E1 (task family = cluster), mine near-misse
 the ToolBench categories of the cluster's APIs, and keep MCP-tools as the source for a confirmatory family later if
 the author gets the file. This needs no money now. The author decides; the request is `data-source`
 in `STATUS.md`.
+
+## The catalog built from BiasBusters (2026-10-28, after the author chose option a)
+
+`scripts/01_fetch.py` checks out the four files the catalog uses at the pinned commit and verifies
+their SHA-256 (pinned in `src/clickmodels/biasbusters.py`). `scripts/02_catalog.py` builds the
+catalog; the near-miss rule is in that module's docstring. Committed: `data/near_misses.json` (ids,
+cosine scores, the capability patterns) and `data/splits.json`. Not committed, since the source has
+no license: `data/derived/` (tools with descriptions, and the hand-check sheet). Both scripts are
+deterministic; the run is logged in `experiments/LOG.md`.
+
+Three things found while building it, all for the author (request `catalog-design` in STATUS.md):
+
+1. **Plain similarity mining picks capable tools.** ToolBench holds many near-duplicates of each
+   cluster. For c4 (IP geolocation), the 30 endpoints most similar to the cluster were, on reading,
+   nearly all IP-geolocation endpoints, i.e. tools that can answer the query. The rule now drops
+   candidates matching a hand-written per-family capability pattern before ranking
+   (`CAPABLE_IF`, written so far for the E0 and E1 families c4, c3, c10). The script reports how
+   many of the 30 most similar candidates each pattern dropped (`dropped_by_pattern` in
+   `data/near_misses.json`). The patterns are a judgement and need the hand check.
+2. **No parameter schemas for near-misses.** `api_metadata.json` has names and descriptions only;
+   the ToolBench tool files with schemas are in ToolBench's `data.zip` (Google Drive, or an
+   unofficial 1.76 GB Hugging Face mirror whose file host is blocked from the agent's session). Only
+   the 50 capable endpoints have schemas. Showing schemas for capable tools only would let schema
+   presence reveal the answer, so every tool gets the same empty parameter object by default.
+3. **c3 (news headlines) has weak near-misses.** Every news endpoint may be capable, so its pattern
+   drops all of them, and what is left (music charts, web, job and app search) is far from the
+   cluster (top cosine 0.105 in `data/near_misses.json`, against 0.217 for c10 and 0.326 for c4). Some web-search endpoints may
+   in fact answer news queries.
