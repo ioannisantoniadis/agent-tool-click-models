@@ -2,7 +2,7 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-10-27
+updated: 2026-10-28
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
@@ -21,6 +21,21 @@ needs:                   # requests waiting for the author's approval (see "Gate
       riskiest assumption untested; Sonnet through Anthropic's Batch API halves its cost (~$9) but
       needs a separate Anthropic key; Qwen3-8B on a rented H100 instead of OpenRouter (~$5, GPU gate)
       pins the weights exactly.
+  - id: data-source
+    what: >-
+      Decide the E0/E1 data source (README "Data", due 2 Nov); see docs/data-sources.md. HumanMCP could
+      not be checked (arxiv.org and huggingface.co are blocked from the agent's session; emailing its
+      authors is gated). MCP-tools (MIT) has no queries and sits on Google Drive, also blocked.
+      BiasBusters/ToolBench is reachable now: 10 clusters x 5 equivalent APIs x 100 queries plus 12,456
+      ToolBench endpoints for near-misses, but the BiasBusters repo has no license file. Recommended:
+      use BiasBusters/ToolBench (family = cluster; ship ids and fetch script, not their data) with
+      TF-IDF near-miss mining; optionally email the HumanMCP and BiasBusters authors yourself.
+    cost: $0 (a decision; no paid calls or downloads over 5 GB)
+    recommended_limit: $0
+    options: >-
+      (a) BiasBusters/ToolBench now (recommended); (b) download MCP-tools from Google Drive and commit
+      it or allow drive.google.com in the environment's network policy, then generate queries (adds a
+      small paid-API gate); (c) wait for a reply from the HumanMCP authors (likely misses 2 Nov).
 approved: []             # the author's approvals: the id of a request, its hard limit, the date
 ---
 
@@ -65,3 +80,9 @@ only once it is approved, never exceeds the approved limit, and records its spen
   requested. Next: settle the data source (HumanMCP release vs MCP-Zero fallback) and license, then
   the list generator and the harness with a mocked-provider dry run. Author: please confirm open
   decision 3 (default temperature, temperature 0 on a 20% subset) before E0 runs.
+- 2026-10-28: list generator (`src/clickmodels/lists.py`: E0 design, hard/50% tiers, per-trial SHA-256
+  seeds, query split, MCP-tools loader) with 13 tests; 25 tests pass. Data audit in
+  `docs/data-sources.md`: HumanMCP and the MCP-tools file are unreachable from the agent's session,
+  BiasBusters/ToolBench is reachable but unlicensed. Gate `data-source` ($0, a decision) requested;
+  `pilot-api` still waiting and no OPENROUTER_API_KEY is set. Next: `01_fetch.py` and a BiasBusters
+  catalog with TF-IDF near-misses (if the author agrees), then the harness with a mocked-provider dry run.
