@@ -45,6 +45,7 @@ class Query:
     family: str
     capable: tuple  # tool ids
     near_misses: tuple = field(default=())  # tool ids
+    far: tuple = field(default=())  # tool ids for the 50% tier's random distractors; empty = other families
 
 
 def trial_seed(trial_id: str, master_seed: int = MASTER_SEED) -> int:
@@ -84,17 +85,22 @@ class Catalog:
         if len(self.queries) != len(queries):
             raise ValueError("duplicate query ids")
         for q in queries:
-            for tid in (*q.capable, *q.near_misses):
+            for tid in (*q.capable, *q.near_misses, *q.far):
                 if tid not in self.tools:
                     raise ValueError(f"query {q.id} names unknown tool {tid}")
             if set(q.capable) & set(q.near_misses):
                 raise ValueError(f"query {q.id} lists a tool as both capable and near-miss")
+            if set(q.far) & (set(q.capable) | set(q.near_misses)):
+                raise ValueError(f"query {q.id} lists a far distractor that is capable or a near-miss")
         self._by_family: dict[str, list[str]] = {}
         for t in tools:
             self._by_family.setdefault(t.family, []).append(t.id)
 
     def far_pool(self, query: Query) -> list[str]:
-        """Random distractors for the 50% tier: tools of other families, never capable."""
+        """Random distractors for the 50% tier: the query's `far` tools if it names them, else tools
+        of other families; never capable."""
+        if query.far:
+            return list(query.far)
         capable = set(query.capable)
         return [tid for fam, ids in sorted(self._by_family.items()) if fam != query.family
                 for tid in ids if tid not in capable]
@@ -231,3 +237,24 @@ def load_mcp_tools(path, family_of=None) -> list[Tool]:
                 family=family,
             ))
     return tools
+
+
+def save_catalog(catalog: Catalog, path) -> str:
+    """Write a catalog as one JSON file; return its SHA-256."""
+    from dataclasses import asdict
+    data = {"tools": [asdict(t) for t in catalog.tools.values()],
+            "queries": [asdict(q) for q in catalog.queries.values()]}
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    path.write_bytes(raw)
+    return hashlib.sha256(raw).hexdigest()
+
+
+def load_catalog(path) -> Catalog:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    tuples = ("capable", "near_misses", "far")
+    return Catalog([Tool(**t) for t in data["tools"]],
+                   [Query(**{k: tuple(v) if k in tuples else v for k, v in q.items()})
+                    for q in data["queries"]])
