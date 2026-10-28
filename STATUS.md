@@ -36,7 +36,8 @@ needs:                   # requests waiting for the author's approval (see "Gate
       (a) BiasBusters/ToolBench now (recommended); (b) download MCP-tools from Google Drive and commit
       it or allow drive.google.com in the environment's network policy, then generate queries (adds a
       small paid-API gate); (c) wait for a reply from the HumanMCP authors (likely misses 2 Nov).
-approved: []             # the author's approvals: the id of a request, its hard limit, the date
+approved:                # the author's approvals: the id of a request, its hard limit, the date
+  - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -105,3 +106,4 @@ changes, so it's always clear what runs here and with what access.
   `pilot-api` still waiting and no OPENROUTER_API_KEY is set. Next: `01_fetch.py` and a BiasBusters
   catalog with TF-IDF near-misses (if the author agrees), then the harness with a mocked-provider dry run.
 - 2026-10-28: recorded the execution agent's setup above (by the author, via Claude in a session).
+- 2026-10-28: the author decided `data-source`: option (a), BiasBusters/ToolBench (recorded by Claude in a session at the author's request). The paid requests (`pilot-api`) wait for the author.
