@@ -2,14 +2,18 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-10-28
+updated: 2026-10-29
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
       E0 pilot (README "Riskiest assumption first"; PREREGISTRATION.md E0) - 1,300 tool-choice calls
       per model on Claude Haiku 5.5, Claude Sonnet 5.5 and Qwen3-8B (served via OpenRouter, provider
-      pinned), 3,900 calls in all. Needs an OpenRouter key for this project in OPENROUTER_API_KEY. Runs
-      only once the list generator and harness are built and dry-run on mocks (target 2 Nov).
+      pinned), 3,900 calls in all. Needs an OpenRouter key for this project with its credit limit set
+      to the approved amount, added as a network secret on this environment, AND openrouter.ai allowed
+      in the environment's network policy (it is blocked now: the agent's request on 2026-10-29 got a
+      403 from the proxy). The harness is built and dry-run on a mock agent (2026-10-29); its preflight
+      bound for all 1,300 x 3 calls, at max_tokens 1024 and a conservative input estimate, is $23.82,
+      inside the limit below. Also waits on `catalog-design`.
     cost: >-
       about $21 (estimate). Per model 500 calls at K=5 (~1,750 input tokens) + 800 at K=20 (~5,500)
       = 5.3M input and ~0.2M output tokens (150/call); Claude counts x1.3 for its tokenizer. Sonnet
@@ -136,3 +140,16 @@ changes, so it's always clear what runs here and with what access.
   source has no schemas for near-misses; both, plus c3's weak near-misses and the hand check, are in
   the new $0 request `catalog-design`. `pilot-api` still waits. Next: `03_normalise.py`, then
   `05_run.py`/`06_parse.py` with a mocked-provider dry run of E0.
+- 2026-10-29: E0 harness built and dry-run on a mock agent ($0, no network): `04_design.py` writes the
+  1,300 E0 trials; `harness.py` + `05_run.py` send OpenAI-compatible requests (fixed system prompt in
+  `harness.SYSTEM_PROMPT`, tools in list order, provider-default temperature and reasoning, provider
+  pinned, max_tokens 1024), retry 3 times, log every call as JSONL, refuse a paid run whose gate is
+  not under `approved`, and stop before the call that would cross the limit; `parse.py` +
+  `06_parse.py` give the preregistered outcomes (refusal only from the provider's structured signal;
+  text-only replies are no_call). 22 new tests, 59 pass. Found: openrouter.ai is blocked by this
+  environment's network policy, so approving `pilot-api` also needs it allowed (added to the request).
+  Author, please glance at `SYSTEM_PROMPT` and the outcome rules in `parse.py` before E0: they are
+  fixed from the first call. Risk to check on the first real calls: Qwen3-8B's default thinking mode
+  may use up 1,024 tokens before a tool call (it would count as no_call). Next: `03_normalise.py`
+  (length and style matching, committed before E0, as the preregistration requires) and a
+  pre-call check that the model ids and prices match OpenRouter's model list.
