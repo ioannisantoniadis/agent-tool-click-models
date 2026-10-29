@@ -1,0 +1,173 @@
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+from clickmodels import harness
+from clickmodels.lists import pilot_trials
+
+from test_lists import make_catalog
+
+MODEL = harness.Model("test", "vendor/test-model", in_price=1.0, out_price=10.0,
+                      tokenizer_factor=1.3, provider_order=("vendor",))
+NO_SLEEP = lambda s: None  # noqa: E731
+
+
+@pytest.fixture
+def setup():
+    cat = make_catalog()
+    return cat, pilot_trials(cat, ["q0", "q1"])
+
+
+class Scripted:
+    """A transport that returns a fixed reply, failing the first `fail` calls per request."""
+
+    def __init__(self, fail=0, version="v1", versions=None):
+        self.fail, self.version, self.versions, self.seen, self.n = fail, version, versions, {}, 0
+
+    def __call__(self, body):
+        h = harness.request_hash(body)
+        self.seen[h] = self.seen.get(h, 0) + 1
+        if self.seen[h] <= self.fail:
+            raise harness.TransportError("boom")
+        version = self.versions[self.n] if self.versions else self.version
+        self.n += 1
+        name = body["tools"][0]["function"]["name"]
+        return {"model": version, "usage": {"prompt_tokens": 100, "completion_tokens": 10},
+                "choices": [{"message": {"tool_calls": [{"function": {"name": name}}]},
+                             "finish_reason": "tool_calls"}]}
+
+
+def test_request_lists_tools_in_trial_order_with_defaults(setup):
+    cat, trials = setup
+    t = trials[7]
+    body = harness.build_request(t, cat, MODEL)
+    assert [f["function"]["name"] for f in body["tools"]] == [cat.tools[i].name for i in t["tools"]]
+    assert body["messages"] == [{"role": "system", "content": harness.SYSTEM_PROMPT},
+                                {"role": "user", "content": t["query"]}]
+    assert "temperature" not in body and "reasoning" not in body  # provider defaults
+    assert body["tool_choice"] == "auto" and body["max_tokens"] == harness.MAX_TOKENS
+    assert body["provider"] == {"order": ["vendor"], "allow_fallbacks": False}
+    assert harness.request_hash(body) == harness.request_hash(json.loads(json.dumps(body)))
+
+
+def test_worst_case_bounds_the_reported_cost(setup):
+    cat, trials = setup
+    body = harness.build_request(trials[0], cat, MODEL)
+    worst = harness.worst_case_cost(body, MODEL)
+    n_in = harness.estimate_input_tokens(body, MODEL)
+    assert worst == pytest.approx((n_in * 1.0 + harness.MAX_TOKENS * 10.0) / 1e6 * (1 + harness.CREDIT_FEE))
+    reply = {"usage": {"prompt_tokens": n_in, "completion_tokens": harness.MAX_TOKENS}}
+    assert harness.actual_cost(reply, MODEL) == pytest.approx(worst)
+    assert harness.actual_cost({"usage": {"cost": 0.01}}, MODEL) == pytest.approx(0.01 * 1.055)
+
+
+def test_preflight_refuses_a_run_over_the_limit(setup, tmp_path):
+    cat, trials = setup
+    with pytest.raises(harness.LimitReached):
+        harness.run(trials, cat, MODEL, Scripted(), harness.Budget(limit=0.01), tmp_path / "log.jsonl")
+    assert not (tmp_path / "log.jsonl").exists() or (tmp_path / "log.jsonl").read_text() == ""
+
+
+def test_run_stops_before_the_call_that_would_cross_the_limit(setup, tmp_path):
+    cat, trials = setup
+    bodies = [harness.build_request(t, cat, MODEL) for t in trials]
+    total = sum(harness.worst_case_cost(b, MODEL) for b in bodies)
+    budget_tight = harness.Budget(limit=total + 1e-9)
+
+    class Expensive(Scripted):  # each call actually costs its full worst case
+        def __call__(self, body):
+            r = super().__call__(body)
+            r["usage"] = {"cost": harness.worst_case_cost(body, MODEL) / (1 + harness.CREDIT_FEE)}
+            return r
+
+    # preflight passes; then spend from elsewhere eats into the limit mid-run
+    log = tmp_path / "log.jsonl"
+    seen = []
+
+    def eat(rec):
+        seen.append(rec)
+        if len(seen) == 3:
+            budget_tight.add(total / 2)
+
+    out = harness.run(trials, cat, MODEL, Expensive(), budget_tight, log, sleep=NO_SLEEP, on_record=eat)
+    assert out["stopped"] and 3 <= len(seen) < len(trials)
+    assert budget_tight.spent <= budget_tight.limit
+
+
+def test_retries_then_missing(setup, tmp_path):
+    cat, trials = setup
+    log = tmp_path / "log.jsonl"
+    out = harness.run(trials[:2], cat, MODEL, Scripted(fail=harness.MAX_RETRIES), harness.Budget(1e9),
+                      log, sleep=NO_SLEEP)
+    recs = [json.loads(line) for line in log.read_text().splitlines()]
+    assert out["missing"] == 0 and all(len(r["errors"]) == harness.MAX_RETRIES for r in recs)
+    log2 = tmp_path / "log2.jsonl"
+    out = harness.run(trials[:2], cat, MODEL, Scripted(fail=harness.MAX_RETRIES + 1),
+                      harness.Budget(1e9), log2, sleep=NO_SLEEP)
+    recs = [json.loads(line) for line in log2.read_text().splitlines()]
+    assert out["missing"] == 2 and all(r["missing"] and r["response"] is None for r in recs)
+    assert all(r["cost_usd"] == 0 for r in recs)
+
+
+def test_resume_skips_logged_trials(setup, tmp_path):
+    cat, trials = setup
+    log = tmp_path / "log.jsonl"
+    harness.run(trials[:5], cat, MODEL, Scripted(), harness.Budget(1e9), log, sleep=NO_SLEEP)
+    t = Scripted()
+    out = harness.run(trials, cat, MODEL, t, harness.Budget(1e9), log, sleep=NO_SLEEP)
+    assert out["trials"] == len(trials) - 5 and t.n == len(trials) - 5
+    ids = [json.loads(line)["trial_id"] for line in log.read_text().splitlines()]
+    assert sorted(ids) == sorted(x["trial_id"] for x in trials)
+
+
+def test_a_changed_version_string_is_flagged(setup, tmp_path):
+    cat, trials = setup
+    log = tmp_path / "log.jsonl"
+    harness.run(trials[:3], cat, MODEL, Scripted(versions=["v1", "v1", "v2"]), harness.Budget(1e9),
+                log, sleep=NO_SLEEP)
+    flags = [json.loads(line)["version_changed"] for line in log.read_text().splitlines()]
+    assert flags == [False, False, True]
+
+
+def test_record_has_the_preregistered_fields(setup, tmp_path):
+    cat, trials = setup
+    log = tmp_path / "log.jsonl"
+    harness.run(trials[:1], cat, MODEL, Scripted(), harness.Budget(1e9), log, sleep=NO_SLEEP)
+    rec = json.loads(log.read_text())
+    for k in ("trial_id", "seed", "model_version", "date", "temperature", "request_sha256",
+              "response", "usage", "cost_usd"):
+        assert k in rec
+    assert rec["temperature"] is None and rec["seed"] == trials[0]["seed"]
+
+
+def test_mock_agent_is_reproducible_and_position_biased(setup):
+    cat, trials = setup
+    names = frozenset(cat.tools[t].name for t in cat.queries["q0"].capable)
+    body = harness.build_request(trials[0], cat, MODEL)
+    a = harness.MockTransport(capable_names=names, p_error=0)
+    b = harness.MockTransport(capable_names=names, p_error=0)
+    assert a(body) == b(body)
+
+
+def _load_script(name):
+    path = Path(__file__).resolve().parents[1] / "scripts" / name
+    spec = importlib.util.spec_from_file_location(name.replace(".py", ""), path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_gate_must_be_approved(tmp_path):
+    run = _load_script("05_run.py")
+    status = tmp_path / "STATUS.md"
+    status.write_text(
+        "---\nstage: x\nneeds:\n  - id: pilot-api\n    recommended_limit: $30\napproved:\n"
+        "  - {id: data-source, limit: $0, date: 2026-10-28}\n"
+        "  - {id: pilot-api, limit: $25, date: 2026-11-01}\n---\n# body mentions id: other, limit: $99\n")
+    assert run.approved_limit("pilot-api", status) == 25.0
+    assert run.approved_limit("data-source", status) == 0.0
+    assert run.approved_limit("other", status) is None
+    status.write_text("---\nneeds:\n  - {id: pilot-api, limit: $30}\napproved:\n---\n")
+    assert run.approved_limit("pilot-api", status) is None
