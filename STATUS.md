@@ -95,6 +95,24 @@ The author approves by adding the id to `approved` with the limit they chose (or
 in a session): `approved: [{id: pilot-api, limit: $25, date: 2026-10-28}]`. Work under a gate starts
 only once it is approved, never exceeds the approved limit, and records its spend in `BUDGET.md`.
 
+## Author's note: paid gates deferred (2026-10-29)
+
+The author has deferred every request that costs money or needs a new account, key or prepaid budget
+(paid API calls, GPU time, paying a person) and will decide on them later. Leave those requests under
+`needs` as they are: don't re-raise them, rewrite their estimates daily or stop because of them. Keep
+moving everything that needs no approval, for example:
+
+- make each paid step a one-command run once its key arrives: the scripts, the spending limit in code,
+  a dry run on mocks, and the exact network hosts and secrets it needs;
+- free work on CPU or tiny models, analysis code tested on synthetic data with the preregistered
+  checks, figures and tables produced from simulated results;
+- the paper: related work (checked sources only), methods written from the preregistration, and the
+  threats to validity;
+- $0 decisions the author still has to make: keep them short, give one recommendation, and say what
+  each one unblocks.
+
+If only gated work is left, say so in the log and stop for that day.
+
 ## Execution agent
 
 What works on this repo automatically, as set up on 2026-10-27. Update this section when any of it
