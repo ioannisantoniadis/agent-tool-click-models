@@ -5,7 +5,7 @@ the author approved in `STATUS.md`, never beyond its limit. Record spend as it h
 
 | Experiment | Gate id | Planned (GPU-hours or API $) | Approved limit | Spent so far | Notes |
 |---|---|---|---|---|---|
-| Pilot (E0, M0) | pilot-api (requested) | ~$21 API (see STATUS.md); code's worst-case bound $23.82 | not yet approved | $0 | 2026-10-29 mock dry run: $0 |
+| Pilot (E0, M0) | pilot-api (requested) | ~$21 API (see STATUS.md); code's worst-case bound $23.82 | not yet approved | $0 | 2026-10-29 and 2026-10-30 mock dry runs: $0; worst-case bound with normalised descriptions $21.27 |
 | Minimal experiment (E1, M2) | | ~$130 (paper estimate) | | $0 | |
 | Full study | | | | $0 | |
 | **Total** | | | | | |

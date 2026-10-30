@@ -2,7 +2,7 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-10-29
+updated: 2026-10-30
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
@@ -172,3 +172,14 @@ changes, so it's always clear what runs here and with what access.
   may use up 1,024 tokens before a tool call (it would count as no_call). Next: `03_normalise.py`
   (length and style matching, committed before E0, as the preregistration requires) and a
   pre-call check that the model ids and prices match OpenRouter's model list.
+- 2026-10-30: `03_normalise.py` and `src/clickmodels/normalise.py` ($0, no network): deterministic
+  style rules (markup, URLs, symbols and a 45-word promotional lexicon removed, sentences deduplicated)
+  and a 30-word cap at sentence boundaries, endpoint text first, no padding; plus the gamed variant for
+  E2's adversarial ranker (a fixed self-promoting prefix, not ToolTweak's optimised attack). Committed
+  before E0, as the preregistration requires; 04/05/06 now use the normalised catalog (E0 trials
+  unchanged). 9 new tests, 68 pass. Residual gap in median words, capable minus near-miss: c4 -6, c3
+  +5.5, c10 +5 (was -11, +12.5, -3); counts in `data/normalise_report.json`. Author, when you do the
+  hand check, please also skim a few normalised descriptions (`data/derived/catalog_empty_norm.json`)
+  and the rules: like `SYSTEM_PROMPT`, they are fixed from the first E0 call. Next: a pre-call check of
+  model ids and prices against OpenRouter's model list (for when the network allows it), and the E1
+  design (A/B swap and IIA trials) in `04_design.py`.
