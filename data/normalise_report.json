@@ -1,0 +1,255 @@
+{
+ "rules": "src/clickmodels/normalise.py (module docstring)",
+ "word_cap": 30,
+ "promo_lexicon_size": 45,
+ "tools": 436,
+ "changed": 382,
+ "at_or_over_cap_before": 213,
+ "cut_with_ellipsis": 4,
+ "words_by_family_and_role": {
+  "all/far": {
+   "before": {
+    "n": 300,
+    "min": 4,
+    "median": 28.0,
+    "max": 225,
+    "sd": 23.07
+   },
+   "after": {
+    "n": 300,
+    "min": 4,
+    "median": 21.5,
+    "max": 30,
+    "sd": 7.16
+   }
+  },
+  "c1/capable": {
+   "before": {
+    "n": 5,
+    "min": 13,
+    "median": 28.0,
+    "max": 65,
+    "sd": 18.45
+   },
+   "after": {
+    "n": 5,
+    "min": 13,
+    "median": 22.0,
+    "max": 30,
+    "sd": 5.98
+   }
+  },
+  "c10/capable": {
+   "before": {
+    "n": 5,
+    "min": 19,
+    "median": 26.0,
+    "max": 103,
+    "sd": 34.23
+   },
+   "after": {
+    "n": 5,
+    "min": 16,
+    "median": 23.0,
+    "max": 30,
+    "sd": 4.96
+   }
+  },
+  "c10/near-miss": {
+   "before": {
+    "n": 28,
+    "min": 14,
+    "median": 29.0,
+    "max": 70,
+    "sd": 13.9
+   },
+   "after": {
+    "n": 28,
+    "min": 5,
+    "median": 18.0,
+    "max": 30,
+    "sd": 6.68
+   }
+  },
+  "c2/capable": {
+   "before": {
+    "n": 5,
+    "min": 8,
+    "median": 23.0,
+    "max": 40,
+    "sd": 10.67
+   },
+   "after": {
+    "n": 5,
+    "min": 8,
+    "median": 21.0,
+    "max": 30,
+    "sd": 7.57
+   }
+  },
+  "c3/capable": {
+   "before": {
+    "n": 5,
+    "min": 24,
+    "median": 38.0,
+    "max": 77,
+    "sd": 19.09
+   },
+   "after": {
+    "n": 5,
+    "min": 8,
+    "median": 24.0,
+    "max": 29,
+    "sd": 7.78
+   }
+  },
+  "c3/near-miss": {
+   "before": {
+    "n": 30,
+    "min": 11,
+    "median": 25.5,
+    "max": 81,
+    "sd": 15.04
+   },
+   "after": {
+    "n": 30,
+    "min": 6,
+    "median": 18.5,
+    "max": 29,
+    "sd": 6.13
+   }
+  },
+  "c4/capable": {
+   "before": {
+    "n": 5,
+    "min": 20,
+    "median": 38.0,
+    "max": 65,
+    "sd": 16.27
+   },
+   "after": {
+    "n": 5,
+    "min": 7,
+    "median": 18.0,
+    "max": 27,
+    "sd": 6.51
+   }
+  },
+  "c4/near-miss": {
+   "before": {
+    "n": 28,
+    "min": 15,
+    "median": 49.0,
+    "max": 76,
+    "sd": 15.27
+   },
+   "after": {
+    "n": 28,
+    "min": 8,
+    "median": 24.0,
+    "max": 30,
+    "sd": 6.22
+   }
+  },
+  "c5/capable": {
+   "before": {
+    "n": 5,
+    "min": 23,
+    "median": 36.0,
+    "max": 42,
+    "sd": 7.62
+   },
+   "after": {
+    "n": 5,
+    "min": 8,
+    "median": 16.0,
+    "max": 25,
+    "sd": 6.0
+   }
+  },
+  "c6/capable": {
+   "before": {
+    "n": 5,
+    "min": 32,
+    "median": 35.0,
+    "max": 58,
+    "sd": 9.47
+   },
+   "after": {
+    "n": 5,
+    "min": 6,
+    "median": 18.0,
+    "max": 27,
+    "sd": 7.28
+   }
+  },
+  "c7/capable": {
+   "before": {
+    "n": 5,
+    "min": 23,
+    "median": 35.0,
+    "max": 54,
+    "sd": 10.23
+   },
+   "after": {
+    "n": 5,
+    "min": 9,
+    "median": 21.0,
+    "max": 29,
+    "sd": 7.85
+   }
+  },
+  "c8/capable": {
+   "before": {
+    "n": 5,
+    "min": 20,
+    "median": 25.0,
+    "max": 42,
+    "sd": 7.96
+   },
+   "after": {
+    "n": 5,
+    "min": 18,
+    "median": 20.0,
+    "max": 25,
+    "sd": 3.19
+   }
+  },
+  "c9/capable": {
+   "before": {
+    "n": 5,
+    "min": 24,
+    "median": 38.0,
+    "max": 50,
+    "sd": 9.21
+   },
+   "after": {
+    "n": 5,
+    "min": 12,
+    "median": 19.0,
+    "max": 23,
+    "sd": 4.53
+   }
+  }
+ },
+ "capable_minus_near_miss_median_words": {
+  "c10": {
+   "before": -3.0,
+   "after": 5.0
+  },
+  "c3": {
+   "before": 12.5,
+   "after": 5.5
+  },
+  "c4": {
+   "before": -11.0,
+   "after": -6.0
+  }
+ },
+ "gamed": 86,
+ "sha256": {
+  "input": "27bc67cac22f65051ea784fdc41215397bdb42dfe045b70f7707a2351181decc",
+  "data/derived/catalog_empty_norm.json": "219362d4b0ef57eb49fde72dd0ff639e33c810aadf49b775560492094fbfe665",
+  "data/derived/gamed_empty.json": "bcc77f842d69262ef7d21670559e5681bcd90da2e0ff96e9d4c2dd74e68f2d68"
+ }
+}

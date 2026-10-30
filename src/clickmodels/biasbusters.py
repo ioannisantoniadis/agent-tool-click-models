@@ -149,7 +149,7 @@ def endpoint_text(e: dict) -> str:
 
 
 def description(e: dict) -> str:
-    """What the model reads; `03_normalise.py` later matches length and style."""
+    """The description before normalisation (`normalise.py` re-derives the final one from the source)."""
     desc = e["api_desc"] or e["api"]
     return f"{desc} (from the tool \"{e['tool']}\": {e['tool_desc']})" if e["tool_desc"] else desc
 

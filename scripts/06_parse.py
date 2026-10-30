@@ -25,7 +25,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", required=True)
     ap.add_argument("--trials", default="data/derived/trials_E0.jsonl")
-    ap.add_argument("--catalog", default="data/derived/catalog_empty.json")
+    ap.add_argument("--catalog", default="data/derived/catalog_empty_norm.json")
     args = ap.parse_args()
 
     catalog = load_catalog(args.catalog)

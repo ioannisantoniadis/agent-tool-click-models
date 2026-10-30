@@ -45,7 +45,7 @@ def logged_spend(run_dir: Path) -> float:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", default="data/derived/trials_E0.jsonl")
-    ap.add_argument("--catalog", default="data/derived/catalog_empty.json")
+    ap.add_argument("--catalog", default="data/derived/catalog_empty_norm.json")
     ap.add_argument("--model", required=True, choices=sorted(harness.MODELS))
     ap.add_argument("--provider", required=True, choices=["mock", "openrouter"])
     ap.add_argument("--gate", help="approved STATUS.md request id (required for a paid run)")
