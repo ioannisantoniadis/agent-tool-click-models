@@ -166,6 +166,116 @@ def pilot_trials(catalog: Catalog, query_ids, Ks=(5, 20), tier: str = "hard",
             for qid in query_ids for K in Ks for cell in range(n_cells(K))]
 
 
+def swap_trials(catalog: Catalog, query_id: str, K: int, tier: str, cell_a: int, cell_b: int,
+                experiment: str, master_seed: int = MASTER_SEED) -> list[dict]:
+    """A two-capable swap pair (m = 2): capable tools A and B at positions p_a and p_b, then swapped,
+    with the same K - 2 distractors in the same slots. Everything is drawn once from the pair's seed,
+    so the two trials differ only in which of A and B sits where. In the logit the A-vs-B odds then
+    identify beta[p_a] - beta[p_b] whatever the distractors (docs/paper.md, "Identification")."""
+    if tier not in TIERS:
+        raise ValueError(f"tier must be one of {TIERS}")
+    if cell_a == cell_b or not (0 <= cell_a < n_cells(K) and 0 <= cell_b < n_cells(K)):
+        raise ValueError(f"cells {cell_a}, {cell_b} must differ and lie in a list of {K}")
+    q = catalog.queries[query_id]
+    if len(q.capable) < 2:
+        raise ValueError(f"query {q.id} has fewer than two capable tools")
+    pair_id = f"{experiment}/{q.id}/K{K}/{tier}/swap{cell_label(cell_a)}x{cell_label(cell_b)}"
+    rng = _rng(pair_id, master_seed)
+    a, b = None, None
+    for i in rng.permutation(len(q.capable)):  # two capable tools with distinct function names
+        tid = q.capable[i]
+        if a is None:
+            a = tid
+        elif catalog.tools[tid].name != catalog.tools[a].name:
+            b = tid
+            break
+    if b is None:
+        raise ValueError(f"query {q.id} has no two capable tools with distinct names")
+    taken = {catalog.tools[a].name, catalog.tools[b].name}
+    n_dist = K - 2
+    n_near = n_dist if tier == "hard" else n_dist // 2
+    near = _draw(rng, list(q.near_misses), n_near, taken, catalog.tools, "near-misses")
+    far = _draw(rng, catalog.far_pool(q), n_dist - n_near, taken, catalog.tools, "far distractors")
+    distractors = [(near + far)[i] for i in rng.permutation(n_dist)]
+    pos = []
+    for c in (cell_a, cell_b):
+        choices = [p for p in cell_positions(c) if p <= K]
+        pos.append(int(choices[int(rng.integers(len(choices)))]))
+    out = []
+    for order, (first, second) in (("AB", (a, b)), ("BA", (b, a))):
+        slots = iter(distractors)
+        tools = [first if i == pos[0] else second if i == pos[1] else next(slots)
+                 for i in range(1, K + 1)]
+        trial_id = f"{pair_id}/{order}"
+        out.append({
+            "trial_id": trial_id,
+            "seed": trial_seed(trial_id, master_seed),
+            "pair_id": pair_id,
+            "pair_seed": trial_seed(pair_id, master_seed),
+            "order": order,
+            "experiment": experiment,
+            "query_id": q.id,
+            "query": q.text,
+            "family": q.family,
+            "K": K,
+            "tier": tier,
+            "cell": f"{cell_label(cell_a)}x{cell_label(cell_b)}",
+            "tools": tools,
+            "tool_a": a,
+            "tool_b": b,
+            "capable_positions": sorted(pos),
+            "near_miss_positions": [i + 1 for i, t in enumerate(tools) if t in set(near)],
+        })
+    return out
+
+
+def iia_trial(catalog: Catalog, swap: dict, n_extra: int = 5, master_seed: int = MASTER_SEED) -> dict:
+    """The IIA repeat of one swap trial (PREREGISTRATION.md, "Analysis plan"): the same list with
+    `n_extra` further near-misses appended after position K, so A and B keep their positions. The
+    list grows to K + n_extra."""
+    q = catalog.queries[swap["query_id"]]
+    trial_id = f"{swap['trial_id']}/iia{n_extra}"
+    rng = _rng(trial_id, master_seed)
+    taken = {catalog.tools[t].name for t in swap["tools"]}
+    pool = [t for t in q.near_misses if t not in set(swap["tools"])]
+    extra = _draw(rng, pool, n_extra, taken, catalog.tools, "extra near-misses")
+    tools = list(swap["tools"]) + extra
+    K = len(tools)
+    out = dict(swap, trial_id=trial_id, seed=trial_seed(trial_id, master_seed), K=K, tools=tools,
+               iia_of=swap["trial_id"],
+               near_miss_positions=sorted(swap["near_miss_positions"] + list(range(K - n_extra + 1, K + 1))))
+    return out
+
+
+def swap_cell_pairs(K: int) -> list[tuple[int, int]]:
+    """Every unordered pair of cells of K (10 for K = 5, 28 for K = 20)."""
+    n = n_cells(K)
+    return [(i, j) for i in range(n) for j in range(i + 1, n)]
+
+
+def minimal_trials(catalog: Catalog, query_ids, Ks=(5, 20), tiers=("hard", "50"),
+                   swap_Ks=(5, 20), swap_tier: str = "hard", experiment: str = "E1",
+                   master_seed: int = MASTER_SEED) -> list[dict]:
+    """The E1 design (docs/paper.md, "The minimal experiment"): for every query, the single capable
+    tool in every cell of every K at each tier, plus, at `swap_tier`, one swap pair (both orders) per
+    K in `swap_Ks`. Pairs of cells are dealt to the queries of each family in turn, in an order fixed
+    by hashing the query ids, so every pair is used about equally often."""
+    trials = []
+    for tier in tiers:
+        trials += pilot_trials(catalog, query_ids, Ks, tier, experiment, master_seed)
+    by_family: dict[str, list[str]] = {}
+    for qid in query_ids:
+        by_family.setdefault(catalog.queries[qid].family, []).append(qid)
+    for fam, qids in sorted(by_family.items()):
+        for K in swap_Ks:
+            pairs = swap_cell_pairs(K)
+            order = sorted(qids, key=lambda q: (trial_seed(f"swap-deal/{K}/{q}", master_seed), q))
+            for i, qid in enumerate(order):
+                ca, cb = pairs[i % len(pairs)]
+                trials += swap_trials(catalog, qid, K, swap_tier, ca, cb, experiment, master_seed)
+    return trials
+
+
 def function_defs(trial: dict, catalog: Catalog) -> list[dict]:
     """Provider-neutral function definitions, in list order. Adapters map these to each API."""
     return [{"name": catalog.tools[t].name, "description": catalog.tools[t].description,

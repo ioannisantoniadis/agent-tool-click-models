@@ -1,10 +1,10 @@
-"""Parse a call log into trial outcomes and summarise them per K and cell.
+"""Parse a call log into trial outcomes and summarise them per family, K and tier.
 
     uv run python scripts/06_parse.py --log data/derived/runs/dryrun/E0_haiku-5.5.jsonl
 
 Writes <log>.parsed.jsonl (one outcome per trial, `clickmodels.parse`) and prints outcome counts,
-per-cell accuracy, shuffled-list accuracy and the point estimate of the position curve per K. The
-bootstrap intervals and the E0 decision are `10_fit.py`'s job, on real runs only.
+per-cell accuracy, shuffled-list accuracy and the point estimate of the position curve per
+family x K x tier, on single-capable trials (swap pairs are only counted here). The bootstrap intervals and the E0 decision are `10_fit.py`'s job, on real runs only.
 """
 
 import argparse
@@ -38,7 +38,9 @@ def main():
     for rec in records:
         t = trials[rec["trial_id"]]
         p = parse_call(rec, t, [catalog.tools[i].name for i in t["tools"]])
-        p.update({"query_id": t["query_id"], "K": t["K"], "cell": t["cell"],
+        p.update({"query_id": t["query_id"], "family": t["family"], "K": t["K"], "tier": t["tier"],
+                  "cell": t["cell"], "kind": "swap" if "pair_id" in t else "single",
+                  "pair_id": t.get("pair_id"), "order": t.get("order"),
                   "capable_positions": t["capable_positions"], "correct": correct(p, t)})
         rows.append(p)
     sha = write_jsonl(rows, Path(args.log).with_suffix(".parsed.jsonl"))
@@ -46,14 +48,17 @@ def main():
 
     summary = {"log": args.log, "parsed_sha256": sha, "trials": len(df),
                "outcomes": {o: int(Counter(df["outcome"])[o]) for o in OUTCOMES},
-               "model_versions": sorted(map(str, df["model_version"].dropna().unique())), "by_K": {}}
-    for K, d in df[df["outcome"] != "missing"].groupby("K"):
+               "model_versions": sorted(map(str, df["model_version"].dropna().unique())),
+               "swap_trials": int((df["kind"] == "swap").sum()), "by_cell_group": {}}
+    single = df[(df["outcome"] != "missing") & (df["kind"] == "single")]
+    for (fam, K, tier), d in single.groupby(["family", "K", "tier"]):
         acc = d.groupby("cell")["correct"].mean()
         labels = [choice.cell_label(c) for c in range(choice.n_cells(K))]
         cells = {c: float(acc[lab]) for c, lab in enumerate(labels) if lab in acc}
         chosen = d[d["outcome"] == "chosen"].assign(group=f"K{K}")
+        key = f"{fam}/K{K}/{tier}"
         fit = choice.fit(choice.ChoiceData.from_frame(chosen))
-        summary["by_K"][int(K)] = {
+        summary["by_cell_group"][key] = {
             "cell_accuracy": {labels[c]: round(a, 4) for c, a in cells.items()},
             "shuffled_accuracy": (round(choice.shuffled_accuracy(cells, K), 4)
                                   if len(cells) == len(labels) else None),

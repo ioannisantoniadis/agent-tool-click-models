@@ -157,3 +157,59 @@ def test_write_jsonl_hash(tmp_path):
     h1 = lists.write_jsonl(trials, tmp_path / "a.jsonl")
     h2 = lists.write_jsonl(lists.pilot_trials(cat, ["q0"]), tmp_path / "b.jsonl")
     assert h1 == h2 and len((tmp_path / "a.jsonl").read_text().splitlines()) == 13
+
+
+def test_swap_pair_differs_only_in_a_and_b():
+    cat = make_catalog()
+    for tier in ("hard", "50"):
+        for K, (ca, cb) in ((5, (0, 4)), (20, (1, 6))):
+            ab, ba = lists.swap_trials(cat, "q3", K, tier, ca, cb, "E1")
+            assert ab["pair_id"] == ba["pair_id"] and (ab["order"], ba["order"]) == ("AB", "BA")
+            pa, pb = ab["capable_positions"]
+            assert ab["capable_positions"] == ba["capable_positions"]
+            assert cell_of(pa) == ca and cell_of(pb) == cb
+            assert (ab["tools"][pa - 1], ab["tools"][pb - 1]) == (ab["tool_a"], ab["tool_b"])
+            assert (ba["tools"][pa - 1], ba["tools"][pb - 1]) == (ab["tool_b"], ab["tool_a"])
+            assert ab["tool_a"] != ab["tool_b"]
+            assert {ab["tool_a"], ab["tool_b"]} <= set(cat.queries["q3"].capable)
+            others = [i for i in range(K) if i + 1 not in (pa, pb)]
+            assert [ab["tools"][i] for i in others] == [ba["tools"][i] for i in others]
+            assert len(set(ab["tools"])) == K
+            assert ab["near_miss_positions"] == ba["near_miss_positions"]
+            n_near = K - 2 if tier == "hard" else (K - 2) // 2
+            assert len(ab["near_miss_positions"]) == n_near
+            assert ab["trial_id"] != ba["trial_id"]
+
+
+def test_swap_needs_two_cells_and_two_capable():
+    cat = make_catalog()
+    with pytest.raises(ValueError):
+        lists.swap_trials(cat, "q0", 5, "hard", 2, 2, "E1")
+    with pytest.raises(ValueError):
+        lists.swap_trials(cat, "q0", 5, "hard", 0, 5, "E1")
+
+
+def test_iia_repeat_keeps_positions():
+    cat = make_catalog()
+    ab, _ = lists.swap_trials(cat, "q1", 5, "hard", 1, 3, "E1")
+    r = lists.iia_trial(cat, ab)
+    assert r["K"] == 10 and r["tools"][:5] == ab["tools"]
+    assert r["capable_positions"] == ab["capable_positions"] and r["iia_of"] == ab["trial_id"]
+    assert len(set(r["tools"])) == 10
+    assert set(r["tools"][5:]) <= set(cat.queries["q1"].near_misses)
+    assert r["near_miss_positions"] == [p for p in range(1, 11) if p not in ab["capable_positions"]]
+
+
+def test_minimal_design_shape_and_balance():
+    cat = make_catalog()
+    qids = [f"q{i}" for i in range(10)]
+    trials = lists.minimal_trials(cat, qids)
+    assert len(trials) == 10 * (13 * 2 + 2 * 2)
+    assert len({t["trial_id"] for t in trials}) == len(trials)
+    swaps = [t for t in trials if "pair_id" in t]
+    assert {t["tier"] for t in swaps} == {"hard"}
+    k5 = Counter(t["cell"] for t in swaps if t["K"] == 5 and t["order"] == "AB")
+    assert len(k5) == 10 and set(k5.values()) == {1}  # 10 queries deal each of the 10 K=5 pairs once
+    assert lists.minimal_trials(cat, qids) == trials  # deterministic
+    single = [t for t in trials if "pair_id" not in t]
+    assert Counter(t["tier"] for t in single) == {"hard": 130, "50": 130}
