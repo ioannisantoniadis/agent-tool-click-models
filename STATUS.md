@@ -2,7 +2,7 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-10-30
+updated: 2026-10-31
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
@@ -60,6 +60,25 @@ needs:                   # requests waiting for the author's approval (see "Gate
       moved earlier): ~1,000 Haiku 5.5 calls at ~400 input / 50 output tokens = about $0.07, limit $2, its
       own gate; (d) fetch ToolBench's tool files for real schemas (Google Drive, or allow the Hugging Face
       file host for an unofficial 1.76 GB mirror) and run E0 with source schemas for all tools.
+  - id: e1-power
+    what: >-
+      Settle E1's size before E0 runs (a $0 decision; the preregistration can still be edited
+      directly until E0's first call). BiasBusters has 100 queries per family, not the 250 the paper
+      planned. A simulation on synthetic agents (scripts/07_power_h1.py, data/power_h1.json; not a
+      result) finds that with 100 queries a curve that transfers perfectly passes H1's MAE <= 0.05 only
+      68-90% of the time per K (99-100% at 250), and a model must pass at both K, so H1 could be
+      refuted by noise alone. The same test also often passes a curve twice as steep when accuracy is
+      high (60-85%).
+    cost: >-
+      $0 now. Option (a) adds 2,600 hard-tier trials per model to E1 (6,000 -> 8,600); at the
+      harness's worst-case bound that is about +$38 for Sonnet 5.5 (the E1 gate is not requested yet)
+    recommended_limit: $0
+    options: >-
+      (a) recommended: place each E1 query's capable tool twice per hard-tier cell, with a fresh
+      distractor draw (about 200 trials per cell; close to the 250-query power if queries differ
+      little; still clustered by query in the bootstrap); (b) keep 100 and add the simulated power to
+      the preregistration and paper as a stated limitation; (c) (a) plus a preregistered note that MAE
+      is insensitive to steepness at high accuracy, reporting the per-family beta difference beside it
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -183,3 +202,13 @@ changes, so it's always clear what runs here and with what access.
   and the rules: like `SYSTEM_PROMPT`, they are fixed from the first E0 call. Next: a pre-call check of
   model ids and prices against OpenRouter's model list (for when the network allows it), and the E1
   design (A/B swap and IIA trials) in `04_design.py`.
+- 2026-10-31: E1 design built ($0, no network): `lists.swap_trials` (two-capable A/B pairs, both
+  orders, identical distractors), `lists.iia_trial` (5 near-misses appended, for E2) and
+  `lists.minimal_trials`; `04_design.py --experiment E1` writes 6,000 trials (200 queries x [13
+  placements x hard and 50% tiers + 2 swap pairs]); `06_parse.py` now summarises per family x K x
+  tier. Mock dry run: 6,000 per model, 0 missing; worst-case bound Sonnet $88.60 per model. 8 new
+  tests, 76 pass. A power simulation of H1 on synthetic agents (not a result) shows 100 queries per
+  family is underpowered for the MAE <= 0.05 test; $0 decision `e1-power` requested (recommended:
+  two placements per hard-tier cell). Next: GPT-5 mini in the harness, then `10_fit.py` (bootstrap
+  intervals and the E0 decision rule, tested on synthetic runs). Waiting on the author: the hand
+  check, `e1-power`; paid gates deferred.
