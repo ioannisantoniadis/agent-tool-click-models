@@ -171,3 +171,10 @@ def test_gate_must_be_approved(tmp_path):
     assert run.approved_limit("other", status) is None
     status.write_text("---\nneeds:\n  - {id: pilot-api, limit: $30}\napproved:\n---\n")
     assert run.approved_limit("pilot-api", status) is None
+
+
+def test_every_preregistered_model_is_in_the_harness():
+    from clickmodels import analysis
+
+    for key in set(analysis.E0_MODELS) | set(analysis.E1_MODELS):
+        assert harness.MODELS[key].key == key

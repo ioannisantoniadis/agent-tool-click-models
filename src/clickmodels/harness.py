@@ -62,13 +62,17 @@ class Model:
     provider_order: tuple = ()  # OpenRouter provider pinning; empty = the model's own provider
 
 
-# E0 models (PREREGISTRATION.md, "Models"). Prices are those of the pilot-api estimate in STATUS.md;
+# E0 and E1 models (PREREGISTRATION.md, "Models"). Prices are those of the pilot-api estimate in STATUS.md;
 # the OpenRouter ids and Qwen's price and provider are unverified (openrouter.ai is not reachable from
 # the agent's environment) and are checked against GET /api/v1/models before the first paid call.
 MODELS = {
     "haiku-5.5": Model("haiku-5.5", "anthropic/claude-haiku-5.5", 0.10, 0.50, 1.3, ("anthropic",)),
     "sonnet-5.5": Model("sonnet-5.5", "anthropic/claude-sonnet-5.5", 2.0, 10.0, 1.3, ("anthropic",)),
     "qwen3-8b": Model("qwen3-8b", "qwen/qwen3-8b", 0.10, 0.40, 1.0),
+    # E1-E3 only. Price is OpenAI's list price for GPT-5 mini as the agent knows it ($0.25 / $2.00 per
+    # MTok), unverified like the rest. It is a reasoning model: reasoning tokens count as output and
+    # share max_tokens, so a call can end without a tool call (no_call); check on the first calls.
+    "gpt-5-mini": Model("gpt-5-mini", "openai/gpt-5-mini", 0.25, 2.00, 1.0, ("openai",)),
 }
 
 

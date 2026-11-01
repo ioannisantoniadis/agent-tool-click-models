@@ -68,8 +68,8 @@ license and availability have to be settled before the generator is written.
 6. `06_parse.py` records the chosen tool, with refusals and no-call responses kept as separate outcomes.
 7. `10_fit.py` fits the conditional logit per model × K × tier, with bootstrap intervals clustered by
    query. It also fits the PBM and the cascade model, and reports held-out log-likelihood.
-8. `11_transfer.py` computes the H1 mean absolute error across families, and `12_h1b.py` computes the
-   difficulty × position spread.
+8. `11_transfer.py` computes the H1 mean absolute error across families and the H1b difficulty ×
+   position spread (the planned `12_h1b.py` is folded into it).
 9. `20_predict_crossover.py` writes the predicted crossover p̂* and commits its hash *before*
    `21_h3_run.py` runs the rankers.
 10. `30_h4_presim.py` simulates the loop with synthetic logit agents (β₁ − β₆ ∈ {0.5, 1, 2}) to set the

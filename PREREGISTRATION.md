@@ -126,6 +126,10 @@ and Qwen3-8B.
   models, stop and write the short negative paper.
 - *Proceed:* at least one model has shuffled-list accuracy in [0.3, 0.9] at K = 5 or K = 20 **and** a
   non-flat curve at that K.
+- *[made exact, 2026-11-01, before E0's first call]* A model is stop-type if every one of its 13
+  cells has accuracy ≥ 0.95, or if at **each** K its spread is < 0.2 and its curve is flat (spread and
+  flatness are per K, so "the curve is flat" must hold at both K). Spread is compared to 0.2 by its
+  point estimate. The two branches cannot both hold (a proceed model is in the window and non-flat).
 - *Otherwise* (e.g. all models at floor below 0.3, or curves non-flat only outside the window): record
   the result in `STATUS.md` and the log, and the author decides. No further spend until then.
 
@@ -133,6 +137,11 @@ and Qwen3-8B.
 1. Fit β on family A. On family B, fix β to A's estimate and fit only u_B by maximum likelihood on all
    B trials of that K and tier (one free scalar). Predict the capable tool's share at positions 1–5 and
    take the MAE against B's observed shares. Repeat B → A; the MAE is the mean of the two directions.
+   *[made exact, 2026-11-01, before E0's first call]* B's observed share at position p is computed
+   over B's single-capable trials with the capable tool at p whose outcome is a chosen listed tool
+   (the conditional logit predicts the choice given that a listed tool is chosen; no call, refusal and
+   invalid are left out, as in the fit, and their rates are reported). Accuracy (step 2) still counts
+   them as not correct.
 2. A model *passes at (K, tier)* if its accuracy on shuffled lists is in [0.3, 0.9] in both families,
    MAE ≤ 0.05, and the curve fitted on both families pooled is non-flat.
 3. A model *supports H1* if it passes at the hard tier for every K whose hard-tier accuracy is in the
