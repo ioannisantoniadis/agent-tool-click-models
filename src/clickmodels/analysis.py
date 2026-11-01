@@ -1,0 +1,302 @@
+"""The preregistered analyses of E0 and E1 (PREREGISTRATION.md, "Decision thresholds").
+
+Input is the parsed trial records `scripts/06_parse.py` writes (one row per trial: model, family,
+K, tier, cell, kind, capable_positions, outcome, chosen_position, correct, query_id). Nothing here
+calls a model. Every threshold is a constant below, copied from the preregistration.
+
+E0: per model and K, per-cell accuracy, shuffled-list accuracy, the position curve with query-
+bootstrap intervals, flatness and spread; then the decision (proceed / stop branch / author decides).
+E1: H1 (transfer of the curve across two families, by MAE) and H1b (spread at the hard tier minus the
+50% tier, K = 5).
+
+Made exact here and in the preregistration before E0 (see its E0 and H1 sections):
+- E0 stop branch, per model: every cell at both K has accuracy >= 0.95, or at *each* K the spread is
+  < 0.2 and the curve is flat.
+- H1 observed share at position p: among single-capable trials with the capable tool at p whose
+  outcome is a chosen listed tool, the share choosing it (the conditional logit predicts the choice
+  given that a listed tool is chosen; no call, refusal and invalid are left out, as in the fit).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from typing import Callable
+
+import numpy as np
+import pandas as pd
+
+from . import choice
+from .lists import MASTER_SEED
+
+ACC_WINDOW = (0.3, 0.9)  # shuffled-list accuracy window (E0 proceed, H1 step 2)
+CEILING = 0.95  # E0 stop branch: accuracy at or above this in every cell
+SPREAD_MIN = 0.2  # E0 stop branch: spread below this (log-odds)
+MAE_MAX = 0.05  # H1 step 2
+B_DEFAULT = 2000  # bootstrap resamples, PREREGISTRATION.md "Intervals"
+E0_MODELS = ("haiku-5.5", "sonnet-5.5", "qwen3-8b")
+E1_MODELS = ("sonnet-5.5", "gpt-5-mini", "qwen3-8b")
+
+
+def analysis_seed(*parts) -> int:
+    """Fixed bootstrap seed per analysis: the first 8 bytes of SHA-256(master seed, parts)."""
+    key = "/".join([str(MASTER_SEED), *map(str, parts)]).encode()
+    return int.from_bytes(hashlib.sha256(key).digest()[:8], "big")
+
+
+def in_window(acc: float | None) -> bool:
+    return acc is not None and ACC_WINDOW[0] <= acc <= ACC_WINDOW[1]
+
+
+# ---------------------------------------------------------------- data
+
+
+def single_trials(df: pd.DataFrame) -> pd.DataFrame:
+    """Single-capable trials that were not missing (the denominator of accuracy)."""
+    return df[(df["kind"] == "single") & (df["outcome"] != "missing")]
+
+
+def cell_accuracy(d: pd.DataFrame, K: int) -> dict:
+    """0-based cell -> accuracy over the non-missing single trials of one K (all outcomes count;
+    only a chosen capable tool is correct). Cells with no trials are absent."""
+    acc = d.groupby("cell")["correct"].mean()
+    labels = [choice.cell_label(c) for c in range(choice.n_cells(K))]
+    return {c: float(acc[lab]) for c, lab in enumerate(labels) if lab in acc.index}
+
+
+def shuffled_accuracy(d: pd.DataFrame, K: int) -> float | None:
+    cells = cell_accuracy(d, K)
+    return choice.shuffled_accuracy(cells, K) if len(cells) == choice.n_cells(K) else None
+
+
+def choice_data(d: pd.DataFrame, group_col: str | None = None) -> choice.ChoiceData:
+    """The trials of `d` whose outcome is a chosen listed tool, for the conditional logit."""
+    chosen = d[d["outcome"] == "chosen"]
+    chosen = chosen.assign(group="all" if group_col is None else chosen[group_col].astype(str))
+    return choice.ChoiceData.from_frame(chosen)
+
+
+def observed_shares(d: pd.DataFrame) -> dict:
+    """1-based position (1..5) -> share choosing the capable tool, among chosen-outcome trials with
+    the capable tool at that position."""
+    chosen = d[d["outcome"] == "chosen"]
+    pos = chosen["capable_positions"].map(lambda c: c[0])
+    hit = chosen["chosen_position"].to_numpy() == pos.to_numpy()
+    out = pd.Series(hit, index=pos.to_numpy()).groupby(level=0).mean()
+    return {p: float(out[p]) for p in range(1, choice.N_FRONT + 1) if p in out.index}
+
+
+def outcome_counts(d: pd.DataFrame) -> dict:
+    return {k: int(v) for k, v in d["outcome"].value_counts().sort_index().items()}
+
+
+# ---------------------------------------------------------------- bootstrap
+
+
+def joint_bootstrap(datas: list[choice.ChoiceData], stat: Callable[[list[choice.Fit]], np.ndarray],
+                    B: int, seed: int, ridge: float = 0.0):
+    """Query-clustered percentile bootstrap over one or more datasets that share queries: each
+    resample draws queries (with replacement) from the union and takes all their trials in every
+    dataset. `stat(fits)` gets one fit per dataset. Returns (estimate, lo, hi, n_not_converged)."""
+    est = np.asarray(stat([choice.fit(d, ridge=ridge) for d in datas]), float)
+    queries = np.unique(np.concatenate([d.query for d in datas]))
+    index = {q: i for i, q in enumerate(queries)}
+    rows_of = []
+    for d in datas:
+        inv = np.array([index[q] for q in d.query], dtype=int)
+        order = np.argsort(inv, kind="stable")
+        bounds = np.searchsorted(inv[order], np.arange(len(queries) + 1))
+        rows_of.append([order[bounds[i]:bounds[i + 1]] for i in range(len(queries))])
+    rng = np.random.default_rng(seed)
+    draws, not_converged = [], 0
+    for _ in range(B):
+        pick = rng.integers(0, len(queries), len(queries))
+        fits = []
+        for d, rows in zip(datas, rows_of):
+            f = choice.fit(d.subset(np.concatenate([rows[q] for q in pick])), ridge=ridge)
+            not_converged += not f.converged
+            fits.append(f)
+        draws.append(np.asarray(stat(fits), float))
+    draws = np.array(draws)
+    return est, np.percentile(draws, 2.5, axis=0), np.percentile(draws, 97.5, axis=0), not_converged
+
+
+def curve_with_intervals(data: choice.ChoiceData, B: int, seed: int) -> dict:
+    """beta (all cells) and the spread over 1..5, each with a 95% query-bootstrap interval, and the
+    preregistered flatness verdict."""
+    est, lo, hi, nc = joint_bootstrap([data], lambda f: np.append(f[0].beta, choice.spread(f[0].beta)), B, seed)
+    labels = [choice.cell_label(c) for c in range(data.n_cells)]
+    beta, blo, bhi = est[:-1], lo[:-1], hi[:-1]
+    return {"beta": dict(zip(labels, beta.round(4).tolist())),
+            "beta_lo": dict(zip(labels, blo.round(4).tolist())),
+            "beta_hi": dict(zip(labels, bhi.round(4).tolist())),
+            "spread": round(float(est[-1]), 4), "spread_lo": round(float(lo[-1]), 4),
+            "spread_hi": round(float(hi[-1]), 4), "non_flat": choice.non_flat(blo, bhi),
+            "n_chosen": int(data.chosen.size), "bootstrap_not_converged": nc}
+
+
+# ---------------------------------------------------------------- E0
+
+
+def e0_model(df: pd.DataFrame, model: str, B: int = B_DEFAULT) -> dict:
+    """All E0 quantities for one model (its parsed rows, one family, hard tier)."""
+    out = {"model": model, "outcomes": outcome_counts(df), "by_K": {}}
+    single = single_trials(df)
+    for K, d in single.groupby("K"):
+        K = int(K)
+        cells = cell_accuracy(d, K)
+        curve = curve_with_intervals(choice_data(d), B, analysis_seed("E0", model, K))
+        acc = shuffled_accuracy(d, K)
+        out["by_K"][K] = {
+            "n_trials": int(len(d)), "outcomes": outcome_counts(d),
+            "cell_accuracy": {choice.cell_label(c): round(a, 4) for c, a in cells.items()},
+            "shuffled_accuracy": None if acc is None else round(acc, 4),
+            "in_window": in_window(acc),
+            "ceiling": len(cells) == choice.n_cells(K) and min(cells.values()) >= CEILING,
+            **curve,
+        }
+    return out
+
+
+def e0_classify(m: dict) -> dict:
+    """Stop-type and proceed verdicts for one model's `e0_model` output."""
+    ks = m["by_K"].values()
+    ceiling = bool(ks) and all(k["ceiling"] for k in ks)
+    flat_small = bool(ks) and all(k["spread"] < SPREAD_MIN and not k["non_flat"] for k in ks)
+    proceed_K = [K for K, k in m["by_K"].items() if k["in_window"] and k["non_flat"]]
+    return {"stop_type": ceiling or flat_small, "ceiling_all_cells": ceiling,
+            "flat_and_small_at_every_K": flat_small, "proceed_at_K": proceed_K}
+
+
+def e0_decision(models: dict, expected=E0_MODELS) -> dict:
+    """`models` maps model key -> `e0_model` output. Returns the preregistered E0 decision:
+    proceed, stop_branch (run the m = 2 variant under its own gate) or author_decides; or
+    incomplete when a preregistered model is missing."""
+    cls = {k: e0_classify(m) for k, m in models.items()}
+    missing = [k for k in expected if k not in models]
+    proceed = [k for k, c in cls.items() if c["proceed_at_K"]]
+    if missing:
+        decision = "incomplete"
+    elif proceed:
+        decision = "proceed"
+    elif all(c["stop_type"] for c in cls.values()):
+        decision = "stop_branch"
+    else:
+        decision = "author_decides"
+    # the two branches exclude each other by construction (a proceed model is in the window and non-flat)
+    assert not (proceed and all(c["stop_type"] for c in cls.values()))
+    return {"decision": decision, "missing_models": missing, "proceed_models": proceed,
+            "per_model": cls}
+
+
+# ---------------------------------------------------------------- E1: H1 and H1b
+
+
+def h1_cell(d: pd.DataFrame, families: tuple[str, str], K: int, tier: str, model: str, B: int) -> dict:
+    """H1 steps 1-2 for one model at one K and tier. `d` holds the non-missing single trials of that
+    K and tier for both families."""
+    a, b = families
+    da, db = d[d["family"] == a], d[d["family"] == b]
+    acc = {a: shuffled_accuracy(da, K), b: shuffled_accuracy(db, K)}
+    maes = {}
+    for src, dst, dsrc, ddst in ((a, b, da, db), (b, a, db, da)):
+        maes[f"{src}->{dst}"] = choice.transfer_mae(choice.fit(choice_data(dsrc)), choice_data(ddst),
+                                                   observed_shares(ddst), K)
+    mae = float(np.mean(list(maes.values())))
+    pooled = curve_with_intervals(choice_data(d, "family"), B, analysis_seed("E1-H1", model, K, tier))
+    passes = all(in_window(x) for x in acc.values()) and mae <= MAE_MAX and pooled["non_flat"]
+    return {"shuffled_accuracy": {f: None if x is None else round(x, 4) for f, x in acc.items()},
+            "in_window_both": all(in_window(x) for x in acc.values()),
+            "mae_by_direction": {k: round(v, 4) for k, v in maes.items()},
+            "mae": round(mae, 4), "pooled": pooled, "passes": bool(passes)}
+
+
+def h1_support(cells: dict, Ks=(5, 20)) -> dict:
+    """H1 step 3. `cells` maps (K, tier) -> `h1_cell` output."""
+    for tier in ("hard", "50"):
+        window = [K for K in Ks if (K, tier) in cells and cells[(K, tier)]["in_window_both"]]
+        if window:
+            ok = all(cells[(K, tier)]["passes"] for K in window)
+            return {"tier_used": tier, "K_in_window": window, "supports": ok, "testable": True}
+    return {"tier_used": None, "K_in_window": [], "supports": False, "testable": False}
+
+
+def h1b_model(d: pd.DataFrame, model: str, B: int, K: int = 5) -> dict:
+    """H1b for one model: delta = spread(hard) - spread(50%) on K = 5, each from the pooled-family
+    fit, with a joint query-bootstrap interval (the same queries appear in both tiers)."""
+    d = d[d["K"] == K]
+    hard = choice_data(d[d["tier"] == "hard"], "family")
+    fifty = choice_data(d[d["tier"] == "50"], "family")
+    stat = lambda f: np.array([choice.spread(f[0].beta) - choice.spread(f[1].beta),  # noqa: E731
+                               choice.spread(f[0].beta), choice.spread(f[1].beta)])
+    est, lo, hi, nc = joint_bootstrap([hard, fifty], stat, B, analysis_seed("E1-H1b", model, K))
+    return {"delta": round(float(est[0]), 4), "delta_lo": round(float(lo[0]), 4),
+            "delta_hi": round(float(hi[0]), 4), "spread_hard": round(float(est[1]), 4),
+            "spread_50": round(float(est[2]), 4), "supports": bool(est[0] > 0 and lo[0] > 0),
+            "bootstrap_not_converged": nc}
+
+
+def e1_model(df: pd.DataFrame, model: str, families: tuple[str, str], B: int = B_DEFAULT) -> dict:
+    single = single_trials(df)
+    cells = {}
+    for (K, tier), d in single.groupby(["K", "tier"]):
+        cells[(int(K), str(tier))] = h1_cell(d, families, int(K), str(tier), model, B)
+    return {"model": model, "outcomes": outcome_counts(df),
+            "h1_cells": {f"K{K}/{t}": c for (K, t), c in sorted(cells.items())},
+            "h1": h1_support(cells), "h1b": h1b_model(single, model, B)}
+
+
+def e1_decision(models: dict, expected=E1_MODELS) -> dict:
+    """H1 holds if at least half the models support it; H1b holds if most (strictly more than half)
+    support it and is refuted if most do not."""
+    missing = [k for k in expected if k not in models]
+    n = len(models)
+    h1_yes = [k for k, m in models.items() if m["h1"]["supports"]]
+    h1b_yes = [k for k, m in models.items() if m["h1b"]["supports"]]
+    h1b_no = [k for k, m in models.items() if not m["h1b"]["supports"]]
+    return {"missing_models": missing,
+            "H1": "incomplete" if missing else ("holds" if 2 * len(h1_yes) >= n else "refuted"),
+            "H1_supporting": h1_yes,
+            "H1b": "incomplete" if missing else ("holds" if 2 * len(h1b_yes) > n
+                                                 else "refuted" if 2 * len(h1b_no) > n else "undecided"),
+            "H1b_supporting": h1b_yes}
+
+
+# ---------------------------------------------------------------- loading
+
+
+def load_parsed(run_dir, experiment: str, models) -> tuple[dict, dict]:
+    """Read `<run_dir>/<experiment>_<model>.parsed.jsonl` for each model that has one. Returns
+    (frames by model, notes by model). A model whose records carry more than one model version is
+    left out with a note: the preregistration analyses changed versions separately, never pooled."""
+    from pathlib import Path
+
+    frames, notes = {}, {}
+    for m in models:
+        path = Path(run_dir) / f"{experiment}_{m}.parsed.jsonl"
+        if not path.exists():
+            notes[m] = "no parsed log"
+            continue
+        df = pd.read_json(path, lines=True, dtype={"cell": str})
+        versions = sorted(map(str, df["model_version"].dropna().unique()))
+        if len(versions) > 1:
+            notes[m] = f"model version changed mid-run {versions}; analyse each version separately"
+            continue
+        df["capable_positions"] = df["capable_positions"].map(tuple)
+        frames[m] = df
+        notes[m] = {"file": str(path), "file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "model_version": versions[0] if versions else None, "trials": int(len(df))}
+    return frames, notes
+
+
+def is_dry_run(notes: dict) -> bool:
+    return any(isinstance(n, dict) and str(n.get("model_version", "")).startswith(("mock", "synthetic"))
+               for n in notes.values())
+
+
+def git_commit() -> str:
+    import subprocess
+
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return "unknown"

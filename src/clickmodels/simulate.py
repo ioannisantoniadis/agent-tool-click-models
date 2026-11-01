@@ -39,3 +39,27 @@ def pilot_design(n_queries: int, group_prefix: str = "", seed: int = 0) -> pd.Da
         for p in list(range(1, 6)) + [int(rng.integers(lo, lo + 5)) for lo in (6, 11, 16)]:
             rows.append((f"q{q}", 20, (p,), f"{group_prefix}K20"))
     return pd.DataFrame(rows, columns=["query_id", "K", "capable_positions", "group"])
+
+
+def parsed_rows(beta, u: float, design: pd.DataFrame, family: str = "f", tier: str = "hard",
+                p_no_call: float = 0.0, seed: int = 0) -> pd.DataFrame:
+    """Synthetic parsed trial records in the shape `scripts/06_parse.py` writes, for testing the
+    analyses. `design` has query_id, K, capable_positions (one position each); a share `p_no_call`
+    of trials becomes no_call; the rest choose from the conditional logit."""
+    from .choice import cell_label
+
+    d = design.assign(group="g")
+    sim = simulate(beta, {"g": u}, d, seed=seed)
+    rng = np.random.default_rng([seed, 1])
+    no_call = rng.random(len(sim)) < p_no_call
+    rows = []
+    for i, (q, K, caps, ch) in enumerate(zip(sim["query_id"], sim["K"], sim["capable_positions"],
+                                             sim["chosen_position"])):
+        chosen = not no_call[i]
+        rows.append({"trial_id": f"{family}/{q}/K{K}/{tier}/{i}", "query_id": f"{family}/{q}",
+                     "family": family, "K": int(K), "tier": tier, "cell": cell_label(cell_of(caps[0])),
+                     "kind": "single", "capable_positions": list(caps),
+                     "outcome": "chosen" if chosen else "no_call",
+                     "chosen_position": int(ch) if chosen else None,
+                     "correct": bool(chosen and ch in caps), "model_version": "synthetic"})
+    return pd.DataFrame(rows)
