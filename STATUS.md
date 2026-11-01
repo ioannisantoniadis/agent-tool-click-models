@@ -2,7 +2,7 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-10-31
+updated: 2026-11-01
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
@@ -212,3 +212,18 @@ changes, so it's always clear what runs here and with what access.
   two placements per hard-tier cell). Next: GPT-5 mini in the harness, then `10_fit.py` (bootstrap
   intervals and the E0 decision rule, tested on synthetic runs). Waiting on the author: the hand
   check, `e1-power`; paid gates deferred.
+- 2026-11-01: the preregistered analyses are code ($0, no network): `src/clickmodels/analysis.py` with
+  `scripts/10_fit.py` (E0: per-cell and shuffled accuracy, curves with B = 2,000 query-bootstrap
+  intervals, flatness, spread, and the proceed / stop-branch / author-decides decision) and
+  `scripts/11_transfer.py` (E1: H1 two-direction MAE with the pass and support rules, H1b's spread
+  difference with a joint bootstrap; `12_h1b.py` folded in). Both refuse to write a dry run into
+  `results/` and leave out a model whose version string changed mid-run. GPT-5 mini added to the
+  harness (E1 mock dry run, worst case $15.24 at an unverified price; it is a reasoning model, so
+  watch for no_call at max_tokens 1024). 12 new tests, 88 pass. Full dry runs on the mock logs work
+  end to end (E0 8.5 min, E1 24 min; synthetic, not results). Two ambiguities made exact in the
+  preregistration before E0's first call (allowed then, so not deviations): an E0 model is stop-type
+  if all 13 cells are at ceiling or the curve is flat with spread < 0.2 at *each* K; H1's observed
+  share is over chosen-outcome trials. Author, please glance at both (PREREGISTRATION.md, E0 and H1
+  step 1). Next: PBM, cascade and held-out log-likelihood comparison in `10_fit.py`, then the paper's
+  methods section from the preregistration. Waiting on the author: the hand check, `e1-power`; paid
+  gates deferred.
