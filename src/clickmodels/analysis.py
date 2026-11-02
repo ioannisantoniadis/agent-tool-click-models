@@ -6,6 +6,8 @@ calls a model. Every threshold is a constant below, copied from the preregistrat
 
 E0: per model and K, per-cell accuracy, shuffled-list accuracy, the position curve with query-
 bootstrap intervals, flatness and spread; then the decision (proceed / stop branch / author decides).
+Both also report the held-out log-likelihood comparison of the position logit with the
+relevance-only, PBM and cascade models (`compare.py`; H1's secondary measure, which decides nothing).
 E1: H1 (transfer of the curve across two families, by MAE) and H1b (spread at the hard tier minus the
 50% tier, K = 5).
 
@@ -25,7 +27,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from . import choice
+from . import choice, compare
 from .lists import MASTER_SEED
 
 ACC_WINDOW = (0.3, 0.9)  # shuffled-list accuracy window (E0 proceed, H1 step 2)
@@ -134,6 +136,15 @@ def curve_with_intervals(data: choice.ChoiceData, B: int, seed: int) -> dict:
             "n_chosen": int(data.chosen.size), "bootstrap_not_converged": nc}
 
 
+def model_comparison(data: choice.ChoiceData) -> dict:
+    """Held-out log-likelihood comparison; a data problem (e.g. too few chosen trials) is reported,
+    not raised, since this measure decides nothing."""
+    try:
+        return compare.heldout_comparison(data)
+    except ValueError as e:
+        return {"error": str(e)}
+
+
 # ---------------------------------------------------------------- E0
 
 
@@ -144,7 +155,8 @@ def e0_model(df: pd.DataFrame, model: str, B: int = B_DEFAULT) -> dict:
     for K, d in single.groupby("K"):
         K = int(K)
         cells = cell_accuracy(d, K)
-        curve = curve_with_intervals(choice_data(d), B, analysis_seed("E0", model, K))
+        data = choice_data(d)
+        curve = curve_with_intervals(data, B, analysis_seed("E0", model, K))
         acc = shuffled_accuracy(d, K)
         out["by_K"][K] = {
             "n_trials": int(len(d)), "outcomes": outcome_counts(d),
@@ -153,6 +165,7 @@ def e0_model(df: pd.DataFrame, model: str, B: int = B_DEFAULT) -> dict:
             "in_window": in_window(acc),
             "ceiling": len(cells) == choice.n_cells(K) and min(cells.values()) >= CEILING,
             **curve,
+            "model_comparison": model_comparison(data),
         }
     return out
 
@@ -202,12 +215,15 @@ def h1_cell(d: pd.DataFrame, families: tuple[str, str], K: int, tier: str, model
         maes[f"{src}->{dst}"] = choice.transfer_mae(choice.fit(choice_data(dsrc)), choice_data(ddst),
                                                    observed_shares(ddst), K)
     mae = float(np.mean(list(maes.values())))
-    pooled = curve_with_intervals(choice_data(d, "family"), B, analysis_seed("E1-H1", model, K, tier))
+    pooled_data = choice_data(d, "family")
+    pooled = curve_with_intervals(pooled_data, B, analysis_seed("E1-H1", model, K, tier))
     passes = all(in_window(x) for x in acc.values()) and mae <= MAE_MAX and pooled["non_flat"]
     return {"shuffled_accuracy": {f: None if x is None else round(x, 4) for f, x in acc.items()},
             "in_window_both": all(in_window(x) for x in acc.values()),
             "mae_by_direction": {k: round(v, 4) for k, v in maes.items()},
-            "mae": round(mae, 4), "pooled": pooled, "passes": bool(passes)}
+            "mae": round(mae, 4), "pooled": pooled, "passes": bool(passes),
+            # secondary, does not decide H1: held-out log-likelihood of the four models
+            "model_comparison": model_comparison(pooled_data)}
 
 
 def h1_support(cells: dict, Ks=(5, 20)) -> dict:

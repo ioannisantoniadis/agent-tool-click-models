@@ -104,7 +104,18 @@ position 1–5 and per bin, and all distractors of a tier sharing utility 0. u i
 family × K × tier. Fitted by maximum likelihood (`scipy.optimize`, L-BFGS-B), checked against
 `statsmodels` `ConditionalLogit` on the same data. Robustness: query random intercepts on u. Comparison
 models: relevance-only (all β = 0), PBM (examination θ_k × relevance), cascade; compared by held-out
-log-likelihood on a seeded 20% query hold-out.
+log-likelihood on a seeded 20% query hold-out. *[made exact, 2026-11-02, before E0's first call; code in
+`src/clickmodels/compare.py`]* All four models are distributions over the K listed tools, fitted and
+scored on the chosen-outcome trials. PBM: tool j is examined with probability θ_cell(j) and, if
+examined, taken with probability α (α_capable and α_distractor per model × family × K × tier); since
+the agent makes exactly one choice, the PBM is conditioned on exactly one click, P(j) ∝ q_j/(1 − q_j)
+with q_j = θ_cell(j)·α_j. (A PBM merely renormalised over the list, P(j) ∝ θ·α, is the conditional
+logit itself, with β = log θ.) θ is reported relative to θ_1. Cascade: the agent reads top-down and
+takes tool j with probability α_j (same two α per group), conditioned on taking a listed tool; it has no
+position parameters. Hold-out: the round(0.2·n) queries with the smallest SHA-256(master seed,
+"holdout", query id) are held out; each model is fitted on the other queries and scored on them.
+Reported per E0 model × K and per E1 model × K × tier (families pooled, u per family); the position
+model "beats" relevance-only if its held-out log-likelihood is strictly higher. Decides nothing.
 
 **Intervals.** 95% percentile bootstrap, resampling queries (all trials of a query together), B = 2,000,
 seed fixed per analysis.

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from clickmodels import analysis, choice
+from clickmodels import analysis, choice, compare
 from clickmodels.simulate import parsed_rows, pilot_design
 
 STEEP = np.array([0.0, -0.5, -0.9, -1.2, -1.4, -1.6, -1.8, -2.0])
@@ -133,3 +133,11 @@ def test_e1_decision_counts():
     assert analysis.e1_decision({"a": m(True, True), "b": m(False, True), "c": m(False, False), "d": m(True, False)},
                                 ("a", "b", "c", "d"))["H1"] == "holds"
     assert analysis.e1_decision({"a": m(True, True)}, exp)["H1"] == "incomplete"
+
+
+def test_e0_reports_the_heldout_model_comparison():
+    m = analysis.e0_model(e0_frame(STEEP, 1.5), "a", B=10)
+    for K in (5, 20):
+        mc = m["by_K"][K]["model_comparison"]
+        assert set(mc["models"]) == set(compare.MODELS) and mc["position_beats_relevance"]
+    assert "error" in analysis.model_comparison(analysis.choice_data(e0_frame(STEEP, 1.5, n=2)))
