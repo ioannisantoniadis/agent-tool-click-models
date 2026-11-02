@@ -2,7 +2,7 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-01
+updated: 2026-11-02
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
@@ -227,3 +227,17 @@ changes, so it's always clear what runs here and with what access.
   step 1). Next: PBM, cascade and held-out log-likelihood comparison in `10_fit.py`, then the paper's
   methods section from the preregistration. Waiting on the author: the hand check, `e1-power`; paid
   gates deferred.
+- 2026-11-02: the comparison models are code ($0, no network): `src/clickmodels/compare.py` fits
+  relevance-only, the position logit, a PBM conditioned on exactly one click (a PBM merely
+  renormalised over the list is the logit itself, so it is no comparison) and a cascade conditioned on
+  a listed choice, and scores them by held-out log-likelihood on the seeded 20% query hold-out. Wired
+  into `10_fit.py` (per model × K) and `11_transfer.py` (per model × K × tier, families pooled) as
+  H1's secondary measure. The definitions were made exact in PREREGISTRATION.md ("Choice model")
+  before E0's first call; author, please glance at them. 12 new tests (each model normalises, matches
+  a hand computation, and wins held-out when it generated the data), 100 pass. E0 dry run on the mock
+  logs works (507 s); on it, with 20 held-out queries the four models land within ~4 log-likelihood
+  units and relevance-only wins at K = 5 for two of three mock agents, so this measure will be noisy
+  at E0's size (it decides nothing; a 5-fold query cross-validation would use all queries, if you
+  prefer that, say so before E0). Next: the paper's methods section from the preregistration, then the
+  query random-intercept robustness fit. Waiting on the author: the hand check, `e1-power`; paid gates
+  deferred.
