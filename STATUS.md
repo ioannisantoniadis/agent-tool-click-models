@@ -1,8 +1,8 @@
 ---
 stage: scaffolding       # where the project is now; see the list below
-next_checkpoint: 2026-11-03   # the date of the next decision point (YYYY-MM-DD)
+next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-02
+updated: 2026-11-03
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: pilot-api
     what: >-
@@ -241,3 +241,14 @@ changes, so it's always clear what runs here and with what access.
   prefer that, say so before E0). Next: the paper's methods section from the preregistration, then the
   query random-intercept robustness fit. Waiting on the author: the hand check, `e1-power`; paid gates
   deferred.
+- 2026-11-03: checkpoint reached with E0 still not run: it waits on the author's hand check of the 90
+  near-misses, `e1-power` (both $0) and `pilot-api` (deferred). Today ($0, no network): the paper's
+  methods section, `paper/methods.md`, drafted from the preregistration and the code (no results;
+  open items marked); and the preregistered robustness fit, query random intercepts on u
+  (`src/clickmodels/mixed.py`, Gauss-Hermite marginal likelihood with an analytic gradient, checked
+  against a brute-force integral), reported beside the main fit in `10_fit.py` and `11_transfer.py`.
+  7 new tests, 107 pass. E0 dry run on the mock logs works (580 s; the mock has no query
+  heterogeneity and the fit finds none). Next checkpoint moved to 2026-11-10: to keep M2's 23 Nov
+  date, E0 needs the hand check, `e1-power` and `pilot-api` by about then. Next ungated work: the
+  E2/H3 design (`20_predict_crossover.py` and the ranker trials, tested on synthetic agents), then the
+  related-work section from checked sources.
