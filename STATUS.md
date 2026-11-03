@@ -82,6 +82,8 @@ needs:                   # requests waiting for the author's approval (see "Gate
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
+  - {id: e1-power, limit: $0, date: 2026-11-03, choice: "(c) place each E1 query's capable tool twice per hard-tier cell with a fresh distractor draw, plus a preregistered note that MAE is insensitive to steepness at high accuracy, reporting the per-family beta difference beside it; the extra E1 cost is approved only with the E1 gate"}
+  - {id: pilot-api, limit: $30, date: 2026-11-03, choice: "as requested: Haiku 5.5, Sonnet 5.5 and Qwen3-8B via OpenRouter; $30 is the key's credit limit and the cap in code. The author is creating the key now; start only once the network secret and openrouter.ai are in place (check with GET /api/v1/key), and only after the author's catalog hand check"}
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
