@@ -254,3 +254,4 @@ changes, so it's always clear what runs here and with what access.
   date, E0 needs the hand check, `e1-power` and `pilot-api` by about then. Next ungated work: the
   E2/H3 design (`20_predict_crossover.py` and the ranker trials, tested on synthetic agents), then the
   related-work section from checked sources.
+- 2026-11-03 (author, via Claude in a session): verified the `pilot-api` credential from this environment with free requests only: the OpenRouter key works through the proxy (GET /api/v1/key: HTTP 200, limit $30, $30 remaining, no reset; account credit $30), and no key appears in the environment. `anthropic/claude-haiku-5.5` and `anthropic/claude-sonnet-5.5` exist on OpenRouter, but **`qwen/qwen3-8b` does not**: find the right Qwen3-8B id and its price in GET /api/v1/models (free) and fix `src/clickmodels/harness.py` before any paid call. E0 still waits for the author's catalog hand check.
