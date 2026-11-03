@@ -148,7 +148,9 @@ renormalised over the list would be the conditional logit itself, with β = log 
 model, in which the agent reads top-down and takes tool j with probability α_j, conditioned on taking a
 listed tool. They are scored by log-likelihood on a seeded 20% of queries held out from fitting. This
 comparison is secondary and decides no hypothesis. As a robustness check, the logit is refitted with
-query random intercepts on u.
+query random intercepts on u, u_q = u + σ z_q with z_q ~ N(0, 1) shared by all of a query's trials,
+by maximum marginal likelihood with 20-node Gauss–Hermite quadrature (`src/clickmodels/mixed.py`);
+we report its β, spread and σ beside the main fit, as point estimates.
 
 ## 3.7 Decision rules
 

@@ -141,3 +141,12 @@ def test_e0_reports_the_heldout_model_comparison():
         mc = m["by_K"][K]["model_comparison"]
         assert set(mc["models"]) == set(compare.MODELS) and mc["position_beats_relevance"]
     assert "error" in analysis.model_comparison(analysis.choice_data(e0_frame(STEEP, 1.5, n=2)))
+
+
+def test_e0_reports_the_random_intercept_robustness_fit():
+    m = analysis.e0_model(e0_frame(STEEP, 1.5), "a", B=10)
+    for K in (5, 20):
+        ri = m["by_K"][K]["random_intercept"]
+        assert ri["converged"] and ri["sigma"] >= 0
+        assert ri["beta_random_intercept"]["1"] == 0.0
+        assert ri["spread_fixed"] == pytest.approx(m["by_K"][K]["spread"], abs=1e-3)

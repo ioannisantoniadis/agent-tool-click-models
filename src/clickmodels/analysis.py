@@ -7,7 +7,8 @@ calls a model. Every threshold is a constant below, copied from the preregistrat
 E0: per model and K, per-cell accuracy, shuffled-list accuracy, the position curve with query-
 bootstrap intervals, flatness and spread; then the decision (proceed / stop branch / author decides).
 Both also report the held-out log-likelihood comparison of the position logit with the
-relevance-only, PBM and cascade models (`compare.py`; H1's secondary measure, which decides nothing).
+relevance-only, PBM and cascade models (`compare.py`; H1's secondary measure, which decides nothing)
+and the robustness refit with query random intercepts on u (`mixed.py`; point estimates, decides nothing).
 E1: H1 (transfer of the curve across two families, by MAE) and H1b (spread at the hard tier minus the
 50% tier, K = 5).
 
@@ -27,7 +28,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from . import choice, compare
+from . import choice, compare, mixed
 from .lists import MASTER_SEED
 
 ACC_WINDOW = (0.3, 0.9)  # shuffled-list accuracy window (E0 proceed, H1 step 2)
@@ -145,6 +146,15 @@ def model_comparison(data: choice.ChoiceData) -> dict:
         return {"error": str(e)}
 
 
+def random_intercept(data: choice.ChoiceData) -> dict:
+    """The preregistered robustness fit (query random intercepts on u); reported, decides nothing.
+    A data problem is reported, not raised."""
+    try:
+        return mixed.robustness(data)
+    except ValueError as e:
+        return {"error": str(e)}
+
+
 # ---------------------------------------------------------------- E0
 
 
@@ -166,6 +176,7 @@ def e0_model(df: pd.DataFrame, model: str, B: int = B_DEFAULT) -> dict:
             "ceiling": len(cells) == choice.n_cells(K) and min(cells.values()) >= CEILING,
             **curve,
             "model_comparison": model_comparison(data),
+            "random_intercept": random_intercept(data),
         }
     return out
 
@@ -223,7 +234,9 @@ def h1_cell(d: pd.DataFrame, families: tuple[str, str], K: int, tier: str, model
             "mae_by_direction": {k: round(v, 4) for k, v in maes.items()},
             "mae": round(mae, 4), "pooled": pooled, "passes": bool(passes),
             # secondary, does not decide H1: held-out log-likelihood of the four models
-            "model_comparison": model_comparison(pooled_data)}
+            "model_comparison": model_comparison(pooled_data),
+            # robustness, does not decide H1: query random intercepts on u (u per family)
+            "random_intercept": random_intercept(pooled_data)}
 
 
 def h1_support(cells: dict, Ks=(5, 20)) -> dict:
