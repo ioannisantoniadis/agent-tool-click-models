@@ -150,3 +150,25 @@ def test_e0_reports_the_random_intercept_robustness_fit():
         assert ri["converged"] and ri["sigma"] >= 0
         assert ri["beta_random_intercept"]["1"] == 0.0
         assert ri["spread_fixed"] == pytest.approx(m["by_K"][K]["spread"], abs=1e-3)
+
+
+def test_family_beta_difference_covers_zero_for_one_curve_and_detects_two():
+    def data(beta, fam, seed):
+        design = pd.DataFrame([(f"q{q}", 5, (p,)) for q in range(200) for p in range(1, 6)],
+                              columns=["query_id", "K", "capable_positions"])
+        return analysis.choice_data(parsed_rows(beta, 1.0, design, family=fam, seed=seed))
+
+    same = analysis.family_beta_difference(data(STEEP, "a", 1), data(STEEP, "b", 2), B=B, seed=3)
+    assert set(same["diff"]) == {"1", "2", "3", "4", "5"} and same["diff"]["1"] == 0.0
+    assert all(same["diff_lo"][c] <= 0 <= same["diff_hi"][c] for c in "2345")
+    twice = analysis.family_beta_difference(data(2 * STEEP, "a", 1), data(STEEP, "b", 2), B=B, seed=3)
+    assert twice["diff_hi"]["5"] < 0 and twice["spread_diff"] > 0  # family a is steeper
+    again = analysis.family_beta_difference(data(2 * STEEP, "a", 1), data(STEEP, "b", 2), B=B, seed=3)
+    assert again == twice  # seeded
+
+
+def test_e1_reports_the_family_beta_difference_beside_mae():
+    m = analysis.e1_model(e1_frame(STEEP, STEEP, 1.0, n=60), "m", ("c3", "c10"), B=10)
+    fbd = m["h1_cells"]["K5/hard"]["family_beta_difference"]
+    assert fbd["families"] == "c3-c10" and set(fbd["diff"]) == {"1", "2", "3", "4", "5"}
+    assert len(m["h1_cells"]["K20/hard"]["family_beta_difference"]["diff"]) == 8

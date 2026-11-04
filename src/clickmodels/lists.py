@@ -122,15 +122,17 @@ def _draw(rng, pool: list[str], n: int, taken_names: set, tools: dict, what: str
 
 
 def make_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int, experiment: str,
-               master_seed: int = MASTER_SEED) -> dict:
+               master_seed: int = MASTER_SEED, rep: int = 0) -> dict:
     """One trial with a single capable tool (m = 1) placed in `cell` (0-based; a bin draws its
-    position uniformly with the trial's seed)."""
+    position uniformly with the trial's seed). `rep` > 0 is a repeat of the same query, K, tier and
+    cell with its own id and seed, hence a fresh draw of the capable tool (if the query has several),
+    the distractors, their order and the position within a bin; rep 0 keeps the original id."""
     if tier not in TIERS:
         raise ValueError(f"tier must be one of {TIERS}")
     if not 0 <= cell < n_cells(K):
         raise ValueError(f"cell {cell} outside a list of {K}")
     q = catalog.queries[query_id]
-    trial_id = f"{experiment}/{q.id}/K{K}/{tier}/c{cell_label(cell)}"
+    trial_id = f"{experiment}/{q.id}/K{K}/{tier}/c{cell_label(cell)}" + (f"/r{rep}" if rep else "")
     rng = _rng(trial_id, master_seed)
     capable = q.capable[int(rng.integers(len(q.capable)))]
     taken = {catalog.tools[capable].name}
@@ -143,7 +145,7 @@ def make_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int, ex
     choices = [p for p in cell_positions(cell) if p <= K]
     position = int(choices[int(rng.integers(len(choices)))])
     order = distractors[: position - 1] + [capable] + distractors[position - 1 :]
-    return {
+    out = {
         "trial_id": trial_id,
         "seed": trial_seed(trial_id, master_seed),
         "experiment": experiment,
@@ -157,13 +159,17 @@ def make_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int, ex
         "capable_positions": [position],
         "near_miss_positions": [i + 1 for i, t in enumerate(order) if t in set(near)],
     }
+    if rep:  # only on repeats, so a design without repeats (E0) is byte-identical to before
+        out["rep"] = rep
+    return out
 
 
 def pilot_trials(catalog: Catalog, query_ids, Ks=(5, 20), tier: str = "hard",
-                 experiment: str = "E0", master_seed: int = MASTER_SEED) -> list[dict]:
-    """The E0 design: every cell of every K, for every query (13 trials per query for K = 5, 20)."""
-    return [make_trial(catalog, qid, K, tier, cell, experiment, master_seed)
-            for qid in query_ids for K in Ks for cell in range(n_cells(K))]
+                 experiment: str = "E0", master_seed: int = MASTER_SEED, reps: int = 1) -> list[dict]:
+    """The E0 design: every cell of every K, for every query (13 trials per query for K = 5, 20).
+    `reps` > 1 places each query's capable tool `reps` times per cell, each with a fresh draw."""
+    return [make_trial(catalog, qid, K, tier, cell, experiment, master_seed, rep)
+            for qid in query_ids for K in Ks for cell in range(n_cells(K)) for rep in range(reps)]
 
 
 def swap_trials(catalog: Catalog, query_id: str, K: int, tier: str, cell_a: int, cell_b: int,
@@ -253,16 +259,22 @@ def swap_cell_pairs(K: int) -> list[tuple[int, int]]:
     return [(i, j) for i in range(n) for j in range(i + 1, n)]
 
 
+HARD_REPS = 2  # e1-power, option (c), approved 2026-11-03: two placements per hard-tier cell
+
+
 def minimal_trials(catalog: Catalog, query_ids, Ks=(5, 20), tiers=("hard", "50"),
                    swap_Ks=(5, 20), swap_tier: str = "hard", experiment: str = "E1",
-                   master_seed: int = MASTER_SEED) -> list[dict]:
-    """The E1 design (docs/paper.md, "The minimal experiment"): for every query, the single capable
-    tool in every cell of every K at each tier, plus, at `swap_tier`, one swap pair (both orders) per
-    K in `swap_Ks`. Pairs of cells are dealt to the queries of each family in turn, in an order fixed
-    by hashing the query ids, so every pair is used about equally often."""
+                   master_seed: int = MASTER_SEED, hard_reps: int = HARD_REPS) -> list[dict]:
+    """The E1 design (docs/paper.md, "The minimal experiment"; PREREGISTRATION.md, E1 size): for
+    every query, the single capable tool in every cell of every K at each tier, `hard_reps` times per
+    cell at the hard tier (each with a fresh distractor draw) and once at the 50% tier, plus, at
+    `swap_tier`, one swap pair (both orders) per K in `swap_Ks`. Pairs of cells are dealt to the
+    queries of each family in turn, in an order fixed by hashing the query ids, so every pair is used
+    about equally often."""
     trials = []
     for tier in tiers:
-        trials += pilot_trials(catalog, query_ids, Ks, tier, experiment, master_seed)
+        trials += pilot_trials(catalog, query_ids, Ks, tier, experiment, master_seed,
+                               reps=hard_reps if tier == "hard" else 1)
     by_family: dict[str, list[str]] = {}
     for qid in query_ids:
         by_family.setdefault(catalog.queries[qid].family, []).append(qid)

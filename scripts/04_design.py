@@ -4,9 +4,10 @@
 
 E0 (PREREGISTRATION.md, "Decision thresholds"): every query of the E0 family, K = 5 and K = 20, hard
 tier, the capable tool in each of positions 1-5 and bins 6-10, 11-15, 16-20: 13 trials per query.
-E1 (docs/paper.md, "The minimal experiment"; `lists.minimal_trials`): the same 13 placements at the
-hard and the 50% tier, plus one two-capable swap pair (both orders) per query for K = 5 and K = 20 at
-the hard tier: 30 trials per query. The IIA repeats belong to E2 and are not written here.
+E1 (docs/paper.md, "The minimal experiment"; PREREGISTRATION.md, "E1 size"; `lists.minimal_trials`):
+the same 13 placements twice at the hard tier (fresh draws; e1-power, option c) and once at the 50%
+tier, plus one two-capable swap pair (both orders) per query for K = 5 and K = 20 at the hard tier:
+43 trials per query. The IIA repeats belong to E2 and are not written here.
 Trials hold query text, so the file goes to data/derived/ (not committed); its SHA-256 is printed for
 the run log.
 """

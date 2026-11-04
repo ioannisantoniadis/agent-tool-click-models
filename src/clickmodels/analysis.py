@@ -137,6 +137,38 @@ def curve_with_intervals(data: choice.ChoiceData, B: int, seed: int) -> dict:
             "n_chosen": int(data.chosen.size), "bootstrap_not_converged": nc}
 
 
+def family_beta_difference(da: choice.ChoiceData, db: choice.ChoiceData, B: int, seed: int) -> dict:
+    """beta fitted on family A minus beta fitted on family B, per cell, with a 95% percentile
+    bootstrap interval that resamples queries within each family (the families share no queries).
+    Reported beside H1's MAE, which is insensitive to steepness at high accuracy (PREREGISTRATION.md,
+    H1, e1-power note); descriptive, decides nothing."""
+    def rows_by_query(d):
+        qs, inv = np.unique(d.query, return_inverse=True)
+        return [np.flatnonzero(inv == i) for i in range(len(qs))]
+
+    fa, fb = choice.fit(da), choice.fit(db)
+    est = fa.beta - fb.beta
+    ra, rb = rows_by_query(da), rows_by_query(db)
+    rng = np.random.default_rng(seed)
+    draws, nc = [], 0
+    for _ in range(B):
+        fits = []
+        for d, rows in ((da, ra), (db, rb)):
+            pick = rng.integers(0, len(rows), len(rows))
+            f = choice.fit(d.subset(np.concatenate([rows[q] for q in pick])))
+            nc += not f.converged
+            fits.append(f)
+        draws.append(fits[0].beta - fits[1].beta)
+    draws = np.array(draws)
+    lo, hi = np.percentile(draws, 2.5, axis=0), np.percentile(draws, 97.5, axis=0)
+    labels = [choice.cell_label(c) for c in range(da.n_cells)]
+    return {"diff": dict(zip(labels, est.round(4).tolist())),
+            "diff_lo": dict(zip(labels, lo.round(4).tolist())),
+            "diff_hi": dict(zip(labels, hi.round(4).tolist())),
+            "spread_diff": round(float(choice.spread(fa.beta) - choice.spread(fb.beta)), 4),
+            "bootstrap_not_converged": nc}
+
+
 def model_comparison(data: choice.ChoiceData) -> dict:
     """Held-out log-likelihood comparison; a data problem (e.g. too few chosen trials) is reported,
     not raised, since this measure decides nothing."""
@@ -228,11 +260,15 @@ def h1_cell(d: pd.DataFrame, families: tuple[str, str], K: int, tier: str, model
     mae = float(np.mean(list(maes.values())))
     pooled_data = choice_data(d, "family")
     pooled = curve_with_intervals(pooled_data, B, analysis_seed("E1-H1", model, K, tier))
+    # descriptive, does not decide H1: beta_A - beta_B per cell (MAE is blind to steepness near ceiling)
+    beta_diff = family_beta_difference(choice_data(da), choice_data(db), B,
+                                       analysis_seed("E1-H1-betadiff", model, K, tier))
     passes = all(in_window(x) for x in acc.values()) and mae <= MAE_MAX and pooled["non_flat"]
     return {"shuffled_accuracy": {f: None if x is None else round(x, 4) for f, x in acc.items()},
             "in_window_both": all(in_window(x) for x in acc.values()),
             "mae_by_direction": {k: round(v, 4) for k, v in maes.items()},
             "mae": round(mae, 4), "pooled": pooled, "passes": bool(passes),
+            "family_beta_difference": {"families": f"{a}-{b}", **beta_diff},
             # secondary, does not decide H1: held-out log-likelihood of the four models
             "model_comparison": model_comparison(pooled_data),
             # robustness, does not decide H1: query random intercepts on u (u per family)

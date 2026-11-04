@@ -60,13 +60,18 @@ written to `data/splits.json` and committed (with its SHA-256 in `experiments/LO
 | Small API | Claude Haiku 5.5 | E0 |
 | Mid-tier API | Claude Sonnet 5.5 | E0–E3 |
 | Second company | GPT-5 mini | E1–E3 |
-| Open, stable reference | Qwen3-8B (weights pinned by Hugging Face commit hash) | E0–E3 |
+| Open, stable reference | Qwen3-8B (weights pinned by Hugging Face commit hash) [see note] | E0–E3 |
 | Third company, optional | Gemini 3.8 Flash | E2 only if the author approves it after E1 |
 
 The exact version string of each API model, and the weight commit and serving stack (vLLM version or
 API provider) of Qwen3-8B, are recorded in `experiments/LOG.md` on the first call and checked on every
 call; a changed version string mid-experiment is logged and the affected trials are analysed separately,
 never silently pooled. A deprecated model is reported, not replaced.
+
+*[note, 2026-11-04, before E0's first call]* OpenRouter, the provider under the approved `pilot-api`
+gate, does not serve Qwen3-8B (checked with `scripts/08_check_models.py`). The open model is the
+author's decision (`open-model` in `STATUS.md`); this row and every later mention of Qwen3-8B are
+edited to the chosen model before E0's first call, which is not a deviation.
 
 Sampling: each provider's default temperature for all primary analyses; temperature 0 on a seeded 20%
 subset of E1 and E2 trials as a secondary analysis (`README.md`, open decision 3; if the author decides
@@ -144,6 +149,17 @@ and Qwen3-8B.
 - *Otherwise* (e.g. all models at floor below 0.3, or curves non-flat only outside the window): record
   the result in `STATUS.md` and the log, and the author decides. No further spend until then.
 
+**E1 size.** *[made exact, 2026-11-04, before E0's first call; the author's decision `e1-power`,
+option (c)]* 100 queries from each of the two E1 families. At the hard tier each query's capable tool is
+placed twice in every cell of every K, each placement a separate trial with its own id (the second
+ends in `/r1`) and seed, so the capable tool (when a query has several), the distractors, their order
+and the position within a bin are drawn afresh; at the 50% tier once per cell; plus one swap pair
+(both orders) per query and K at the hard tier. 8,600 trials per model (`lists.minimal_trials`). The
+repeats enter the fit, the observed shares and accuracy as ordinary trials; the bootstrap still
+resamples queries with all their trials. Reason: a simulation on synthetic agents
+(`scripts/07_power_h1.py`, `data/power_h1.json`) found that with one placement per cell a curve that
+transfers perfectly passes the MAE ≤ 0.05 test only 68–90% of the time per K.
+
 **H1 (E1, then E2 confirmatory).** Two families A and B. For each model, K ∈ {5, 20} and tier:
 1. Fit β on family A. On family B, fix β to A's estimate and fit only u_B by maximum likelihood on all
    B trials of that K and tier (one free scalar). Predict the capable tool's share at positions 1–5 and
@@ -160,6 +176,12 @@ and Qwen3-8B.
    is used the same way. A model with no K in the window at either tier is *untestable* and counts as
    not supporting.
 4. H1 holds if at least half the models support it. Refuted otherwise.
+5. *[made exact, 2026-11-04, before E0's first call; `e1-power` (c)]* The MAE is insensitive to the
+   steepness of the curve at high accuracy (in the same simulation a curve twice as steep passes
+   60–85% of the time). Beside it, for every model, K and tier, the per-family difference β_A − β_B in
+   every cell and the difference of the two spreads are reported, each with a 95% percentile
+   bootstrap interval that resamples queries within each family (B = 2,000, seed fixed;
+   `analysis.family_beta_difference`). Descriptive: they do not decide H1.
 
 **H1b.** On K = 5 trials with the pooled-family fit: Δ = spread_hard − spread_50. A model supports H1b
 if Δ > 0 and its 95% bootstrap interval excludes 0. H1b holds if most models support it; refuted if

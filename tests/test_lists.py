@@ -204,7 +204,7 @@ def test_minimal_design_shape_and_balance():
     cat = make_catalog()
     qids = [f"q{i}" for i in range(10)]
     trials = lists.minimal_trials(cat, qids)
-    assert len(trials) == 10 * (13 * 2 + 2 * 2)
+    assert len(trials) == 10 * (13 * 2 + 13 + 2 * 2)  # hard tier twice per cell (e1-power, c)
     assert len({t["trial_id"] for t in trials}) == len(trials)
     swaps = [t for t in trials if "pair_id" in t]
     assert {t["tier"] for t in swaps} == {"hard"}
@@ -212,4 +212,30 @@ def test_minimal_design_shape_and_balance():
     assert len(k5) == 10 and set(k5.values()) == {1}  # 10 queries deal each of the 10 K=5 pairs once
     assert lists.minimal_trials(cat, qids) == trials  # deterministic
     single = [t for t in trials if "pair_id" not in t]
-    assert Counter(t["tier"] for t in single) == {"hard": 130, "50": 130}
+    assert Counter(t["tier"] for t in single) == {"hard": 260, "50": 130}
+    assert Counter(t.get("rep", 0) for t in single if t["tier"] == "hard") == {0: 130, 1: 130}
+    assert all("rep" not in t for t in single if t["tier"] == "50")
+
+
+def test_repeats_are_fresh_draws_of_the_same_cell():
+    cat = make_catalog()
+    qids = [f"q{i}" for i in range(10)]
+    trials = [t for t in lists.minimal_trials(cat, qids) if "pair_id" not in t and t["tier"] == "hard"]
+    by_key = {}
+    for t in trials:
+        by_key.setdefault((t["query_id"], t["K"], t["cell"]), []).append(t)
+    assert len(by_key) == 130 and all(len(v) == 2 for v in by_key.values())
+    differ = 0
+    for a, b in by_key.values():
+        assert b["trial_id"] == a["trial_id"] + "/r1" and a["seed"] != b["seed"]
+        assert cell_of(a["capable_positions"][0]) == cell_of(b["capable_positions"][0])
+        assert a["cell"] == b["cell"] == cell_label(cell_of(b["capable_positions"][0]))
+        differ += a["tools"] != b["tools"]
+    assert differ >= 120  # fresh draws: lists almost never repeat
+
+
+def test_e0_design_unchanged_by_repeats():
+    cat = make_catalog()
+    a = lists.pilot_trials(cat, ["q0", "q1"])
+    assert all("rep" not in t and "/r" not in t["trial_id"] for t in a)
+    assert lists.pilot_trials(cat, ["q0", "q1"], reps=2)[::2] == a

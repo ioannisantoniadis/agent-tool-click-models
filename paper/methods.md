@@ -97,14 +97,16 @@ trial id, so any trial can be regenerated on its own (`src/clickmodels/lists.py`
 every cell (5 + 8 = 13 cells): 1,300 trials per model.
 
 **E1, the minimal experiment.** 100 queries from each of two families; K ∈ {5, 20}; the single
-capable tool in every cell at both the hard and 50% tiers; plus, at the hard tier, one *swap pair* per
-query and K: two capable tools A and B placed in two cells and then exchanged, with the same
-distractors in the same slots, so the A-versus-B odds identify the difference of the two cells'
-position effects whatever the distractors. Cell pairs are dealt to the queries of each family in a
-hashed order so each pair is used about equally often. That is 6,000 trials per model.
-**[open]** A simulation on synthetic agents (`scripts/07_power_h1.py`) found 100 queries per family
-underpowered for H1's MAE ≤ 0.05 criterion; whether to add a second placement per hard-tier cell is
-awaiting the author's decision and will be fixed before E0's first call.
+capable tool in every cell at both the hard and 50% tiers, twice per cell at the hard tier (each
+placement with its own seed, so a fresh draw of the capable tool, the distractors and their order) and
+once at the 50% tier; plus, at the hard tier, one *swap pair* per query and K: two capable tools A and
+B placed in two cells and then exchanged, with the same distractors in the same slots, so the
+A-versus-B odds identify the difference of the two cells' position effects whatever the distractors.
+Cell pairs are dealt to the queries of each family in a hashed order so each pair is used about
+equally often. That is 8,600 trials per model. The second hard-tier placement was added before E0
+because a simulation on synthetic agents (`scripts/07_power_h1.py`) found one placement per cell with
+100 queries per family underpowered for H1's MAE ≤ 0.05 criterion; the bootstrap still resamples
+queries, so the repeats add precision only to the extent queries differ little.
 
 **Models.** E0: Claude Haiku 5.5, Claude Sonnet 5.5 and Qwen3-8B. E1–E3: Claude Sonnet 5.5, GPT-5 mini
 and Qwen3-8B. The version string each provider returns is recorded on the first call and checked on
@@ -169,7 +171,11 @@ its shuffled-list accuracy is in [0.3, 0.9] in both families, the MAE is at most
 fitted on both families pooled is non-flat. It *supports* H1 if it passes at the hard tier for every K
 whose hard-tier accuracy is in that window, with at least one such K (the 50% tier is used the same
 way if no K is in the window at the hard tier; a model in the window at neither tier counts as not
-supporting). H1 holds if at least half the models support it.
+supporting). H1 holds if at least half the models support it. Because the MAE on shares is
+insensitive to the steepness of the curve when accuracy is high (a curve twice as steep often passes
+in simulation), the per-family difference β_A − β_B in every cell, and the difference of the two
+spreads, are reported beside it with a 95% bootstrap interval that resamples queries within each
+family; they are descriptive and do not decide H1.
 
 **H1b (close calls).** At K = 5, with families pooled, Δ = spread_hard − spread_50, with a joint
 query bootstrap. A model supports H1b if Δ > 0 with an interval excluding 0; H1b holds if more than
