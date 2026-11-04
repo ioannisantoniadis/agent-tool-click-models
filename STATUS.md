@@ -2,83 +2,27 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-03
+updated: 2026-11-04
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: pilot-api
+  - id: open-model
     what: >-
-      E0 pilot (README "Riskiest assumption first"; PREREGISTRATION.md E0) - 1,300 tool-choice calls
-      per model on Claude Haiku 5.5, Claude Sonnet 5.5 and Qwen3-8B (served via OpenRouter, provider
-      pinned), 3,900 calls in all. Needs an OpenRouter key for this project with its credit limit set
-      to the approved amount, added as a network secret on this environment, AND openrouter.ai allowed
-      in the environment's network policy (it is blocked now: the agent's request on 2026-10-29 got a
-      403 from the proxy). The harness is built and dry-run on a mock agent (2026-10-29); its preflight
-      bound for all 1,300 x 3 calls, at max_tokens 1024 and a conservative input estimate, is $23.82,
-      inside the limit below. Also waits on `catalog-design`.
+      Choose E0-E3's open model (a $0 decision; it unblocks E0 together with your catalog hand check).
+      The preregistered Qwen3-8B is not served on OpenRouter, the provider under the approved
+      `pilot-api` gate (scripts/08_check_models.py, data/model_check.json, 2026-11-04). The harness
+      refuses to run it there. Whatever you choose, PREREGISTRATION.md's model row is edited before
+      E0's first call (not a deviation).
     cost: >-
-      about $21 (estimate). Per model 500 calls at K=5 (~1,750 input tokens) + 800 at K=20 (~5,500)
-      = 5.3M input and ~0.2M output tokens (150/call); Claude counts x1.3 for its tokenizer. Sonnet
-      5.5 at $2/$10 per MTok = $16.2; Haiku 5.5 at $0.10/$0.50 = $0.8; Qwen3-8B assumed <= $0.10/$0.40
-      [unverified] = $0.6. Plus 10% for retries and parse failures and ~5.5% OpenRouter credit fee.
-    recommended_limit: $30 (as the per-key credit limit on the OpenRouter key; also enforced in code)
+      $0 now. E0's worst-case bound with either OpenRouter substitute stays inside pilot-api's $30:
+      Haiku $0.98 + Sonnet $19.53 + Qwen3.5-9B $0.42 (or Qwen3-14B $0.59) = about $21, from the
+      harness's preflight on the 1,300 E0 trials at max_tokens 1024 and the endpoints' list prices
+    recommended_limit: $0 (E0 stays under pilot-api's $30)
     options: >-
-      Haiku + Qwen only, about $2 (limit $5), but a small model alone may sit at floor and leave the
-      riskiest assumption untested; Sonnet through Anthropic's Batch API halves its cost (~$9) but
-      needs a separate Anthropic key; Qwen3-8B on a rented H100 instead of OpenRouter (~$5, GPU gate)
-      pins the weights exactly.
-  - id: data-source
-    what: >-
-      Decide the E0/E1 data source (README "Data", due 2 Nov); see docs/data-sources.md. HumanMCP could
-      not be checked (arxiv.org and huggingface.co are blocked from the agent's session; emailing its
-      authors is gated). MCP-tools (MIT) has no queries and sits on Google Drive, also blocked.
-      BiasBusters/ToolBench is reachable now: 10 clusters x 5 equivalent APIs x 100 queries plus 12,456
-      ToolBench endpoints for near-misses, but the BiasBusters repo has no license file. Recommended:
-      use BiasBusters/ToolBench (family = cluster; ship ids and fetch script, not their data) with
-      TF-IDF near-miss mining; optionally email the HumanMCP and BiasBusters authors yourself.
-    cost: $0 (a decision; no paid calls or downloads over 5 GB)
-    recommended_limit: $0
-    options: >-
-      (a) BiasBusters/ToolBench now (recommended); (b) download MCP-tools from Google Drive and commit
-      it or allow drive.google.com in the environment's network policy, then generate queries (adds a
-      small paid-API gate); (c) wait for a reply from the HumanMCP authors (likely misses 2 Nov).
-  - id: catalog-design
-    what: >-
-      Settle the E0/E1 catalog before E0 runs (details: docs/data-sources.md, last section). (1) Near-misses:
-      plain TF-IDF mining picked mostly capable tools (for c4, nearly all of the 30 most similar endpoints
-      were IP-geolocation APIs), so the rule now drops candidates matching a hand-written per-family
-      capability pattern; accept the rule and the patterns in src/clickmodels/biasbusters.py (CAPABLE_IF)?
-      (2) Schemas: near-misses have no parameter schemas in the source, so every tool gets an empty one;
-      accept? (3) Split by family (seeded): E0 = c4 (IP geolocation), E1 = c3 (news) + c10 (forecast);
-      c3's near-misses are weak (top cosine 0.105), so swap c3 for another family? (4) Who does the hand
-      check of the 90 E0/E1 near-misses (run scripts/02_catalog.py; sheet at data/derived/handcheck.csv,
-      not committed because the source has no license)?
-    cost: $0 (decisions and a ~1 hour hand check); option (c) below is paid
-    recommended_limit: $0
-    options: >-
-      (a) accept all four as they stand, author or a second person hand-checks (recommended);
-      (b) also redraw E1 by the next family in the seeded order instead of c3; (c) add an LLM capability
-      label for every near-miss candidate before the hand check (the preregistered second-model check,
-      moved earlier): ~1,000 Haiku 5.5 calls at ~400 input / 50 output tokens = about $0.07, limit $2, its
-      own gate; (d) fetch ToolBench's tool files for real schemas (Google Drive, or allow the Hugging Face
-      file host for an unofficial 1.76 GB mirror) and run E0 with source schemas for all tools.
-  - id: e1-power
-    what: >-
-      Settle E1's size before E0 runs (a $0 decision; the preregistration can still be edited
-      directly until E0's first call). BiasBusters has 100 queries per family, not the 250 the paper
-      planned. A simulation on synthetic agents (scripts/07_power_h1.py, data/power_h1.json; not a
-      result) finds that with 100 queries a curve that transfers perfectly passes H1's MAE <= 0.05 only
-      68-90% of the time per K (99-100% at 250), and a model must pass at both K, so H1 could be
-      refuted by noise alone. The same test also often passes a curve twice as steep when accuracy is
-      high (60-85%).
-    cost: >-
-      $0 now. Option (a) adds 2,600 hard-tier trials per model to E1 (6,000 -> 8,600); at the
-      harness's worst-case bound that is about +$38 for Sonnet 5.5 (the E1 gate is not requested yet)
-    recommended_limit: $0
-    options: >-
-      (a) recommended: place each E1 query's capable tool twice per hard-tier cell, with a fresh
-      distractor draw (about 200 trials per cell; close to the 250-query power if queries differ
-      little; still clustered by query in the bootstrap); (b) keep 100 and add the simulated power to
-      the preregistration and paper as a stated limitation; (c) (a) plus a preregistered note that MAE
-      is insensitive to steepness at high accuracy, reporting the per-family beta difference beside it
+      (a) recommended: Qwen3.5-9B (qwen/qwen3.5-9b, Hugging Face Qwen/Qwen3.5-9B), pinned to
+      DeepInfra bf16 ($0.10/$0.15 per MTok; unquantised weights, tool calling, four other tool-capable
+      providers if DeepInfra drops it): closest in size to the planned 8B, open weights, same family;
+      (b) Qwen3-14B (qwen/qwen3-14b), pinned to DeepInfra fp8 ($0.12/$0.24): the planned Qwen3
+      generation, but fp8 and the only tool-capable provider; (c) keep Qwen3-8B on a rented H100 with
+      vLLM, weights pinned by commit as preregistered (~$5, a GPU gate and a weights download)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -255,3 +199,17 @@ changes, so it's always clear what runs here and with what access.
   E2/H3 design (`20_predict_crossover.py` and the ranker trials, tested on synthetic agents), then the
   related-work section from checked sources.
 - 2026-11-03 (author, via Claude in a session): verified the `pilot-api` credential from this environment with free requests only: the OpenRouter key works through the proxy (GET /api/v1/key: HTTP 200, limit $30, $30 remaining, no reset; account credit $30), and no key appears in the environment. `anthropic/claude-haiku-5.5` and `anthropic/claude-sonnet-5.5` exist on OpenRouter, but **`qwen/qwen3-8b` does not**: find the right Qwen3-8B id and its price in GET /api/v1/models (free) and fix `src/clickmodels/harness.py` before any paid call. E0 still waits for the author's catalog hand check.
+- 2026-11-04: `e1-power` (c) is in the design ($0, no network): E1's hard-tier cells now place each
+  query's capable tool twice, the repeat a separate trial with its own seed (8,600 trials per model;
+  E0's 1,300 trials are byte-identical, sha256 ecf9f9fc…), and H1 now reports β_A − β_B per cell and the
+  spread difference with a within-family query bootstrap beside the MAE (descriptive). Made exact in
+  PREREGISTRATION.md and `paper/methods.md` before E0's first call. Credential still works (GET
+  /api/v1/key: limit $30, $30 remaining, $0 used). New `scripts/08_check_models.py` checks ids,
+  pinned providers and prices with OpenRouter's free public GETs; `05_run.py` now runs it before any
+  paid call and refuses on a failure. Haiku 5.5, Sonnet 5.5 and GPT-5 mini pass with the harness's
+  prices. Qwen3-8B is not on OpenRouter, so I raised the $0 decision `open-model` (recommended:
+  Qwen3.5-9B on DeepInfra bf16). Removed the four decided requests from `needs` (they stay under
+  `approved`). 11 new tests, 118 pass. Mock dry runs of the 8,600-trial E1 design ran for
+  five models and parsed for three (0 missing). No paid
+  call made: E0 still waits for your catalog hand check (and now `open-model`). Next ungated work:
+  the E2/H3 design (`20_predict_crossover.py` and the ranker trials) on synthetic agents.
