@@ -62,16 +62,22 @@ class Model:
     provider_order: tuple = ()  # OpenRouter provider pinning; empty = the model's own provider
 
 
-# E0 and E1 models (PREREGISTRATION.md, "Models"). Prices are those of the pilot-api estimate in STATUS.md;
-# the OpenRouter ids and Qwen's price and provider are unverified (openrouter.ai is not reachable from
-# the agent's environment) and are checked against GET /api/v1/models before the first paid call.
+# E0 and E1 models (PREREGISTRATION.md, "Models"). Ids, pinned providers and prices checked against
+# OpenRouter's public model list on 2026-11-04 (`scripts/08_check_models.py`, data/model_check.json);
+# a paid run re-checks its model first and refuses to start if the check fails.
 MODELS = {
     "haiku-5.5": Model("haiku-5.5", "anthropic/claude-haiku-5.5", 0.10, 0.50, 1.3, ("anthropic",)),
     "sonnet-5.5": Model("sonnet-5.5", "anthropic/claude-sonnet-5.5", 2.0, 10.0, 1.3, ("anthropic",)),
+    # The preregistered open model. OpenRouter does not serve Qwen3-8B (checked 2026-11-04), so this
+    # entry fails the model check and cannot be run on it; the substitute is the author's decision
+    # (STATUS.md, `open-model`). The id and price are placeholders kept for the mock dry runs.
     "qwen3-8b": Model("qwen3-8b", "qwen/qwen3-8b", 0.10, 0.40, 1.0),
-    # E1-E3 only. Price is OpenAI's list price for GPT-5 mini as the agent knows it ($0.25 / $2.00 per
-    # MTok), unverified like the rest. It is a reasoning model: reasoning tokens count as output and
-    # share max_tokens, so a call can end without a tool call (no_call); check on the first calls.
+    # Candidate substitutes for `open-model`, not used by any analysis until the author decides.
+    # Prices are the pinned endpoint's list prices on 2026-11-04.
+    "qwen3.5-9b": Model("qwen3.5-9b", "qwen/qwen3.5-9b", 0.10, 0.15, 1.0, ("deepinfra/bf16",)),
+    "qwen3-14b": Model("qwen3-14b", "qwen/qwen3-14b", 0.12, 0.24, 1.0, ("deepinfra/fp8",)),
+    # E1-E3 only. It is a reasoning model: reasoning tokens count as output and share max_tokens, so a
+    # call can end without a tool call (no_call); check on the first calls.
     "gpt-5-mini": Model("gpt-5-mini", "openai/gpt-5-mini", 0.25, 2.00, 1.0, ("openai",)),
 }
 

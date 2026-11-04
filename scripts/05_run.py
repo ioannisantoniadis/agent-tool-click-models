@@ -6,7 +6,9 @@
 A paid run (`--provider openrouter`) needs `--gate`, whose id must be under `approved` in STATUS.md
 with a limit of at least `--limit`; spend already logged under that gate (every *.jsonl in its run
 directory, all models) counts against the limit, and the run stops before the call that would cross
-it (`clickmodels.harness.Budget`). Re-running resumes: trials already in the log are skipped.
+it (`clickmodels.harness.Budget`). Before a paid run the model is checked against OpenRouter's
+public model list (free; `clickmodels.model_check`) and the run refuses to start if the id, the
+pinned provider or the price bound is wrong. Re-running resumes: trials already in the log are skipped.
 """
 
 import argparse
@@ -16,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from clickmodels import harness  # noqa: E402
+from clickmodels import harness, model_check  # noqa: E402
 from clickmodels.lists import load_catalog  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +78,9 @@ def main():
             sys.exit(f"gate {args.gate!r} is not under `approved` in STATUS.md")
         if args.limit > approved:
             sys.exit(f"--limit ${args.limit} is above the approved ${approved}")
+        check = model_check.check_live(model)
+        if not check["ok"]:
+            sys.exit(f"model check failed for {model.key}: {check['problems']}")
         run_dir = Path(args.runs) / args.gate
         transport = harness.OpenRouterTransport()
         budget = harness.Budget(limit=args.limit, spent=logged_spend(run_dir))
