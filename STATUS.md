@@ -210,6 +210,6 @@ changes, so it's always clear what runs here and with what access.
   prices. Qwen3-8B is not on OpenRouter, so I raised the $0 decision `open-model` (recommended:
   Qwen3.5-9B on DeepInfra bf16). Removed the four decided requests from `needs` (they stay under
   `approved`). 11 new tests, 118 pass. Mock dry runs of the 8,600-trial E1 design ran for
-  five models and parsed for three (0 missing). No paid
+  five models and parsed for three (0 missing); the E1 analysis runs end to end on them (644 s at B = 200). No paid
   call made: E0 still waits for your catalog hand check (and now `open-model`). Next ungated work:
   the E2/H3 design (`20_predict_crossover.py` and the ranker trials) on synthetic agents.
