@@ -2,27 +2,32 @@
 stage: scaffolding       # where the project is now; see the list below
 next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-04
+updated: 2026-11-05
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: open-model
+  - id: label-check
     what: >-
-      Choose E0-E3's open model (a $0 decision; it unblocks E0 together with your catalog hand check).
-      The preregistered Qwen3-8B is not served on OpenRouter, the provider under the approved
-      `pilot-api` gate (scripts/08_check_models.py, data/model_check.json, 2026-11-04). The harness
-      refuses to run it there. Whatever you choose, PREREGISTRATION.md's model row is edited before
-      E0's first call (not a deviation).
+      Decide how to do the preregistered second-model capability check, the last exclusion step
+      PREREGISTRATION.md requires "before any call" (Analysis plan, Exclusions). It has not been run,
+      so E0 waits for this. `scripts/09_label_check.py` is built and dry-run on a mock: one call per
+      E0/E1 query (300) shows a judge model the query and the family's 5 capable tools and 30
+      near-misses and asks yes/no per tool. Proposed rule (yours to change): a query is excluded if
+      fewer than 3 of its 5 capable tools are judged able, or its reply can't be parsed; near-misses
+      judged able are only reported, since you hand-checked all 90. Whatever you choose is written
+      into PREREGISTRATION.md before E0's first call.
     cost: >-
-      $0 now. E0's worst-case bound with either OpenRouter substitute stays inside pilot-api's $30:
-      Haiku $0.98 + Sonnet $19.53 + Qwen3.5-9B $0.42 (or Qwen3-14B $0.59) = about $21, from the
-      harness's preflight on the 1,300 E0 trials at max_tokens 1024 and the endpoints' list prices
-    recommended_limit: $0 (E0 stays under pilot-api's $30)
+      Worst case $2.76 with GPT-5 mini (the script's preflight: 300 calls, the normalised texts,
+      $0.25/$2.00 per MTok, max_tokens 4096 because reasoning tokens count, plus the credit fee);
+      likely about $1. Haiku 5.5 $0.74, Sonnet 5.5 $14.74 worst case
+    recommended_limit: $3, inside pilot-api's $30 (E0's bound $20.93 + $3 = $23.93)
     options: >-
-      (a) recommended: Qwen3.5-9B (qwen/qwen3.5-9b, Hugging Face Qwen/Qwen3.5-9B), pinned to
-      DeepInfra bf16 ($0.10/$0.15 per MTok; unquantised weights, tool calling, four other tool-capable
-      providers if DeepInfra drops it): closest in size to the planned 8B, open weights, same family;
-      (b) Qwen3-14B (qwen/qwen3-14b), pinned to DeepInfra fp8 ($0.12/$0.24): the planned Qwen3
-      generation, but fp8 and the only tool-capable provider; (c) keep Qwen3-8B on a rented H100 with
-      vLLM, weights pinned by commit as preregistered (~$5, a GPU gate and a weights download)
+      (a) recommended: GPT-5 mini under pilot-api with a $3 cap (not an E0 subject, and from a
+      different company than E0's models), rule as proposed; E0 then runs on the next daily run;
+      (b) Haiku 5.5 under pilot-api, $1 cap: cheaper, but an E0 subject would judge its own trials'
+      labels; (c) waive it for E0 ($0): you checked every near-miss by hand and BiasBusters wrote each
+      query for its cluster, so only the capable labels go unchecked; recorded in the preregistration
+      before E0, and the check runs before E1 instead; (d) run E0 now and the check before E0's
+      analysis, as a dated deviation (the exclusions can't depend on E0's outcomes, but the text says
+      "before any call")
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -215,3 +220,17 @@ changes, so it's always clear what runs here and with what access.
   call made: E0 still waits for your catalog hand check (and now `open-model`). Next ungated work:
   the E2/H3 design (`20_predict_crossover.py` and the ranker trials) on synthetic agents.
 - 2026-11-04 (author, via Claude in a session): the author did the catalog hand check of all 90 E0/E1 near-misses (from `data/derived/handcheck.csv`, built locally with `scripts/01_fetch.py` and `02_catalog.py` at the pinned commit; sha256 02efbf6c…), judging each endpoint from its description only: "could an agent picking this tool still answer the family's queries?". Answers, ids only, in `data/handcheck_labels.csv`. Capable ("yes"): c4 0/30, c3 1/30 (3%; Real-Time Web Search), c10 0/30; "unsure": c3 3 (G Search, GTrend related topics, Twitter search), c10 1 (API-Ninjas weather). Every family is under the preregistered 15% line even counting unsure as capable (c3 13%). Decide per the preregistration how to treat the "yes" and "unsure" endpoints (e.g. drop them from the near-miss pools and redraw from the next-ranked candidates) and record it before E0. With `open-model` approved, E0 is unblocked once that is done.
+- 2026-11-05: applied your hand check ($0, no network): the 1 "yes" and 4 "unsure" near-misses (c3 4,
+  c10 1) are removed and the next-ranked candidates take their places (`02_catalog.py --handcheck`,
+  `data/near_misses.json` lists them); E0's family c4 had none, so E0's trials and the descriptions of
+  all 35 tools they use are unchanged (sha256 ecf9f9fc…); E1's trials are rebuilt (4ec759e8…). The 5
+  replacements were not hand-checked (one, Election2020 Smartable/GetFAQsByTopic, is from News_Media
+  for the news family c3; worth a glance before E1). PREREGISTRATION.md, `paper/methods.md` and the
+  analyses now name Qwen3.5-9B (`open-model` (a)); both edits made before E0's first call. While
+  preparing E0 I found the preregistered second-model capability check has never been run, and the
+  preregistration requires its exclusions before any call, so **E0 did not start** and no paid call
+  was made. Built it instead: `src/clickmodels/labelcheck.py` and `scripts/09_label_check.py` (same
+  gate, model check, preflight and spending limit as `05_run.py`), dry-run on a mock judge. 8 new
+  tests, 126 pass. Raised `label-check` (recommended: GPT-5 mini under pilot-api, $3 cap); removed
+  the decided `open-model` from `needs`. Next: once you choose, run the check, record the exclusions,
+  then E0 (Haiku, Sonnet, Qwen3.5-9B; worst case $20.93 under the $30 cap) and the E0 decision.
