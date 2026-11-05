@@ -23,6 +23,11 @@ endpoints of any one ToolBench tool (so no single tool fills a list), are c's ne
 near-miss is in fact incapable is checked by the hand check and the second-model check
 (PREREGISTRATION.md); this rule only proposes them. Families without a pattern are not mined.
 
+**Hand-check exclusions (2026-11-05, before E0's first call).** Candidates the author's hand check
+(`data/handcheck_labels.csv`) answered "yes" (capable) or "unsure" are removed from their family's
+candidates before the selection above, so the next-ranked candidates take their places. The
+replacements were not in the hand-checked sample.
+
 The pattern step exists because ToolBench holds many near-duplicates of each cluster: without it,
 the most similar endpoints are mostly other endpoints that do the same job (for c4, IP geolocation,
 the 30 most similar were nearly all IP-geolocation endpoints), i.e. capable tools labelled as
@@ -186,11 +191,15 @@ def possibly_capable(e: dict, patterns: list[str]) -> bool:
 
 
 def mine_near_misses(eps: list[dict], members: dict[str, list[str]], n: int = N_NEAR,
-                     capable_if: dict | None = None, stats: dict | None = None) -> dict:
+                     capable_if: dict | None = None, stats: dict | None = None,
+                     exclude: dict | None = None) -> dict:
     """{family: [(endpoint id, cosine), ...]} by the near-miss rule in the module docstring, for the
     families that have a capability pattern. If `stats` is given, it receives per family how many
-    of the `n` most similar candidates the pattern dropped."""
+    of the `n` most similar candidates the pattern dropped. `exclude` ({family: set of endpoint
+    ids}) removes candidates the hand check judged capable or unsure (`handcheck_exclusions`); they
+    are skipped like pattern matches, so the next-ranked candidates fill their places."""
     capable_if = CAPABLE_IF if capable_if is None else capable_if
+    exclude = exclude or {}
     index = {e["id"]: i for i, e in enumerate(eps)}
     X = _tfidf([endpoint_text(e) for e in eps])
     out = {}
@@ -213,8 +222,9 @@ def mine_near_misses(eps: list[dict], members: dict[str, list[str]], n: int = N_
             stats[fam] = {"dropped_of_top_n": sum(possibly_capable(eps[i], capable_if[fam])
                                                   for i, _ in ranked[:n]), "n": n}
         chosen, per_tool = [], {}
+        excluded = exclude.get(fam, set())
         for i, s in ranked:
-            if possibly_capable(eps[i], capable_if[fam]):
+            if possibly_capable(eps[i], capable_if[fam]) or eps[i]["id"] in excluded:
                 continue
             if per_tool.get(eps[i]["tool"], 0) >= MAX_PER_TOOL:
                 continue
@@ -229,6 +239,22 @@ def mine_near_misses(eps: list[dict], members: dict[str, list[str]], n: int = N_
         if len(chosen) < n:
             raise ValueError(f"{fam}: only {len(chosen)} near-miss candidates")
         out[fam] = chosen
+    return out
+
+
+def handcheck_exclusions(path, answers=("yes", "unsure")) -> dict[str, set[str]]:
+    """{family: near-miss ids} the author's hand check answered with one of `answers`
+    (data/handcheck_labels.csv; PREREGISTRATION.md, "Analysis plan", hand-check treatment)."""
+    import csv
+
+    out: dict[str, set[str]] = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            answer = row["answer"].strip().lower()
+            if answer not in ("yes", "no", "unsure"):
+                raise ValueError(f"unknown hand-check answer {row['answer']!r} for {row['near_miss_id']}")
+            if answer in answers:
+                out.setdefault(row["family"], set()).add(row["near_miss_id"])
     return out
 
 

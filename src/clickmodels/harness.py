@@ -69,11 +69,12 @@ MODELS = {
     "haiku-5.5": Model("haiku-5.5", "anthropic/claude-haiku-5.5", 0.10, 0.50, 1.3, ("anthropic",)),
     "sonnet-5.5": Model("sonnet-5.5", "anthropic/claude-sonnet-5.5", 2.0, 10.0, 1.3, ("anthropic",)),
     # The preregistered open model. OpenRouter does not serve Qwen3-8B (checked 2026-11-04), so this
-    # entry fails the model check and cannot be run on it; the substitute is the author's decision
-    # (STATUS.md, `open-model`). The id and price are placeholders kept for the mock dry runs.
+    # entry fails the model check and cannot be run on it. The id and price are placeholders kept
+    # for the mock dry runs; no analysis uses it.
     "qwen3-8b": Model("qwen3-8b", "qwen/qwen3-8b", 0.10, 0.40, 1.0),
-    # Candidate substitutes for `open-model`, not used by any analysis until the author decides.
-    # Prices are the pinned endpoint's list prices on 2026-11-04.
+    # The open model of E0-E3: the author chose Qwen3.5-9B on DeepInfra bf16 (STATUS.md `open-model`
+    # (a), approved 2026-11-04). Qwen3-14B was the other candidate. Prices are the pinned endpoint's
+    # list prices on 2026-11-04.
     "qwen3.5-9b": Model("qwen3.5-9b", "qwen/qwen3.5-9b", 0.10, 0.15, 1.0, ("deepinfra/bf16",)),
     "qwen3-14b": Model("qwen3-14b", "qwen/qwen3-14b", 0.12, 0.24, 1.0, ("deepinfra/fp8",)),
     # E1-E3 only. It is a reasoning model: reasoning tokens count as output and share max_tokens, so a

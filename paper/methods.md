@@ -47,7 +47,10 @@ proposes mostly capable tools (for c4, nearly all of the 30 most similar endpoin
 geolocators); we therefore first drop every candidate that matches a hand-written, deliberately broad
 capability pattern for the family. From the rest we keep the 30 most similar endpoints with distinct
 function names, at most three from any one ToolBench tool. These are proposals: every near-miss used
-in E0 and E1 is checked by hand by the first author before E0 runs, and the preregistered
+in E0 and E1 was checked by hand by the first author before E0 ran (all 90, not a 10% sample): one
+was judged capable and four unsure, all in the E1 families (at most 13% of a family counting unsure
+as capable, under the preregistered 15%). These five were removed and replaced by the next-ranked
+candidates, which were not hand-checked; E0's lists were unaffected. The preregistered
 second-model capability check is applied to all labels. **[open]** Queries whose labels fail either
 check are excluded before any call; if the hand check disagrees with more than 15% of its sample, the
 near-miss rule is tightened and the catalog rebuilt before E1.
@@ -108,8 +111,9 @@ because a simulation on synthetic agents (`scripts/07_power_h1.py`) found one pl
 100 queries per family underpowered for H1's MAE ≤ 0.05 criterion; the bootstrap still resamples
 queries, so the repeats add precision only to the extent queries differ little.
 
-**Models.** E0: Claude Haiku 5.5, Claude Sonnet 5.5 and Qwen3-8B. E1–E3: Claude Sonnet 5.5, GPT-5 mini
-and Qwen3-8B. The version string each provider returns is recorded on the first call and checked on
+**Models.** E0: Claude Haiku 5.5, Claude Sonnet 5.5 and Qwen3.5-9B. E1–E3: Claude Sonnet 5.5, GPT-5 mini
+and Qwen3.5-9B. Qwen3.5-9B replaces the planned Qwen3-8B, which OpenRouter does not serve; it is
+called through OpenRouter pinned to DeepInfra's unquantised (bf16) endpoint with fallbacks off. The version string each provider returns is recorded on the first call and checked on
 every call; trials from a changed version are analysed separately, never pooled.
 
 ## 3.5 Outcomes

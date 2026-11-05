@@ -4,7 +4,7 @@
  "promo_lexicon_size": 45,
  "tools": 436,
  "changed": 382,
- "at_or_over_cap_before": 213,
+ "at_or_over_cap_before": 216,
  "cut_with_ellipsis": 4,
  "words_by_family_and_role": {
   "all/far": {
@@ -59,16 +59,16 @@
    "before": {
     "n": 28,
     "min": 14,
-    "median": 29.0,
+    "median": 31.0,
     "max": 70,
-    "sd": 13.9
+    "sd": 14.86
    },
    "after": {
     "n": 28,
     "min": 5,
     "median": 18.0,
     "max": 30,
-    "sd": 6.68
+    "sd": 6.66
    }
   },
   "c2/capable": {
@@ -106,17 +106,17 @@
   "c3/near-miss": {
    "before": {
     "n": 30,
-    "min": 11,
-    "median": 25.5,
+    "min": 13,
+    "median": 27.5,
     "max": 81,
-    "sd": 15.04
+    "sd": 16.07
    },
    "after": {
     "n": 30,
     "min": 6,
-    "median": 18.5,
+    "median": 18.0,
     "max": 29,
-    "sd": 6.13
+    "sd": 6.72
    }
   },
   "c4/capable": {
@@ -234,12 +234,12 @@
  },
  "capable_minus_near_miss_median_words": {
   "c10": {
-   "before": -3.0,
+   "before": -5.0,
    "after": 5.0
   },
   "c3": {
-   "before": 12.5,
-   "after": 5.5
+   "before": 10.5,
+   "after": 6.0
   },
   "c4": {
    "before": -11.0,
@@ -248,8 +248,8 @@
  },
  "gamed": 86,
  "sha256": {
-  "input": "27bc67cac22f65051ea784fdc41215397bdb42dfe045b70f7707a2351181decc",
-  "data/derived/catalog_empty_norm.json": "219362d4b0ef57eb49fde72dd0ff639e33c810aadf49b775560492094fbfe665",
-  "data/derived/gamed_empty.json": "bcc77f842d69262ef7d21670559e5681bcd90da2e0ff96e9d4c2dd74e68f2d68"
+  "input": "751ba49ba286848b63da408fe80c28f6c427304b8504e01029574e21747c2f80",
+  "data/derived/catalog_empty_norm.json": "cfd5f5e5cf1620d370a21c1f911f79b32e6853bffe2ef652bced2b428d101a4e",
+  "data/derived/gamed_empty.json": "ca0c6734d768cf50ebdc0de7909f009d4f8713a1f35f17e26a22d6c6272f19ee"
  }
 }

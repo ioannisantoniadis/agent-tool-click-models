@@ -168,3 +168,44 @@ def test_verify_checks_hashes(tmp_path, monkeypatch):
     monkeypatch.setattr(bb, "FILES", {"f.json": "0" * 64})
     with pytest.raises(ValueError, match="SHA-256"):
         bb.verify(tmp_path)
+
+
+def test_handcheck_exclusions_replace_with_next_ranked(tmp_path):
+    raw = make_raw()
+    eps = bb.endpoints(raw["metadata"])
+    members = bb.cluster_members(raw)
+    pat = {"c1": PATTERNS["c1"]}
+    full = [i for i, _ in bb.mine_near_misses(eps, members, n=4, capable_if=pat)["c1"]]
+    labels = tmp_path / "labels.csv"
+    labels.write_text(
+        "experiment,family,rank,near_miss_id,answer,note\n"
+        f'E0,c1,1,"{full[0]}",yes,""\n'
+        f'E0,c1,2,"{full[1]}",no,""\n'
+        f'E0,c1,3,"{full[2]}",unsure,""\n'
+        'E0,c9,1,"Music/Band 1/chart 1",no,""\n', encoding="utf-8")
+    exclude = bb.handcheck_exclusions(labels)
+    assert exclude == {"c1": {full[0], full[2]}}
+    with pytest.raises(ValueError, match="only"):  # the toy family is too small for two removals
+        bb.mine_near_misses(eps, members, n=4, capable_if=pat, exclude=exclude)
+    one = {"c1": {full[0]}}
+    got = [i for i, _ in bb.mine_near_misses(eps, members, n=3, capable_if=pat, exclude=one)["c1"]]
+    assert got == full[1:]  # the rest keep their order; the next-ranked (4th) fills the end
+    no_excl = [i for i, _ in bb.mine_near_misses(eps, members, n=4, capable_if=pat, exclude={})["c1"]]
+    assert no_excl == full
+
+
+def test_handcheck_exclusions_reject_unknown_answers(tmp_path):
+    labels = tmp_path / "labels.csv"
+    labels.write_text("experiment,family,rank,near_miss_id,answer,note\nE0,c1,1,x,maybe,\n",
+                      encoding="utf-8")
+    with pytest.raises(ValueError, match="maybe"):
+        bb.handcheck_exclusions(labels)
+
+
+def test_committed_handcheck_labels_parse():
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "data" / "handcheck_labels.csv"
+    exclude = bb.handcheck_exclusions(path)
+    assert "c4" not in exclude  # E0's family: every near-miss judged incapable
+    assert sum(len(v) for v in exclude.values()) == 5  # 1 yes + 4 unsure (c3, c10)

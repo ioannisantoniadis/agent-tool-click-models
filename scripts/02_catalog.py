@@ -39,6 +39,9 @@ def main():
     ap.add_argument("--raw", default="data/raw/biasbusters")
     ap.add_argument("--schemas", default="empty", choices=["empty", "source"])
     ap.add_argument("--out", default="data")
+    ap.add_argument("--handcheck", default="data/handcheck_labels.csv",
+                    help="the author's hand-check labels; 'yes' and 'unsure' near-misses are excluded "
+                         "('' for none)")
     args = ap.parse_args()
     out = Path(args.out)
 
@@ -46,7 +49,8 @@ def main():
     eps = bb.endpoints(raw["metadata"])
     members = bb.cluster_members(raw)
     stats = {}
-    near = bb.mine_near_misses(eps, members, stats=stats)
+    exclude = bb.handcheck_exclusions(args.handcheck) if args.handcheck else {}
+    near = bb.mine_near_misses(eps, members, stats=stats, exclude=exclude)
     fill = bb.filler(eps, members)
     catalog = bb.build_catalog(raw, near, fill, schemas=args.schemas)
     split = bb.split_families(members, SPLIT)
@@ -58,6 +62,7 @@ def main():
         "capable": members,
         "capable_if": {f: bb.CAPABLE_IF[f] for f in near},
         "dropped_by_pattern": stats,
+        "excluded_by_handcheck": {f: sorted(ids) for f, ids in sorted(exclude.items())},
         "near_misses": near,
         "far": fill,
     }, out / "near_misses.json")

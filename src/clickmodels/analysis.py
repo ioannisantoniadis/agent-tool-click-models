@@ -36,8 +36,8 @@ CEILING = 0.95  # E0 stop branch: accuracy at or above this in every cell
 SPREAD_MIN = 0.2  # E0 stop branch: spread below this (log-odds)
 MAE_MAX = 0.05  # H1 step 2
 B_DEFAULT = 2000  # bootstrap resamples, PREREGISTRATION.md "Intervals"
-E0_MODELS = ("haiku-5.5", "sonnet-5.5", "qwen3-8b")
-E1_MODELS = ("sonnet-5.5", "gpt-5-mini", "qwen3-8b")
+E0_MODELS = ("haiku-5.5", "sonnet-5.5", "qwen3.5-9b")  # open model: STATUS.md `open-model` (a)
+E1_MODELS = ("sonnet-5.5", "gpt-5-mini", "qwen3.5-9b")
 
 
 def analysis_seed(*parts) -> int:

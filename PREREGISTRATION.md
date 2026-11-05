@@ -60,18 +60,19 @@ written to `data/splits.json` and committed (with its SHA-256 in `experiments/LO
 | Small API | Claude Haiku 5.5 | E0 |
 | Mid-tier API | Claude Sonnet 5.5 | E0–E3 |
 | Second company | GPT-5 mini | E1–E3 |
-| Open, stable reference | Qwen3-8B (weights pinned by Hugging Face commit hash) [see note] | E0–E3 |
+| Open, stable reference | Qwen3.5-9B (`qwen/qwen3.5-9b` on OpenRouter, Hugging Face `Qwen/Qwen3.5-9B`, pinned to DeepInfra bf16, fallbacks off) [see note] | E0–E3 |
 | Third company, optional | Gemini 3.8 Flash | E2 only if the author approves it after E1 |
 
 The exact version string of each API model, and the weight commit and serving stack (vLLM version or
-API provider) of Qwen3-8B, are recorded in `experiments/LOG.md` on the first call and checked on every
+API provider) of Qwen3.5-9B, are recorded in `experiments/LOG.md` on the first call and checked on every
 call; a changed version string mid-experiment is logged and the affected trials are analysed separately,
 never silently pooled. A deprecated model is reported, not replaced.
 
 *[note, 2026-11-04, before E0's first call]* OpenRouter, the provider under the approved `pilot-api`
 gate, does not serve Qwen3-8B (checked with `scripts/08_check_models.py`). The open model is the
 author's decision (`open-model` in `STATUS.md`); this row and every later mention of Qwen3-8B are
-edited to the chosen model before E0's first call, which is not a deviation.
+edited to the chosen model before E0's first call, which is not a deviation. *[2026-11-05]* The author
+chose Qwen3.5-9B on DeepInfra bf16 (`open-model` (a), approved 2026-11-04); edited here and below.
 
 Sampling: each provider's default temperature for all primary analyses; temperature 0 on a seeded 20%
 subset of E1 and E2 trials as a secondary analysis (`README.md`, open decision 3; if the author decides
@@ -134,7 +135,7 @@ the individual β_k instead.]*
 
 **E0 (pilot).** 100 queries from one family; K = 5 and K = 20; hard tier; capable tool in positions 1–5
 and, for K = 20, in each of b1–b3: 13 cells × 100 = 1,300 trials per model, on Haiku 5.5, Sonnet 5.5
-and Qwen3-8B.
+and Qwen3.5-9B.
 
 - *Stop branch:* for **all three** models, either accuracy ≥ 0.95 in every cell, or (spread < 0.2
   log-odds **and** the curve is flat). Then run one harder variant (m = 2 capable tools with adjacent
@@ -203,13 +204,13 @@ gamed near-miss first), oracle (p = 1). Shuffled: uniform order.
 
 **H4 (E3).** Runs per arm are set by `30_h4_presim.py` (synthetic logit agents, β_1 − β_6 ∈ {0.5, 1, 2})
 for power 0.8 to detect Δτ = 0.2 at one-sided α = 0.05; default 30, at least 15. If it calls for more
-than 50, the PBM arm is dropped; more than 100, H4 runs on Sonnet 5.5 and Qwen3-8B only. Ground truth:
+than 50, the PBM arm is dropped; more than 100, H4 runs on Sonnet 5.5 and Qwen3.5-9B only. Ground truth:
 the order of utilities fitted on ≥ 2,000 shuffled presentations per model, run before the loop.
 Arms run on the same queries and the same starting order within a run, so comparisons are paired.
 - (a) holds for a model if mean τ(correction) − mean τ(uncorrected) ≥ 0.2 **and** a one-sided paired
   t-test across runs gives p < 0.05 (Wilcoxon signed-rank reported as robustness).
 - (b) holds for a model if a one-sided paired t-test gives mean τ(own β) > mean τ(other model's β) at
-  p < 0.05. The "other model" for each agent is fixed now: Sonnet 5.5 ↔ Qwen3-8B, GPT-5 mini ← Sonnet 5.5.
+  p < 0.05. The "other model" for each agent is fixed now: Sonnet 5.5 ↔ Qwen3.5-9B, GPT-5 mini ← Sonnet 5.5.
 - H4 holds if (a) holds for most models; (b) is reported per model.
 
 ## Analysis plan
@@ -220,7 +221,15 @@ Arms run on the same queries and the same starting order within a run, so compar
   raw response, parsed outcome, tokens and cost.
 - Exclusions, all made before any call: queries whose capability label fails the second-model check or
   the 10% hand check. If the hand check disagrees with labels on more than 15% of its sample, the
-  near-miss definition is tightened and the generator re-run before E1 (and logged). After calls: only
+  near-miss definition is tightened and the generator re-run before E1 (and logged).
+  *[made exact, 2026-11-05, before E0's first call]* The author hand-checked all 90 near-misses of the
+  E0 and E1 families, not a 10% sample (`data/handcheck_labels.csv`): judged capable 0/30 (c4), 1/30
+  (c3), 0/30 (c10); unsure 0, 3, 1; under 15% in every family even counting unsure as capable, so the
+  rule is not tightened. Every near-miss answered "yes" or "unsure" is removed from its family's
+  candidates and the next-ranked candidate takes its place (`biasbusters.handcheck_exclusions`,
+  `02_catalog.py --handcheck`; listed in `data/near_misses.json` under `excluded_by_handcheck`). E0's
+  family c4 has none, so E0's trials are unchanged (sha256 ecf9f9fc…); E1's c3 and c10 get 5
+  replacements that were not in the hand-checked sample. After calls: only
   *missing* trials (API failure after retries) are excluded, and their count is reported.
 - No other outlier removal. Every model's results are reported, including those that refute.
 - The IIA check (A4) is run in E2: a seeded 20% of the A/B swap pairs repeated with 5 extra near-miss

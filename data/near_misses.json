@@ -102,6 +102,17 @@
    "n": 30
   }
  },
+ "excluded_by_handcheck": {
+  "c10": [
+   "Weather/Weather by API-Ninjas//v1/weather"
+  ],
+  "c3": [
+   "Data/G Search//search",
+   "Data/GTrend/relatedTopic",
+   "Data/Real-Time Web Search/Search",
+   "Data/Twitter/Search"
+  ]
+ },
  "near_misses": {
   "c3": [
    [
@@ -117,24 +128,12 @@
     0.074593
    ],
    [
-    "Data/G Search//search",
-    0.071844
-   ],
-   [
-    "Data/GTrend/relatedTopic",
-    0.068221
-   ],
-   [
     "Data/Store Apps/Search",
     0.067379
    ],
    [
     "Data/Email Search/Search Emails",
     0.063465
-   ],
-   [
-    "Data/Real-Time Web Search/Search",
-    0.062316
    ],
    [
     "Data/Web Search Autocomplete/Autocomplete",
@@ -197,10 +196,6 @@
     0.046642
    ],
    [
-    "Data/Twitter/Search",
-    0.046584
-   ],
-   [
     "Data/EV Charge Finder/Search by Coordinates Point",
     0.046375
    ],
@@ -223,6 +218,22 @@
    [
     "Data/GeoDB Cities/Country Details",
     0.044668
+   ],
+   [
+    "News_Media/Election2020 Smartable/GetFAQsByTopic",
+    0.044003
+   ],
+   [
+    "Data/Amazon Web Scraping API/Search Products(All countries)",
+    0.042693
+   ],
+   [
+    "Data/JSearch/Estimated Salary",
+    0.042569
+   ],
+   [
+    "Data/Local Business Data/Search Nearby",
+    0.041946
    ]
   ],
   "c4": [
@@ -349,10 +360,6 @@
   ],
   "c10": [
    [
-    "Weather/Weather by API-Ninjas//v1/weather",
-    0.216619
-   ],
-   [
     "Weather/Weather API - By Any City/Get Weather Updates",
     0.212543
    ],
@@ -467,6 +474,10 @@
    [
     "Data/Address From To Latitude Longitude/Coordinates (latitude longitude) to Address",
     0.038767
+   ],
+   [
+    "Weather/Stormglass Complete/Get Tide Station Area Data",
+    0.038527
    ]
   ]
  },

@@ -2,7 +2,7 @@
 hard tier than at the 50% tier?), as preregistered. `12_h1b.py` in the README's plan is folded in here.
 
     uv run python scripts/11_transfer.py --runs data/derived/runs/<e1-gate> --out results/E1_h1.json
-    uv run python scripts/11_transfer.py --runs data/derived/runs/dryrun --models haiku-5.5 sonnet-5.5 qwen3-8b
+    uv run python scripts/11_transfer.py --runs data/derived/runs/dryrun --models sonnet-5.5 gpt-5-mini qwen3.5-9b
 
 Reads `<runs>/E1_<model>.parsed.jsonl` (from 06_parse.py with --trials trials_E1.jsonl). Families
 default to E1's in data/splits.json. Per model, K and tier: shuffled-list accuracy per family, the
