@@ -1,0 +1,897 @@
+{
+ "experiment": "E0",
+ "dry_run": false,
+ "note": null,
+ "commit": "bc94f11",
+ "B": 2000,
+ "label_check": {
+  "file": "/home/user/agent-tool-click-models/data/label_check.json",
+  "file_sha256": "00da4e9f74db9e3cf99e5e89c0ebc711e50f99f273c6e6999fd3d0ff22c010bc",
+  "excluded_queries": 0
+ },
+ "inputs": {
+  "haiku-5.5": {
+   "file": "data/derived/runs/pilot-api/E0_haiku-5.5.parsed.jsonl",
+   "file_sha256": "410256cb7bddef89775cff8659dd21ff631e1977a009805ec374cad1f4aa209d",
+   "model_version": "anthropic/claude-haiku-5.5",
+   "trials": 1300,
+   "excluded_by_label_check": {
+    "queries": 0,
+    "trials": 0
+   }
+  },
+  "sonnet-5.5": {
+   "file": "data/derived/runs/pilot-api/E0_sonnet-5.5.parsed.jsonl",
+   "file_sha256": "baf1584c18a2dba072f6d13510e87ad9e05abc9972204c19e7b148bca861fe4a",
+   "model_version": "anthropic/claude-sonnet-5.5",
+   "trials": 1300,
+   "excluded_by_label_check": {
+    "queries": 0,
+    "trials": 0
+   }
+  },
+  "qwen3.5-9b": {
+   "file": "data/derived/runs/pilot-api/E0_qwen3.5-9b.parsed.jsonl",
+   "file_sha256": "169d5c87216b95295189cd7430820a19e7f2758d9b99df74e5ad1f88ce940f9f",
+   "model_version": "qwen/qwen3.5-9b",
+   "trials": 1300,
+   "excluded_by_label_check": {
+    "queries": 0,
+    "trials": 0
+   }
+  }
+ },
+ "decision": {
+  "decision": "author_decides",
+  "missing_models": [],
+  "proceed_models": [],
+  "per_model": {
+   "haiku-5.5": {
+    "stop_type": false,
+    "ceiling_all_cells": false,
+    "flat_and_small_at_every_K": false,
+    "proceed_at_K": []
+   },
+   "sonnet-5.5": {
+    "stop_type": true,
+    "ceiling_all_cells": true,
+    "flat_and_small_at_every_K": false,
+    "proceed_at_K": []
+   },
+   "qwen3.5-9b": {
+    "stop_type": true,
+    "ceiling_all_cells": true,
+    "flat_and_small_at_every_K": false,
+    "proceed_at_K": []
+   }
+  }
+ },
+ "models": {
+  "haiku-5.5": {
+   "model": "haiku-5.5",
+   "outcomes": {
+    "chosen": 1258,
+    "no_call": 42
+   },
+   "by_K": {
+    "5": {
+     "n_trials": 500,
+     "outcomes": {
+      "chosen": 491,
+      "no_call": 9
+     },
+     "cell_accuracy": {
+      "1": 0.96,
+      "2": 0.99,
+      "3": 0.99,
+      "4": 0.98,
+      "5": 0.99
+     },
+     "shuffled_accuracy": 0.982,
+     "in_window": false,
+     "ceiling": true,
+     "beta": {
+      "1": 0.0,
+      "2": 0.0077,
+      "3": 0.0077,
+      "4": 0.007,
+      "5": 0.0077
+     },
+     "beta_lo": {
+      "1": 0.0,
+      "2": -0.0018,
+      "3": -0.0015,
+      "4": -0.0027,
+      "5": -0.0015
+     },
+     "beta_hi": {
+      "1": 0.0,
+      "2": 0.0205,
+      "3": 0.0202,
+      "4": 0.0193,
+      "5": 0.0201
+     },
+     "spread": 0.0077,
+     "spread_lo": 0.0014,
+     "spread_hi": 0.0207,
+     "non_flat": false,
+     "n_chosen": 491,
+     "bootstrap_not_converged": 0,
+     "model_comparison": {
+      "n_train": 392,
+      "n_test": 99,
+      "n_test_queries": 20,
+      "models": {
+       "relevance_only": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       },
+       "position_logit": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "beta": [
+         0.0,
+         0.0062,
+         0.0062,
+         0.0053,
+         0.0062
+        ]
+       },
+       "pbm": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "theta_rel": [
+         1.0,
+         0.9945,
+         1.0032,
+         1.0038,
+         0.9927
+        ]
+       },
+       "cascade": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       }
+      },
+      "best": "relevance_only",
+      "position_beats_relevance": false
+     },
+     "random_intercept": {
+      "beta_fixed": {
+       "1": 0.0,
+       "2": 0.0077,
+       "3": 0.0077,
+       "4": 0.007,
+       "5": 0.0077
+      },
+      "beta_random_intercept": {
+       "1": 0.0,
+       "2": 0.0077,
+       "3": 0.0077,
+       "4": 0.007,
+       "5": 0.0077
+      },
+      "spread_fixed": 0.0077,
+      "spread_random_intercept": 0.0077,
+      "u_fixed": {
+       "all": 26.6822
+      },
+      "u_random_intercept": {
+       "all": 26.6822
+      },
+      "sigma": 0.5,
+      "loglik_fixed": -0.0,
+      "loglik_random_intercept": -0.0,
+      "n_chosen": 491,
+      "n_queries": 100,
+      "n_nodes": 20,
+      "converged": true
+     }
+    },
+    "20": {
+     "n_trials": 800,
+     "outcomes": {
+      "chosen": 767,
+      "no_call": 33
+     },
+     "cell_accuracy": {
+      "1": 0.93,
+      "2": 0.95,
+      "3": 0.95,
+      "4": 1.0,
+      "5": 0.97,
+      "6-10": 0.97,
+      "11-15": 0.95,
+      "16-20": 0.95
+     },
+     "shuffled_accuracy": 0.9575,
+     "in_window": false,
+     "ceiling": false,
+     "beta": {
+      "1": 0.0,
+      "2": 0.2096,
+      "3": 0.2096,
+      "4": 0.2364,
+      "5": 0.2204,
+      "6-10": -0.6041,
+      "11-15": -0.6145,
+      "16-20": -0.6145
+     },
+     "beta_lo": {
+      "1": 0.0,
+      "2": 0.1837,
+      "3": 0.1822,
+      "4": 0.224,
+      "5": 0.1959,
+      "6-10": -0.6268,
+      "11-15": -0.6412,
+      "16-20": -0.6353
+     },
+     "beta_hi": {
+      "1": 0.0,
+      "2": 0.2311,
+      "3": 0.2351,
+      "4": 0.2511,
+      "5": 0.2423,
+      "6-10": -0.5829,
+      "11-15": -0.5903,
+      "16-20": -0.5944
+     },
+     "spread": 0.2364,
+     "spread_lo": 0.224,
+     "spread_hi": 0.2511,
+     "non_flat": true,
+     "n_chosen": 767,
+     "bootstrap_not_converged": 0,
+     "model_comparison": {
+      "n_train": 614,
+      "n_test": 153,
+      "n_test_queries": 20,
+      "models": {
+       "relevance_only": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       },
+       "position_logit": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "beta": [
+         0.0,
+         0.2094,
+         0.2027,
+         0.2362,
+         0.2229,
+         -0.602,
+         -0.6149,
+         -0.6149
+        ]
+       },
+       "pbm": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "theta_rel": [
+         1.0,
+         1.0003,
+         1.0,
+         1.0255,
+         1.0252,
+         1.0259,
+         1.0256,
+         1.0112
+        ]
+       },
+       "cascade": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       }
+      },
+      "best": "relevance_only",
+      "position_beats_relevance": false
+     },
+     "random_intercept": {
+      "beta_fixed": {
+       "1": 0.0,
+       "2": 0.2096,
+       "3": 0.2096,
+       "4": 0.2364,
+       "5": 0.2204,
+       "6-10": -0.6041,
+       "11-15": -0.6145,
+       "16-20": -0.6145
+      },
+      "beta_random_intercept": {
+       "1": 0.0,
+       "2": 0.2096,
+       "3": 0.2096,
+       "4": 0.2364,
+       "5": 0.2204,
+       "6-10": -0.6041,
+       "11-15": -0.6145,
+       "16-20": -0.6145
+      },
+      "spread_fixed": 0.2364,
+      "spread_random_intercept": 0.2364,
+      "u_fixed": {
+       "all": 28.5088
+      },
+      "u_random_intercept": {
+       "all": 28.5088
+      },
+      "sigma": 0.5,
+      "loglik_fixed": -0.0,
+      "loglik_random_intercept": -0.0,
+      "n_chosen": 767,
+      "n_queries": 100,
+      "n_nodes": 20,
+      "converged": true
+     }
+    }
+   }
+  },
+  "sonnet-5.5": {
+   "model": "sonnet-5.5",
+   "outcomes": {
+    "chosen": 1300
+   },
+   "by_K": {
+    "5": {
+     "n_trials": 500,
+     "outcomes": {
+      "chosen": 500
+     },
+     "cell_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "shuffled_accuracy": 1.0,
+     "in_window": false,
+     "ceiling": true,
+     "beta": {
+      "1": 0.0,
+      "2": -0.0,
+      "3": -0.0,
+      "4": -0.0,
+      "5": -0.0
+     },
+     "beta_lo": {
+      "1": 0.0,
+      "2": -0.0,
+      "3": -0.0,
+      "4": -0.0,
+      "5": -0.0
+     },
+     "beta_hi": {
+      "1": 0.0,
+      "2": -0.0,
+      "3": -0.0,
+      "4": -0.0,
+      "5": -0.0
+     },
+     "spread": 0.0,
+     "spread_lo": 0.0,
+     "spread_hi": 0.0,
+     "non_flat": true,
+     "n_chosen": 500,
+     "bootstrap_not_converged": 0,
+     "model_comparison": {
+      "n_train": 400,
+      "n_test": 100,
+      "n_test_queries": 20,
+      "models": {
+       "relevance_only": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       },
+       "position_logit": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "beta": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       },
+       "pbm": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "theta_rel": [
+         1.0,
+         1.0,
+         1.0,
+         1.01,
+         0.9958
+        ]
+       },
+       "cascade": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       }
+      },
+      "best": "relevance_only",
+      "position_beats_relevance": false
+     },
+     "random_intercept": {
+      "beta_fixed": {
+       "1": 0.0,
+       "2": -0.0,
+       "3": -0.0,
+       "4": -0.0,
+       "5": -0.0
+      },
+      "beta_random_intercept": {
+       "1": 0.0,
+       "2": -0.0,
+       "3": -0.0,
+       "4": -0.0,
+       "5": -0.0
+      },
+      "spread_fixed": 0.0,
+      "spread_random_intercept": 0.0,
+      "u_fixed": {
+       "all": 26.6821
+      },
+      "u_random_intercept": {
+       "all": 26.6821
+      },
+      "sigma": 0.5,
+      "loglik_fixed": -0.0,
+      "loglik_random_intercept": -0.0,
+      "n_chosen": 500,
+      "n_queries": 100,
+      "n_nodes": 20,
+      "converged": true
+     }
+    },
+    "20": {
+     "n_trials": 800,
+     "outcomes": {
+      "chosen": 800
+     },
+     "cell_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0,
+      "6-10": 1.0,
+      "11-15": 1.0,
+      "16-20": 1.0
+     },
+     "shuffled_accuracy": 1.0,
+     "in_window": false,
+     "ceiling": true,
+     "beta": {
+      "1": 0.0,
+      "2": 0.2087,
+      "3": 0.2087,
+      "4": 0.2087,
+      "5": 0.2087,
+      "6-10": -0.6161,
+      "11-15": -0.6161,
+      "16-20": -0.6161
+     },
+     "beta_lo": {
+      "1": 0.0,
+      "2": 0.2087,
+      "3": 0.2087,
+      "4": 0.2087,
+      "5": 0.2087,
+      "6-10": -0.6161,
+      "11-15": -0.6161,
+      "16-20": -0.6161
+     },
+     "beta_hi": {
+      "1": 0.0,
+      "2": 0.2087,
+      "3": 0.2087,
+      "4": 0.2087,
+      "5": 0.2087,
+      "6-10": -0.6161,
+      "11-15": -0.6161,
+      "16-20": -0.6161
+     },
+     "spread": 0.2087,
+     "spread_lo": 0.2087,
+     "spread_hi": 0.2087,
+     "non_flat": true,
+     "n_chosen": 800,
+     "bootstrap_not_converged": 0,
+     "model_comparison": {
+      "n_train": 640,
+      "n_test": 160,
+      "n_test_queries": 20,
+      "models": {
+       "relevance_only": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       },
+       "position_logit": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "beta": [
+         0.0,
+         0.2103,
+         0.2103,
+         0.2103,
+         0.2103,
+         -0.6147,
+         -0.6147,
+         -0.6147
+        ]
+       },
+       "pbm": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "theta_rel": [
+         1.0,
+         1.0,
+         1.0075,
+         1.0075,
+         0.997,
+         1.0094,
+         0.9996,
+         1.0066
+        ]
+       },
+       "cascade": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       }
+      },
+      "best": "relevance_only",
+      "position_beats_relevance": false
+     },
+     "random_intercept": {
+      "beta_fixed": {
+       "1": 0.0,
+       "2": 0.2087,
+       "3": 0.2087,
+       "4": 0.2087,
+       "5": 0.2087,
+       "6-10": -0.6161,
+       "11-15": -0.6161,
+       "16-20": -0.6161
+      },
+      "beta_random_intercept": {
+       "1": 0.0,
+       "2": 0.2087,
+       "3": 0.2087,
+       "4": 0.2087,
+       "5": 0.2087,
+       "6-10": -0.6161,
+       "11-15": -0.6161,
+       "16-20": -0.6161
+      },
+      "spread_fixed": 0.2087,
+      "spread_random_intercept": 0.2087,
+      "u_fixed": {
+       "all": 28.5102
+      },
+      "u_random_intercept": {
+       "all": 28.5102
+      },
+      "sigma": 0.5,
+      "loglik_fixed": -0.0,
+      "loglik_random_intercept": -0.0,
+      "n_chosen": 800,
+      "n_queries": 100,
+      "n_nodes": 20,
+      "converged": true
+     }
+    }
+   }
+  },
+  "qwen3.5-9b": {
+   "model": "qwen3.5-9b",
+   "outcomes": {
+    "chosen": 1300
+   },
+   "by_K": {
+    "5": {
+     "n_trials": 500,
+     "outcomes": {
+      "chosen": 500
+     },
+     "cell_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0
+     },
+     "shuffled_accuracy": 1.0,
+     "in_window": false,
+     "ceiling": true,
+     "beta": {
+      "1": 0.0,
+      "2": -0.0,
+      "3": -0.0,
+      "4": -0.0,
+      "5": -0.0
+     },
+     "beta_lo": {
+      "1": 0.0,
+      "2": -0.0,
+      "3": -0.0,
+      "4": -0.0,
+      "5": -0.0
+     },
+     "beta_hi": {
+      "1": 0.0,
+      "2": -0.0,
+      "3": -0.0,
+      "4": -0.0,
+      "5": -0.0
+     },
+     "spread": 0.0,
+     "spread_lo": 0.0,
+     "spread_hi": 0.0,
+     "non_flat": true,
+     "n_chosen": 500,
+     "bootstrap_not_converged": 0,
+     "model_comparison": {
+      "n_train": 400,
+      "n_test": 100,
+      "n_test_queries": 20,
+      "models": {
+       "relevance_only": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       },
+       "position_logit": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "beta": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       },
+       "pbm": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "theta_rel": [
+         1.0,
+         1.0,
+         1.0042,
+         1.0048,
+         0.9941
+        ]
+       },
+       "cascade": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       }
+      },
+      "best": "relevance_only",
+      "position_beats_relevance": false
+     },
+     "random_intercept": {
+      "beta_fixed": {
+       "1": 0.0,
+       "2": -0.0,
+       "3": -0.0,
+       "4": -0.0,
+       "5": -0.0
+      },
+      "beta_random_intercept": {
+       "1": 0.0,
+       "2": -0.0,
+       "3": -0.0,
+       "4": -0.0,
+       "5": -0.0
+      },
+      "spread_fixed": 0.0,
+      "spread_random_intercept": 0.0,
+      "u_fixed": {
+       "all": 26.6821
+      },
+      "u_random_intercept": {
+       "all": 26.6821
+      },
+      "sigma": 0.5,
+      "loglik_fixed": -0.0,
+      "loglik_random_intercept": -0.0,
+      "n_chosen": 500,
+      "n_queries": 100,
+      "n_nodes": 20,
+      "converged": true
+     }
+    },
+    "20": {
+     "n_trials": 800,
+     "outcomes": {
+      "chosen": 800
+     },
+     "cell_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0,
+      "6-10": 1.0,
+      "11-15": 1.0,
+      "16-20": 1.0
+     },
+     "shuffled_accuracy": 1.0,
+     "in_window": false,
+     "ceiling": true,
+     "beta": {
+      "1": 0.0,
+      "2": 0.2087,
+      "3": 0.2087,
+      "4": 0.2087,
+      "5": 0.2087,
+      "6-10": -0.6161,
+      "11-15": -0.6161,
+      "16-20": -0.6161
+     },
+     "beta_lo": {
+      "1": 0.0,
+      "2": 0.2087,
+      "3": 0.2087,
+      "4": 0.2087,
+      "5": 0.2087,
+      "6-10": -0.6161,
+      "11-15": -0.6161,
+      "16-20": -0.6161
+     },
+     "beta_hi": {
+      "1": 0.0,
+      "2": 0.2087,
+      "3": 0.2087,
+      "4": 0.2087,
+      "5": 0.2087,
+      "6-10": -0.6161,
+      "11-15": -0.6161,
+      "16-20": -0.6161
+     },
+     "spread": 0.2087,
+     "spread_lo": 0.2087,
+     "spread_hi": 0.2087,
+     "non_flat": true,
+     "n_chosen": 800,
+     "bootstrap_not_converged": 0,
+     "model_comparison": {
+      "n_train": 640,
+      "n_test": 160,
+      "n_test_queries": 20,
+      "models": {
+       "relevance_only": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       },
+       "position_logit": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "beta": [
+         0.0,
+         0.2103,
+         0.2103,
+         0.2103,
+         0.2103,
+         -0.6147,
+         -0.6147,
+         -0.6147
+        ]
+       },
+       "pbm": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true,
+        "theta_rel": [
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         0.9945,
+         0.9945,
+         0.9946
+        ]
+       },
+       "cascade": {
+        "train_loglik": -0.0,
+        "heldout_loglik": -0.0,
+        "heldout_loglik_per_trial": -0.0,
+        "converged": true
+       }
+      },
+      "best": "relevance_only",
+      "position_beats_relevance": false
+     },
+     "random_intercept": {
+      "beta_fixed": {
+       "1": 0.0,
+       "2": 0.2087,
+       "3": 0.2087,
+       "4": 0.2087,
+       "5": 0.2087,
+       "6-10": -0.6161,
+       "11-15": -0.6161,
+       "16-20": -0.6161
+      },
+      "beta_random_intercept": {
+       "1": 0.0,
+       "2": 0.2087,
+       "3": 0.2087,
+       "4": 0.2087,
+       "5": 0.2087,
+       "6-10": -0.6161,
+       "11-15": -0.6161,
+       "16-20": -0.6161
+      },
+      "spread_fixed": 0.2087,
+      "spread_random_intercept": 0.2087,
+      "u_fixed": {
+       "all": 28.5102
+      },
+      "u_random_intercept": {
+       "all": 28.5102
+      },
+      "sigma": 0.5,
+      "loglik_fixed": -0.0,
+      "loglik_random_intercept": -0.0,
+      "n_chosen": 800,
+      "n_queries": 100,
+      "n_nodes": 20,
+      "converged": true
+     }
+    }
+   }
+  }
+ },
+ "seconds": 1529.1
+}

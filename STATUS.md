@@ -1,33 +1,37 @@
 ---
-stage: scaffolding       # where the project is now; see the list below
+stage: minimal-experiment       # where the project is now; see the list below
 next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-05
+updated: 2026-11-06
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: label-check
+  - id: e0-decision
     what: >-
-      Decide how to do the preregistered second-model capability check, the last exclusion step
-      PREREGISTRATION.md requires "before any call" (Analysis plan, Exclusions). It has not been run,
-      so E0 waits for this. `scripts/09_label_check.py` is built and dry-run on a mock: one call per
-      E0/E1 query (300) shows a judge model the query and the family's 5 capable tools and 30
-      near-misses and asks yes/no per tool. Proposed rule (yours to change): a query is excluded if
-      fewer than 3 of its 5 capable tools are judged able, or its reply can't be parsed; near-misses
-      judged able are only reported, since you hand-checked all 90. Whatever you choose is written
-      into PREREGISTRATION.md before E0's first call.
+      E0 ran today (3,900 calls, 0 missing) and the preregistered rule says `author_decides`, with no
+      further spend until you decide. Sonnet 5.5 and Qwen3.5-9B are at ceiling in all 13 cells (1.0);
+      Haiku 5.5 is at 0.982 (K = 5) and 0.9575 (K = 20), above the 0.3-0.9 window, and misses the
+      "every cell >= 0.95" stop line only at K = 20 cell 1 (0.93). Exploratory but decisive: in 3,900
+      trials no model ever picked a wrong tool; all 42 misses are Haiku text replies. So family c4's
+      hard tier is not hard, nothing about position was measured, and E0's fitted curves (and their
+      "non_flat" flags, which fire even on Sonnet's 100% data) carry no information
+      (`results/E0_fit.json`, `results/E0_outcomes.json`). Decide how to go on.
     cost: >-
-      Worst case $2.76 with GPT-5 mini (the script's preflight: 300 calls, the normalised texts,
-      $0.25/$2.00 per MTok, max_tokens 4096 because reasoning tokens count, plus the credit fee);
-      likely about $1. Haiku 5.5 $0.74, Sonnet 5.5 $14.74 worst case
-    recommended_limit: $3, inside pilot-api's $30 (E0's bound $20.93 + $3 = $23.93)
+      $0 to decide. (a)'s variant has the same size as E0, so about $6-7 at E0's actual cost (worst
+      case about $21 at max_tokens 1024), which fits in what is left of pilot-api ($30 - $7.08 logged =
+      $22.92; key reports $23.28 left). E1 as designed is about $150 worst case (Sonnet $127).
+    recommended_limit: $0 now; (a)'s variant would come back as its own request with a dry-run bound
     options: >-
-      (a) recommended: GPT-5 mini under pilot-api with a $3 cap (not an E0 subject, and from a
-      different company than E0's models), rule as proposed; E0 then runs on the next daily run;
-      (b) Haiku 5.5 under pilot-api, $1 cap: cheaper, but an E0 subject would judge its own trials'
-      labels; (c) waive it for E0 ($0): you checked every near-miss by hand and BiasBusters wrote each
-      query for its cluster, so only the capable labels go unchecked; recorded in the preregistration
-      before E0, and the check runs before E1 instead; (d) run E0 now and the check before E0's
-      analysis, as a dated deviation (the exclusions can't depend on E0's outcomes, but the text says
-      "before any call")
+      (a) recommended: treat E0 as the stop branch in substance (no wrong choice by any model; Haiku's
+      only misses are no_calls) and run the preregistered harder variant: m = 2 capable tools with
+      adjacent requirement coverage, same size. Two capable tools in one list is the close call where
+      position should decide, so it measures position even when near-misses are easy. Recorded as a
+      dated deviation (the rule as written gives author_decides). Also before any further fit: a
+      guard so a model with (almost) no wrong choices is reported "not identified" instead of
+      non-flat, also as a dated deviation. I build both at $0 next and dry-run them, then request the gate.
+      (b) go straight to E1 (c3, c10, with the 50% tier) under a new gate: its near-misses are mined
+      the same way, so it risks the same ceiling at about 20 times the cost. (c) redesign the hard
+      tier (e.g. names-only descriptions, or near-misses an LLM rates as closest): more work and
+      preregistration changes. (d) stop and write the negative result now (the stop branch says to
+      try the harder variant first).
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -235,3 +239,20 @@ changes, so it's always clear what runs here and with what access.
   tests, 126 pass. Raised `label-check` (recommended: GPT-5 mini under pilot-api, $3 cap); removed
   the decided `open-model` from `needs`. Next: once you choose, run the check, record the exclusions,
   then E0 (Haiku, Sonnet, Qwen3.5-9B; worst case $20.93 under the $30 cap) and the E0 decision.
+- 2026-11-06: **E0 ran.** First the approved label check: its rule went into PREREGISTRATION.md before
+  any call, then GPT-5 mini judged all 300 E0/E1 queries ($0.84 of $3). It parsed all of them and
+  excluded 0. Capable tools were judged able 5/5 in 283 queries and 4/5 in 17. One c10 near-miss
+  (Ambee Air Quality/Weather) was judged able in 5 queries, which the rule says to report only
+  (`data/label_check.json`). A 9-call smoke test on reserved queries checked the harness ($0.02). Then
+  E0: 3 × 1,300 trials, 0 missing, $6.22 (worst case was $20.93); total spend $7.08 logged, and the key
+  reports $6.72 used. Fixes made along the way: a cut-off response crashed the transport (now
+  retried); OpenRouter's new-account limit of 20 requests a minute made one Sonnet trial missing, so
+  429s are now waited out, a **dated deviation** in PREREGISTRATION.md, and that trial was re-run;
+  `--workers` for slow providers (Qwen on DeepInfra takes 15-20 s a call); the analyses now apply the
+  label check. 137 tests pass. **E0 decision by the preregistered rule: `author_decides`**
+  (`results/E0_fit.json`). Sonnet and Qwen are at ceiling; Haiku is above the window but not
+  stop-type (one cell at 0.93). Exploratory (`results/E0_outcomes.json`): **0 wrong-tool choices in
+  3,900 trials**, and every miss is a Haiku text reply. So nothing about position was measured, and
+  the fitted curves are not identified. No further spend. Decision `e0-decision` raised
+  (recommended: the preregistered harder variant, m = 2 capable tools). Next ungated work: build that
+  variant and the identification guard at $0 and dry-run them, ready for your choice.

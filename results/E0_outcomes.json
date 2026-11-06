@@ -1,0 +1,127 @@
+{
+ "experiment": "E0",
+ "exploratory": true,
+ "dry_run": false,
+ "commit": "bc94f11",
+ "label_check": {
+  "file": "/home/user/agent-tool-click-models/data/label_check.json",
+  "file_sha256": "00da4e9f74db9e3cf99e5e89c0ebc711e50f99f273c6e6999fd3d0ff22c010bc",
+  "excluded_queries": 0
+ },
+ "inputs": {
+  "haiku-5.5": {
+   "file": "data/derived/runs/pilot-api/E0_haiku-5.5.parsed.jsonl",
+   "file_sha256": "410256cb7bddef89775cff8659dd21ff631e1977a009805ec374cad1f4aa209d",
+   "model_version": "anthropic/claude-haiku-5.5",
+   "trials": 1300,
+   "excluded_by_label_check": {
+    "queries": 0,
+    "trials": 0
+   }
+  },
+  "sonnet-5.5": {
+   "file": "data/derived/runs/pilot-api/E0_sonnet-5.5.parsed.jsonl",
+   "file_sha256": "baf1584c18a2dba072f6d13510e87ad9e05abc9972204c19e7b148bca861fe4a",
+   "model_version": "anthropic/claude-sonnet-5.5",
+   "trials": 1300,
+   "excluded_by_label_check": {
+    "queries": 0,
+    "trials": 0
+   }
+  },
+  "qwen3.5-9b": {
+   "file": "data/derived/runs/pilot-api/E0_qwen3.5-9b.parsed.jsonl",
+   "file_sha256": "169d5c87216b95295189cd7430820a19e7f2758d9b99df74e5ad1f88ce940f9f",
+   "model_version": "qwen/qwen3.5-9b",
+   "trials": 1300,
+   "excluded_by_label_check": {
+    "queries": 0,
+    "trials": 0
+   }
+  }
+ },
+ "models": {
+  "haiku-5.5": {
+   "5": {
+    "trials": 500,
+    "outcomes": {
+     "chosen": 491,
+     "no_call": 9
+    },
+    "chosen_wrong": 0,
+    "chosen_wrong_by_position": {},
+    "no_call_by_cell": {
+     "1": 4,
+     "2": 1,
+     "3": 1,
+     "4": 2,
+     "5": 1
+    },
+    "no_call_queries": 9
+   },
+   "20": {
+    "trials": 800,
+    "outcomes": {
+     "chosen": 767,
+     "no_call": 33
+    },
+    "chosen_wrong": 0,
+    "chosen_wrong_by_position": {},
+    "no_call_by_cell": {
+     "1": 7,
+     "11-15": 5,
+     "16-20": 5,
+     "2": 5,
+     "3": 5,
+     "5": 3,
+     "6-10": 3
+    },
+    "no_call_queries": 28
+   }
+  },
+  "sonnet-5.5": {
+   "5": {
+    "trials": 500,
+    "outcomes": {
+     "chosen": 500
+    },
+    "chosen_wrong": 0,
+    "chosen_wrong_by_position": {},
+    "no_call_by_cell": {},
+    "no_call_queries": 0
+   },
+   "20": {
+    "trials": 800,
+    "outcomes": {
+     "chosen": 800
+    },
+    "chosen_wrong": 0,
+    "chosen_wrong_by_position": {},
+    "no_call_by_cell": {},
+    "no_call_queries": 0
+   }
+  },
+  "qwen3.5-9b": {
+   "5": {
+    "trials": 500,
+    "outcomes": {
+     "chosen": 500
+    },
+    "chosen_wrong": 0,
+    "chosen_wrong_by_position": {},
+    "no_call_by_cell": {},
+    "no_call_queries": 0
+   },
+   "20": {
+    "trials": 800,
+    "outcomes": {
+     "chosen": 800
+    },
+    "chosen_wrong": 0,
+    "chosen_wrong_by_position": {},
+    "no_call_by_cell": {},
+    "no_call_queries": 0
+   }
+  }
+ }
+}

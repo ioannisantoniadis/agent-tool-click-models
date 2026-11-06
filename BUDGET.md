@@ -5,7 +5,8 @@ the author approved in `STATUS.md`, never beyond its limit. Record spend as it h
 
 | Experiment | Gate id | Planned (GPU-hours or API $) | Approved limit | Spent so far | Notes |
 |---|---|---|---|---|---|
-| Pilot (E0, M0) | pilot-api | ~$21 API (see STATUS.md); code's worst-case bound $23.82 | $30 (approved 2026-11-03; also the OpenRouter key's credit limit) | $0 | 2026-10-29 and 2026-10-30 mock dry runs: $0; worst-case bound with normalised descriptions $21.27; 2026-11-04 free checks only (GET /api/v1/key: $0 used; model list); bound with Qwen3.5-9B instead of the unavailable Qwen3-8B: $20.93; 2026-11-05 no paid call (E0 waits for `label-check`); the label check's worst case would add $2.76 with GPT-5 mini (requested under this gate, $3 cap) |
+| Pilot (E0, M0) | pilot-api | ~$21 API (see STATUS.md); code's worst-case bound $20.93 for E0 | $30 (approved 2026-11-03; also the OpenRouter key's credit limit; `label-check` counts inside it) | **$6.24** | 2026-10-29 to 2026-11-05: mock dry runs and free checks only, $0. 2026-11-06: smoke test $0.0186 (9 calls); E0 $6.22 (3,900 calls: Haiku $0.358, Sonnet $5.627, Qwen3.5-9B $0.236), run with --limit $29 ($30 minus the label check). Logged figures; the key reports $6.72 used for everything to date (label check included), $23.28 left |
+| Label check (before E0) | label-check | worst case $2.76, likely ~$1 | $3 (approved 2026-11-05, inside pilot-api's $30) | **$0.84** | 2026-11-06: 300 GPT-5 mini calls, complete |
 | Minimal experiment (E1, M2) | | ~$130 (paper estimate) | | $0 | 2026-10-31 mock dry run of the 6,000-trial E1 design: $0; worst-case bound per model at max_tokens 1024: Sonnet $88.60, Haiku $4.43, Qwen $3.49; 2026-11-01 GPT-5 mini mock dry run: $0, worst-case bound $15.24 (unverified price); 2026-11-04 mock dry run of the 8,600-trial design (e1-power c), prices verified: Sonnet $126.98, GPT-5 mini $21.85, Qwen3.5-9B $2.70 (Qwen3-14B $3.80), Haiku $6.35 |
 | Full study | | | | $0 | |
-| **Total** | | | | | |
+| **Total** | | | | **$7.08** logged (key usage $6.72) | |
