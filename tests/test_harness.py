@@ -178,3 +178,27 @@ def test_every_preregistered_model_is_in_the_harness():
 
     for key in set(analysis.E0_MODELS) | set(analysis.E1_MODELS):
         assert harness.MODELS[key].key == key
+
+
+@pytest.mark.parametrize("exc", [
+    __import__("http.client").client.IncompleteRead(b"partial"),
+    ConnectionResetError("reset by peer"),
+    TimeoutError("timed out"),
+])
+def test_openrouter_transport_turns_cut_off_or_reset_responses_into_retryable_errors(monkeypatch, exc):
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            raise exc
+
+    monkeypatch.setattr(harness.urllib.request, "urlopen", lambda req, timeout: Resp())
+    transport = harness.OpenRouterTransport()
+    with pytest.raises(harness.TransportError):
+        transport({"model": "x", "messages": []})
+    response, errors = harness.call_with_retries(transport, {"model": "x"}, sleep=lambda s: None)
+    assert response is None and len(errors) == harness.MAX_RETRIES + 1

@@ -25,6 +25,7 @@ interprets a response.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import math
 import random
@@ -171,7 +172,11 @@ class OpenRouterTransport:
                 out = json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             raise TransportError(f"HTTP {e.code}: {e.read()[:500].decode('utf-8', 'replace')}") from e
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            # URLError, timeouts and resets are OSErrors; a body cut off mid-stream is an
+            # http.client.IncompleteRead; a garbled body is a ValueError. All are retried. The
+            # provider may have billed a cut-off call, which the log cannot see: reconcile the
+            # logged spend with the key's usage (GET /api/v1/key) after a run.
             raise TransportError(repr(e)) from e
         if "error" in out:
             raise TransportError(json.dumps(out["error"])[:500])
