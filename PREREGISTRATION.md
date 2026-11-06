@@ -262,3 +262,15 @@ Arms run on the same queries and the same starting order within a run, so compar
 ## Deviations
 
 <!-- Dated changes after the first experiment (E0), each with the reason. -->
+
+- **2026-11-06, during E0 (after its first calls, before any analysis or look at outcomes): HTTP 429
+  rate limits are waited out, not counted as retries.** *Why:* OpenRouter limits a new account to 20
+  requests per minute per model (for Sonnet 5.5 and, once, Qwen3.5-9B). Under the rule "retried up to 3
+  times with backoff" (2, 4, 8 s), a burst of 429s made one Sonnet trial *missing* although the request
+  never reached the model: missingness would then track the account's quota, not the trial. *Change:* a
+  429 response is waited out until the reset time it reports (at most 60 waits per call) and does not
+  use up one of the 3 retries; every other error is retried as preregistered. A trial whose log record
+  is missing with *only* 429 errors is re-run on resume, and the parser takes a trial's last record
+  (`harness.call_with_retries`, `harness.rate_limited_only`, `06_parse.py`). Affected so far: one Sonnet
+  trial. Nothing else about the trials, requests or analysis changes; missing trials from other errors
+  stay missing and are reported.

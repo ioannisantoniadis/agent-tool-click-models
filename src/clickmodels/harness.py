@@ -29,6 +29,7 @@ import http.client
 import json
 import math
 import random
+import re
 import time
 import urllib.error
 import urllib.request
@@ -235,26 +236,68 @@ class MockTransport:
                 "usage": {"prompt_tokens": n_in, "completion_tokens": 20, "cost": 0.0}}
 
 
+MAX_RATE_WAITS = 60  # HTTP 429 waits per call before a 429 counts as an ordinary failed attempt
+RATE_WAIT_DEFAULT = 30.0  # seconds, when a 429 carries no usable reset time
+
+
+def is_rate_limited(error: str) -> bool:
+    return str(error).startswith("HTTP 429")
+
+
+def rate_wait_seconds(error: str, now: float | None = None) -> float:
+    """Seconds until the reset time a 429 reports (X-RateLimit-Reset, epoch ms), between 1 and 90;
+    RATE_WAIT_DEFAULT if it reports none."""
+    m = re.search(r'"X-RateLimit-Reset"\s*:\s*"?(\d+)', str(error))
+    if not m:
+        return RATE_WAIT_DEFAULT
+    now = time.time() if now is None else now
+    return min(max(int(m.group(1)) / 1000.0 - now + 1.0, 1.0), 90.0)
+
+
 def call_with_retries(transport, body: dict, retries: int = MAX_RETRIES, base_delay: float = 2.0,
-                      sleep=time.sleep) -> tuple[dict | None, list[str]]:
-    """(response, errors). Response is None when every attempt failed (the trial is *missing*)."""
+                      sleep=time.sleep, max_rate_waits: int = MAX_RATE_WAITS) -> tuple[dict | None, list[str]]:
+    """(response, errors). Response is None when every attempt failed (the trial is *missing*).
+
+    A rate-limit response (HTTP 429: the account's request quota, not a failure of this request) is
+    waited out until the reported reset and does not use up one of the `retries`; after
+    `max_rate_waits` such waits a 429 counts as an ordinary failed attempt. (PREREGISTRATION.md,
+    Deviations, 2026-11-06.)"""
     errors = []
-    for attempt in range(retries + 1):
+    attempt = waits = 0
+    while True:
         try:
             return transport(body), errors
         except TransportError as e:
             errors.append(str(e))
-            if attempt < retries:
-                sleep(base_delay * 2 ** attempt * (1 + 0.25 * random.random()))
-    return None, errors
+            if is_rate_limited(e) and waits < max_rate_waits:
+                waits += 1
+                sleep(rate_wait_seconds(str(e)))
+                continue
+            if attempt >= retries:
+                return None, errors
+            sleep(base_delay * 2 ** attempt * (1 + 0.25 * random.random()))
+            attempt += 1
+
+
+def rate_limited_only(record: dict) -> bool:
+    """A missing record whose every error was a rate limit (HTTP 429): the request never reached the
+    model, so the trial is re-run on resume (PREREGISTRATION.md, Deviations, 2026-11-06)."""
+    return bool(record.get("missing") and record.get("errors")
+                and all(is_rate_limited(e) for e in record["errors"]))
 
 
 def done_trials(log_path) -> set:
+    """Trials the log already has, except those missing only because of rate limits."""
     path = Path(log_path)
     if not path.exists():
         return set()
+    done = {}
     with open(path, encoding="utf-8") as f:
-        return {json.loads(line)["trial_id"] for line in f if line.strip()}
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                done[r["trial_id"]] = r  # the last record of a trial decides
+    return {t for t, r in done.items() if not rate_limited_only(r)}
 
 
 def run(trials: list[dict], catalog: Catalog, model: Model, transport, budget: Budget, log_path,

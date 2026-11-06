@@ -210,3 +210,43 @@ def test_logged_spend_sums_call_logs_and_skips_parsed_files(tmp_path):
     (tmp_path / "smoke_b.jsonl").write_text(json.dumps({"cost_usd": 0.125}) + "\n")
     (tmp_path / "E0_a.parsed.jsonl").write_text(json.dumps({"outcome": "chosen"}) + "\n")
     assert run.logged_spend(tmp_path) == 0.875
+
+
+def _flaky(errors):
+    seq = list(errors)
+
+    def transport(body):
+        if seq:
+            raise harness.TransportError(seq.pop(0))
+        return {"ok": True}
+    return transport
+
+
+RL = 'HTTP 429: {"error":{"metadata":{"headers":{"X-RateLimit-Reset":"1000000"}}}}'
+
+
+def test_rate_limits_are_waited_out_without_using_retries():
+    slept = []
+    resp, errors = harness.call_with_retries(_flaky([RL] * 10 + ["HTTP 500"] * 3), {}, sleep=slept.append)
+    assert resp == {"ok": True} and len(errors) == 13
+    resp, errors = harness.call_with_retries(_flaky(["HTTP 500"] * 4), {}, sleep=slept.append)
+    assert resp is None and len(errors) == 4
+
+
+def test_rate_limit_waits_are_capped_and_follow_the_reset_time():
+    resp, errors = harness.call_with_retries(_flaky([RL] * 100), {}, sleep=lambda s: None, max_rate_waits=5)
+    assert resp is None and len(errors) == 5 + harness.MAX_RETRIES + 1
+    assert harness.rate_wait_seconds(RL, now=990.0) == pytest.approx(11.0)
+    assert harness.rate_wait_seconds("HTTP 429: no headers") == harness.RATE_WAIT_DEFAULT
+    assert harness.rate_wait_seconds(RL, now=2000.0) == 1.0
+
+
+def test_done_trials_reruns_rate_limited_misses_only(tmp_path):
+    log = tmp_path / "E0_m.jsonl"
+    recs = [{"trial_id": "a", "missing": True, "errors": [RL] * 4},
+            {"trial_id": "b", "missing": True, "errors": [RL, "HTTP 500", "HTTP 500", "HTTP 500"]},
+            {"trial_id": "c", "missing": False, "errors": []},
+            {"trial_id": "d", "missing": True, "errors": [RL] * 4},
+            {"trial_id": "d", "missing": False, "errors": []}]
+    log.write_text("".join(json.dumps(r) + "\n" for r in recs))
+    assert harness.done_trials(log) == {"b", "c", "d"}

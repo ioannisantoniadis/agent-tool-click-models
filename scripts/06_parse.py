@@ -33,6 +33,9 @@ def main():
         trials = {t["trial_id"]: t for t in map(json.loads, f) if t}
     with open(args.log, encoding="utf-8") as f:
         records = [json.loads(line) for line in f if line.strip()]
+    # a trial re-run after a rate-limit-only miss has two records: the last one counts
+    last = {r["trial_id"]: r for r in records}
+    records = list(last.values())
 
     rows = []
     for rec in records:
