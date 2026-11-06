@@ -23,6 +23,7 @@ Made exact here and in the preregistration before E0 (see its E0 and H1 sections
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Callable
 
 import numpy as np
@@ -329,10 +330,27 @@ def e1_decision(models: dict, expected=E1_MODELS) -> dict:
 # ---------------------------------------------------------------- loading
 
 
-def load_parsed(run_dir, experiment: str, models) -> tuple[dict, dict]:
+def load_exclusions(path) -> tuple[set, dict]:
+    """The queries the second-model capability check excludes (PREREGISTRATION.md, Exclusions), from
+    `data/label_check.json` as `scripts/09_label_check.py` writes it. Refuses a dry run's file or an
+    incomplete check, since the exclusions must come from the real, finished check."""
+    from pathlib import Path
+
+    rep = json.loads(Path(path).read_text(encoding="utf-8"))
+    if rep.get("dry_run"):
+        raise ValueError(f"{path} is a dry run's label check, not the preregistered one")
+    if rep.get("stopped") or rep.get("judged") != rep.get("queries"):
+        raise ValueError(f"{path}: the label check is incomplete ({rep.get('judged')} of {rep.get('queries')})")
+    ex = set(rep["excluded_queries"])
+    return ex, {"file": str(path), "file_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+                "excluded_queries": len(ex)}
+
+
+def load_parsed(run_dir, experiment: str, models, exclude=frozenset()) -> tuple[dict, dict]:
     """Read `<run_dir>/<experiment>_<model>.parsed.jsonl` for each model that has one. Returns
     (frames by model, notes by model). A model whose records carry more than one model version is
-    left out with a note: the preregistration analyses changed versions separately, never pooled."""
+    left out with a note: the preregistration analyses changed versions separately, never pooled.
+    Trials of the queries in `exclude` (the label check's exclusions) are dropped and counted."""
     from pathlib import Path
 
     frames, notes = {}, {}
@@ -347,9 +365,13 @@ def load_parsed(run_dir, experiment: str, models) -> tuple[dict, dict]:
             notes[m] = f"model version changed mid-run {versions}; analyse each version separately"
             continue
         df["capable_positions"] = df["capable_positions"].map(tuple)
+        drop = df["query_id"].isin(set(exclude))
+        n_ex_q = int(df.loc[drop, "query_id"].nunique())
+        df = df.loc[~drop].reset_index(drop=True)
         frames[m] = df
         notes[m] = {"file": str(path), "file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                    "model_version": versions[0] if versions else None, "trials": int(len(df))}
+                    "model_version": versions[0] if versions else None, "trials": int(len(df)),
+                    "excluded_by_label_check": {"queries": n_ex_q, "trials": int(drop.sum())}}
     return frames, notes
 
 

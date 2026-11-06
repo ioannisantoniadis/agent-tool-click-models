@@ -21,6 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from clickmodels import analysis  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -29,11 +31,18 @@ def main():
     ap.add_argument("--B", type=int, default=analysis.B_DEFAULT)
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--out")
+    ap.add_argument("--label-check", default=str(ROOT / "data" / "label_check.json"),
+                    help="the second-model check's result; its excluded queries are dropped")
+    ap.add_argument("--no-label-check", action="store_true",
+                    help="dry runs only: keep every query (refused for a real run)")
     args = ap.parse_args()
 
     t0 = time.time()
-    frames, notes = analysis.load_parsed(args.runs, "E0", args.models)
+    exclude, ex_note = (set(), None) if args.no_label_check else analysis.load_exclusions(args.label_check)
+    frames, notes = analysis.load_parsed(args.runs, "E0", args.models, exclude)
     dry = analysis.is_dry_run(notes)
+    if args.no_label_check and not dry:
+        sys.exit("the label check's exclusions are preregistered: --no-label-check is for dry runs only")
     out = Path(args.out) if args.out else Path(args.runs) / "E0_fit.json"
     if dry and "results" in out.parts:
         sys.exit("a dry run is not a result: write it outside results/")
@@ -43,7 +52,7 @@ def main():
     result = {
         "experiment": "E0", "dry_run": dry,
         "note": "DRY RUN on a mock agent: synthetic data, not a result" if dry else None,
-        "commit": analysis.git_commit(), "B": args.B, "inputs": notes,
+        "commit": analysis.git_commit(), "B": args.B, "label_check": ex_note, "inputs": notes,
         "decision": analysis.e0_decision(models, expected=tuple(args.models)),
         "models": models, "seconds": round(time.time() - t0, 1),
     }

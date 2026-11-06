@@ -172,3 +172,38 @@ def test_e1_reports_the_family_beta_difference_beside_mae():
     fbd = m["h1_cells"]["K5/hard"]["family_beta_difference"]
     assert fbd["families"] == "c3-c10" and set(fbd["diff"]) == {"1", "2", "3", "4", "5"}
     assert len(m["h1_cells"]["K20/hard"]["family_beta_difference"]["diff"]) == 8
+
+
+def _label_check_file(tmp_path, **over):
+    import json
+    rep = {"dry_run": False, "queries": 3, "judged": 3, "stopped": None, "excluded_queries": ["q1"]}
+    rep.update(over)
+    p = tmp_path / "label_check.json"
+    p.write_text(json.dumps(rep))
+    return p
+
+
+def test_label_check_exclusions_drop_whole_queries_and_are_counted(tmp_path):
+    df = e0_frame(STEEP, 1.0, n=20)
+    df["model_version"] = "real-1"
+    (tmp_path / "E0_m.parsed.jsonl").write_text(df.to_json(orient="records", lines=True))
+    qs = sorted(df["query_id"].unique())[:2]
+    ex, note = analysis.load_exclusions(_label_check_file(tmp_path, excluded_queries=qs))
+    assert ex == set(qs) and note["excluded_queries"] == 2
+    frames, notes = analysis.load_parsed(tmp_path, "E0", ["m"], ex)
+    n_drop = int(df["query_id"].isin(ex).sum())
+    assert n_drop > 0
+    assert len(frames["m"]) == len(df) - n_drop
+    assert not frames["m"]["query_id"].isin(ex).any()
+    assert notes["m"]["excluded_by_label_check"] == {"queries": 2, "trials": n_drop}
+    full, _ = analysis.load_parsed(tmp_path, "E0", ["m"])
+    assert len(full["m"]) == len(df)
+
+
+def test_label_check_refuses_dry_run_or_incomplete(tmp_path):
+    with pytest.raises(ValueError, match="dry run"):
+        analysis.load_exclusions(_label_check_file(tmp_path, dry_run=True))
+    with pytest.raises(ValueError, match="incomplete"):
+        analysis.load_exclusions(_label_check_file(tmp_path, judged=2))
+    with pytest.raises(ValueError, match="incomplete"):
+        analysis.load_exclusions(_label_check_file(tmp_path, stopped="limit reached"))
