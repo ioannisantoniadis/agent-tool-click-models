@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--limit", type=float, help="USD limit for this gate (<= the approved limit)")
     ap.add_argument("--first", type=int, help="run only the first N trials")
     ap.add_argument("--runs", default="data/derived/runs")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="calls in flight at once (each reserves its worst case against the limit)")
     args = ap.parse_args()
 
     catalog = load_catalog(args.catalog)
@@ -90,7 +92,8 @@ def main():
         sleep = harness.time.sleep
 
     log_path = run_dir / f"{experiment}_{model.key}.jsonl"
-    summary = harness.run(trials, catalog, model, transport, budget, log_path, sleep=sleep)
+    summary = harness.run(trials, catalog, model, transport, budget, log_path, sleep=sleep,
+                          workers=args.workers)
     summary.update({"provider": args.provider, "model": model.id, "log": str(log_path)})
     print(json.dumps(summary, indent=1))
 

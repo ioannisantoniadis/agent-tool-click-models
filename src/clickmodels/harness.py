@@ -25,10 +25,12 @@ interprets a response.
 from __future__ import annotations
 
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
 import math
 import random
+import threading
 import re
 import time
 import urllib.error
@@ -301,42 +303,69 @@ def done_trials(log_path) -> set:
 
 
 def run(trials: list[dict], catalog: Catalog, model: Model, transport, budget: Budget, log_path,
-        max_tokens: int = MAX_TOKENS, sleep=time.sleep, on_record=None) -> dict:
+        max_tokens: int = MAX_TOKENS, sleep=time.sleep, on_record=None, workers: int = 1) -> dict:
     """Run every trial not already in the log at `log_path`, appending one record per trial.
-    Stops (without making the call) at the first trial whose worst case would cross the limit."""
+    Stops (without making the call) at the first trial whose worst case would cross the limit.
+
+    With `workers` > 1, up to that many calls are in flight at once (trials are independent; the
+    log is then in completion order, and every reader keys records by trial id). Each call reserves
+    its worst case against the limit before it starts and releases it when its actual cost is
+    added, so calls in flight can never together cross the limit."""
     todo = [t for t in trials if t["trial_id"] not in done_trials(log_path)]
     bodies = [build_request(t, catalog, model, max_tokens) for t in todo]
     worst_total = preflight(bodies, model, budget)
-    expected_version, n_missing, stopped = None, 0, None
+    state = {"expected_version": None, "missing": 0, "stopped": None, "reserved": 0.0}
+    lock = threading.Lock()
     Path(log_path).parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as log:
-        for trial, body in zip(todo, bodies):
-            try:
-                budget.check(worst_case_cost(body, model))
-            except LimitReached as e:
-                stopped = str(e)
-                break
+
+        def one(trial, body) -> bool:
+            worst = worst_case_cost(body, model)
+            with lock:
+                if state["stopped"]:
+                    return False
+                try:
+                    budget.check(state["reserved"] + worst)
+                except LimitReached as e:
+                    state["stopped"] = str(e)
+                    return False
+                state["reserved"] += worst
             t0 = time.time()
-            response, errors = call_with_retries(transport, body, sleep=sleep)
+            try:
+                response, errors = call_with_retries(transport, body, sleep=sleep)
+            finally:
+                with lock:
+                    state["reserved"] -= worst
             cost = actual_cost(response, model) if response is not None else 0.0
-            budget.add(cost)
-            version = response.get("model") if response else None
-            if version and expected_version is None:
-                expected_version = version
-            record = {
-                "trial_id": trial["trial_id"], "seed": trial["seed"], "model_key": model.key,
-                "model_id": model.id, "model_version": version,
-                "version_changed": bool(version and version != expected_version),
-                "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "temperature": None, "max_tokens": max_tokens, "request_sha256": request_hash(body),
-                "response": response, "errors": errors, "missing": response is None,
-                "usage": (response or {}).get("usage"), "cost_usd": cost,
-                "seconds": round(time.time() - t0, 3),
-            }
-            n_missing += response is None
-            log.write(json.dumps(record, sort_keys=True) + "\n")
-            log.flush()
-            if on_record:
-                on_record(record)
+            with lock:
+                budget.add(cost)
+                version = response.get("model") if response else None
+                if version and state["expected_version"] is None:
+                    state["expected_version"] = version
+                record = {
+                    "trial_id": trial["trial_id"], "seed": trial["seed"], "model_key": model.key,
+                    "model_id": model.id, "model_version": version,
+                    "version_changed": bool(version and version != state["expected_version"]),
+                    "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "temperature": None, "max_tokens": max_tokens, "request_sha256": request_hash(body),
+                    "response": response, "errors": errors, "missing": response is None,
+                    "usage": (response or {}).get("usage"), "cost_usd": cost,
+                    "seconds": round(time.time() - t0, 3),
+                }
+                state["missing"] += response is None
+                log.write(json.dumps(record, sort_keys=True) + "\n")
+                log.flush()
+                if on_record:
+                    on_record(record)
+            return True
+
+        if workers <= 1:
+            for trial, body in zip(todo, bodies):
+                if not one(trial, body):
+                    break
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as ex:
+                list(ex.map(lambda tb: one(*tb), zip(todo, bodies)))
     return {"trials": len(todo), "worst_case_usd": worst_total, "spent_usd": budget.spent,
-            "missing": n_missing, "stopped": stopped, "model_version": expected_version}
+            "missing": state["missing"], "stopped": state["stopped"],
+            "model_version": state["expected_version"]}

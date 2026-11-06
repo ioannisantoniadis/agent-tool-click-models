@@ -250,3 +250,46 @@ def test_done_trials_reruns_rate_limited_misses_only(tmp_path):
             {"trial_id": "d", "missing": False, "errors": []}]
     log.write_text("".join(json.dumps(r) + "\n" for r in recs))
     assert harness.done_trials(log) == {"b", "c", "d"}
+
+
+def test_workers_log_every_trial_once_like_a_sequential_run(setup, tmp_path):
+    cat, trials = setup
+    seq, par = tmp_path / "seq.jsonl", tmp_path / "par.jsonl"
+    harness.run(trials, cat, MODEL, Scripted(), harness.Budget(1e9), seq, sleep=NO_SLEEP)
+    out = harness.run(trials, cat, MODEL, Scripted(), harness.Budget(1e9), par, sleep=NO_SLEEP, workers=4)
+    load = lambda p: {r["trial_id"]: r for r in map(json.loads, p.read_text().splitlines())}  # noqa: E731
+    a, b = load(seq), load(par)
+    assert len(par.read_text().splitlines()) == len(trials) and set(a) == set(b)
+    keep = ("request_sha256", "response", "cost_usd", "missing")
+    assert all({k: a[t][k] for k in keep} == {k: b[t][k] for k in keep} for t in a)
+    assert out["missing"] == 0 and out["stopped"] is None
+
+
+def test_workers_reserve_worst_cases_so_calls_in_flight_fit_the_limit(setup, tmp_path):
+    import threading
+    import time as _time
+    cat, trials = setup
+    bodies = [harness.build_request(t, cat, MODEL) for t in trials]
+    worst = [harness.worst_case_cost(b, MODEL) for b in bodies]
+    # room for the run's worst case, but the budget's check is also asked per call with what is in
+    # flight: record the largest amount ever committed (spent + reserved) and compare to the limit
+    budget = harness.Budget(limit=sum(worst))
+    peak, checks, lock = [0.0], [], threading.Lock()
+    orig = budget.check
+
+    def check(w):
+        with lock:
+            checks.append(w)
+            peak[0] = max(peak[0], budget.spent + w)
+        orig(w)
+    budget.check = check
+
+    class Slow(Scripted):
+        def __call__(self, body):
+            _time.sleep(0.01)
+            return super().__call__(body)
+
+    out = harness.run(trials, cat, MODEL, Slow(), budget, tmp_path / "x.jsonl", sleep=NO_SLEEP, workers=8)
+    assert out["stopped"] is None and len(checks) == len(trials)
+    assert max(checks) > max(worst)  # in-flight reservations were counted
+    assert peak[0] <= budget.limit + 1e-12
