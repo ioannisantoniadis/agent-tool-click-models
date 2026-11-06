@@ -202,3 +202,11 @@ def test_openrouter_transport_turns_cut_off_or_reset_responses_into_retryable_er
         transport({"model": "x", "messages": []})
     response, errors = harness.call_with_retries(transport, {"model": "x"}, sleep=lambda s: None)
     assert response is None and len(errors) == harness.MAX_RETRIES + 1
+
+
+def test_logged_spend_sums_call_logs_and_skips_parsed_files(tmp_path):
+    run = _load_script("05_run.py")
+    (tmp_path / "E0_a.jsonl").write_text(json.dumps({"cost_usd": 0.5}) + "\n" + json.dumps({"cost_usd": 0.25}) + "\n")
+    (tmp_path / "smoke_b.jsonl").write_text(json.dumps({"cost_usd": 0.125}) + "\n")
+    (tmp_path / "E0_a.parsed.jsonl").write_text(json.dumps({"outcome": "chosen"}) + "\n")
+    assert run.logged_spend(tmp_path) == 0.875

@@ -37,8 +37,11 @@ def approved_limit(gate: str, status_path=ROOT / "STATUS.md") -> float | None:
 
 
 def logged_spend(run_dir: Path) -> float:
+    """USD spent by every call log in `run_dir` (06_parse.py's *.parsed.jsonl files are not logs)."""
     total = 0.0
     for path in run_dir.glob("*.jsonl"):
+        if path.name.endswith(".parsed.jsonl"):
+            continue
         with open(path, encoding="utf-8") as f:
             total += sum(json.loads(line)["cost_usd"] for line in f if line.strip())
     return total
