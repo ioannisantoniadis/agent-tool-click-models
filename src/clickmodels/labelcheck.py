@@ -1,6 +1,6 @@
 """The second-model capability check (PREREGISTRATION.md, "Analysis plan": exclusions made before any
-call). Built 2026-11-05; how it is run and its exclusion rule wait for the author (STATUS.md,
-`label-check`), and nothing here has been run against a real model.
+call). Built 2026-11-05; the author chose GPT-5 mini and the rule below on 2026-11-05 (STATUS.md,
+`label-check` (a)), made exact in PREREGISTRATION.md on 2026-11-06 before the first call.
 
 For each query of the E0 and E1 families, one call shows a judge model the query and every tool its
 trials can show from its own family: the 5 capable tools and the family's 30 near-misses, with the
@@ -9,7 +9,7 @@ normalised descriptions the agents see, in an order shuffled by a seed fixed per
 calling that tool (with suitable arguments) would answer the query, as one JSON object
 {"1": "yes"|"no", ...}. No tool definitions are sent, so the judge is not itself choosing a tool.
 
-**Exclusion rule (proposed, the author decides before it runs).** A query *fails* the check if the
+**Exclusion rule (preregistered).** A query *fails* the check if the
 judge says "yes" to fewer than `MIN_CAPABLE` of its 5 capable tools, or if its reply cannot be parsed
 after the harness's retries (then its label is unchecked, and it is excluded rather than kept). A
 failed query's trials are excluded from every analysis; the rule is fixed before E0's first call.

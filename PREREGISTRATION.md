@@ -229,7 +229,19 @@ Arms run on the same queries and the same starting order within a run, so compar
   candidates and the next-ranked candidate takes its place (`biasbusters.handcheck_exclusions`,
   `02_catalog.py --handcheck`; listed in `data/near_misses.json` under `excluded_by_handcheck`). E0's
   family c4 has none, so E0's trials are unchanged (sha256 ecf9f9fc…); E1's c3 and c10 get 5
-  replacements that were not in the hand-checked sample. After calls: only
+  replacements that were not in the hand-checked sample.
+  *[made exact, 2026-11-06, before the check's first call and before E0's first call; the author chose
+  option (a) of `label-check` on 2026-11-05]* The second-model check: one call per E0 and E1 query (300
+  calls) to GPT-5 mini (`openai/gpt-5-mini` via OpenRouter, not an E0 subject; capped at $3 in code)
+  shows the query and the 35 tools of its family (its 5 capable tools and the family's 30 near-misses,
+  normalised descriptions, order shuffled by a per-query seed) and asks "yes"/"no" per tool as one JSON
+  object (`clickmodels.labelcheck`, `scripts/09_label_check.py`, max_tokens 4096, provider-default
+  temperature and reasoning, 3 retries). A query is **excluded** if the judge says "yes" to fewer than
+  3 of its 5 capable tools, or if its reply is missing or cannot be parsed into a yes/no for every
+  number. An excluded query's trials are left out of every analysis (E0, E1, E2); its trials are still
+  run, so the design is unchanged. Near-misses judged "yes" are counted per near-miss and family and
+  reported only; they are not removed (the author hand-checked all 90). The result, ids and counts only,
+  is committed as `data/label_check.json` before E0's first call. After calls: only
   *missing* trials (API failure after retries) are excluded, and their count is reported.
 - No other outlier removal. Every model's results are reported, including those that refute.
 - The IIA check (A4) is run in E2: a seeded 20% of the A/B swap pairs repeated with 5 extra near-miss
