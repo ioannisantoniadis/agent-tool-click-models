@@ -42,3 +42,23 @@ each run at the approved runtime: compute the maximum cost (rate × hours) befor
 instance to terminate at that time, and terminate it in a `finally` block. Never leave an instance
 running. For paid model APIs, use the key the author provides for this project, and count calls and
 tokens against the approved limit as you go.
+
+## Interruptions: any run can stop mid-step
+
+Your session can end at any moment: the subscription's usage limit, a crash, a timeout. Work so that an
+interruption costs at most the step in progress, never paid work and never a running bill.
+
+- **Keep the run journal.** At the start of every run, set `run` in `STATUS.md`'s front matter to
+  `{started: <now, UTC ISO 8601>, step: <what you're about to do>, finished: null}`, then commit and push.
+  Update `step` (and push) before each costly step, and set `finished` at the end. The garden flags a run
+  that started and never finished on the project's issue.
+- **Recover first.** If the journal shows the last run never finished, do nothing else until you have
+  checked every paid resource it may have left behind (list instances with the provider's free API and
+  terminate any past its deadline), recovered its partial results, and logged what you found.
+- **Push as you go.** Commit and push after every completed step, not only at the end of the run.
+- **Make paid steps resumable.** Write results as they arrive (append each call or unit to a log), and on
+  a rerun skip what's already done. A paid step must never have to start again from zero.
+- **Paid resources don't depend on your session.** A GPU instance must stop itself at its deadline even if
+  nobody is left to terminate it (set this on the instance, not only in your code), and should save its
+  results where the next run can fetch them before it stops.
+- **Split long paid work into short chunks** (about 30 minutes each), fetching the results after each one.
