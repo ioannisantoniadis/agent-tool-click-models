@@ -37,6 +37,12 @@ CEILING = 0.95  # E0 stop branch: accuracy at or above this in every cell
 SPREAD_MIN = 0.2  # E0 stop branch: spread below this (log-odds)
 MAE_MAX = 0.05  # H1 step 2
 B_DEFAULT = 2000  # bootstrap resamples, PREREGISTRATION.md "Intervals"
+# Identification guard (PREREGISTRATION.md, Deviations, 2026-11-07): a curve is "not identified" when
+# it has fewer than this many position-informative choices per free beta (n_cells - 1).
+MIN_INFORMATIVE_PER_BETA = 5
+# E0b decision (PREREGISTRATION.md, Deviations, 2026-11-07)
+E0B_ALPHA = 0.05 / 6  # likelihood-ratio test of beta = 0, per model and K (0.05 over 2 K x 3 models)
+E0B_EQUIV = (0.40, 0.60)  # stop-type needs the earlier-tool share's interval inside this band
 E0_MODELS = ("haiku-5.5", "sonnet-5.5", "qwen3.5-9b")  # open model: STATUS.md `open-model` (a)
 E1_MODELS = ("sonnet-5.5", "gpt-5-mini", "qwen3.5-9b")
 
@@ -124,18 +130,38 @@ def joint_bootstrap(datas: list[choice.ChoiceData], stat: Callable[[list[choice.
     return est, np.percentile(draws, 2.5, axis=0), np.percentile(draws, 97.5, axis=0), not_converged
 
 
+def informative_choices(data: choice.ChoiceData) -> int:
+    """Chosen-outcome trials that carry information about position: a choice of a tool that is not
+    capable, or any choice in a list with two or more capable tools (a choice between equally capable
+    tools). When every choice is of the single capable tool, the likelihood is maximised as u grows
+    without bound whatever beta is, so beta is not identified (E0: 0 such choices in 3,900 trials)."""
+    wrong = ~data.capable[np.arange(len(data.chosen)), data.chosen]
+    multi = data.capable.sum(axis=1) >= 2
+    return int(np.sum(wrong | multi))
+
+
+def identification(data: choice.ChoiceData) -> dict:
+    """The identification guard (PREREGISTRATION.md, Deviations, 2026-11-07)."""
+    n = informative_choices(data)
+    need = MIN_INFORMATIVE_PER_BETA * (data.n_cells - 1)
+    return {"n_informative": n, "min_informative": need, "identified": n >= need}
+
+
 def curve_with_intervals(data: choice.ChoiceData, B: int, seed: int) -> dict:
     """beta (all cells) and the spread over 1..5, each with a 95% query-bootstrap interval, and the
-    preregistered flatness verdict."""
+    preregistered flatness verdict. Under the identification guard a curve that is not identified is
+    never non-flat (`non_flat_unguarded` keeps the rule's raw verdict, for the record)."""
     est, lo, hi, nc = joint_bootstrap([data], lambda f: np.append(f[0].beta, choice.spread(f[0].beta)), B, seed)
     labels = [choice.cell_label(c) for c in range(data.n_cells)]
     beta, blo, bhi = est[:-1], lo[:-1], hi[:-1]
-    return {"beta": dict(zip(labels, beta.round(4).tolist())),
+    ident = identification(data)
+    raw = choice.non_flat(blo, bhi)
+    return {**ident, "beta": dict(zip(labels, beta.round(4).tolist())),
             "beta_lo": dict(zip(labels, blo.round(4).tolist())),
             "beta_hi": dict(zip(labels, bhi.round(4).tolist())),
             "spread": round(float(est[-1]), 4), "spread_lo": round(float(lo[-1]), 4),
-            "spread_hi": round(float(hi[-1]), 4), "non_flat": choice.non_flat(blo, bhi),
-            "n_chosen": int(data.chosen.size), "bootstrap_not_converged": nc}
+            "spread_hi": round(float(hi[-1]), 4), "non_flat": bool(raw and ident["identified"]),
+            "non_flat_unguarded": raw, "n_chosen": int(data.chosen.size), "bootstrap_not_converged": nc}
 
 
 def family_beta_difference(da: choice.ChoiceData, db: choice.ChoiceData, B: int, seed: int) -> dict:
@@ -218,7 +244,9 @@ def e0_classify(m: dict) -> dict:
     """Stop-type and proceed verdicts for one model's `e0_model` output."""
     ks = m["by_K"].values()
     ceiling = bool(ks) and all(k["ceiling"] for k in ks)
-    flat_small = bool(ks) and all(k["spread"] < SPREAD_MIN and not k["non_flat"] for k in ks)
+    # guard (Deviations, 2026-11-07): a curve that is not identified is neither non-flat nor flat
+    flat_small = bool(ks) and all(k.get("identified", True) and k["spread"] < SPREAD_MIN
+                                  and not k["non_flat"] for k in ks)
     proceed_K = [K for K, k in m["by_K"].items() if k["in_window"] and k["non_flat"]]
     return {"stop_type": ceiling or flat_small, "ceiling_all_cells": ceiling,
             "flat_and_small_at_every_K": flat_small, "proceed_at_K": proceed_K}
@@ -242,6 +270,114 @@ def e0_decision(models: dict, expected=E0_MODELS) -> dict:
     # the two branches exclude each other by construction (a proceed model is in the window and non-flat)
     assert not (proceed and all(c["stop_type"] for c in cls.values()))
     return {"decision": decision, "missing_models": missing, "proceed_models": proceed,
+            "per_model": cls}
+
+
+# ---------------------------------------------------------------- E0b: E0's harder variant (m = 2)
+
+
+def position_lrt(data: choice.ChoiceData) -> dict:
+    """Likelihood-ratio test of the position logit against relevance-only (every beta = 0), one
+    joint test with n_cells - 1 degrees of freedom."""
+    from scipy.stats import chi2
+
+    full = choice.fit(data)
+    null = choice.fit(data, fixed_beta=np.zeros(data.n_cells))
+    stat = max(0.0, 2 * (full.loglik - null.loglik))
+    df = data.n_cells - 1
+    return {"lr_stat": round(stat, 4), "df": df, "p": float(chi2.sf(stat, df))}
+
+
+def capable_split(d: pd.DataFrame, B: int, seed: int) -> dict:
+    """Among chosen-outcome trials whose chosen tool is capable: the share choosing the capable tool
+    at the earlier position, with a 95% query-bootstrap interval (part of the E0b decision), and,
+    descriptive, the share choosing tool A by A's cell."""
+    ch = d[(d["outcome"] == "chosen") & d["correct"].astype(bool)]
+    if ch.empty:
+        return {"n": 0, "earlier_share": None, "earlier_share_lo": None, "earlier_share_hi": None,
+                "a_share_by_cell": {}}
+    earlier = (ch["chosen_position"].to_numpy() == ch["capable_positions"].map(min).to_numpy()).astype(float)
+    qs, inv = np.unique(ch["query_id"].to_numpy(), return_inverse=True)
+    hits, counts = np.bincount(inv, weights=earlier), np.bincount(inv)
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(B):
+        pick = rng.integers(0, len(qs), len(qs))
+        draws.append(hits[pick].sum() / counts[pick].sum())
+    a_hit = pd.Series(ch["chosen_position"].to_numpy() == ch["position_a"].to_numpy(), index=ch["cell"].to_numpy())
+    by_cell = a_hit.groupby(level=0).mean()
+    return {"n": int(len(ch)), "earlier_share": round(float(earlier.mean()), 4),
+            "earlier_share_lo": round(float(np.percentile(draws, 2.5)), 4),
+            "earlier_share_hi": round(float(np.percentile(draws, 97.5)), 4),
+            "a_share_by_cell": {str(k): round(float(v), 4) for k, v in by_cell.items()}}
+
+
+def e0b_model(df: pd.DataFrame, model: str, B: int = B_DEFAULT) -> dict:
+    """All E0b quantities for one model: per K, outcome counts, accuracy (a capable tool chosen),
+    the position curve with intervals under the identification guard, and the descriptive split
+    between the two capable tools."""
+    out = {"model": model, "outcomes": outcome_counts(df), "by_K": {}}
+    m2 = df[(df["kind"] == "m2") & (df["outcome"] != "missing")]
+    for K, d in m2.groupby("K"):
+        K = int(K)
+        base = {"n_trials": int(len(d)), "outcomes": outcome_counts(d),
+                "accuracy": round(float(d["correct"].mean()), 4)}
+        if not (d["outcome"] == "chosen").any():  # nothing to fit: not identified
+            out["by_K"][K] = {**base, "n_informative": 0, "identified": False, "non_flat": False,
+                              "spread": None, "position_lrt": None,
+                              "capable_split": capable_split(d, B, 0)}
+            continue
+        data = choice_data(d)
+        out["by_K"][K] = {
+            **base,
+            **curve_with_intervals(data, B, analysis_seed("E0b", model, K)),
+            "position_lrt": position_lrt(data),
+            "capable_split": capable_split(d, B, analysis_seed("E0b-earlier", model, K)),
+            "model_comparison": model_comparison(data),
+            "random_intercept": random_intercept(data),
+        }
+    return out
+
+
+def e0b_classify(m: dict, Ks=(5, 20)) -> dict:
+    """Per model (Deviations, 2026-11-07). Position found at K: the curve is identified, the
+    likelihood-ratio test of beta = 0 has p < 0.05/6 and the spread is >= 0.2. Stop-type: at each K
+    the curve is identified, the test has p >= 0.05/6 and the earlier-tool share's 95% interval lies
+    inside [0.40, 0.60]. Levels chosen on synthetic agents before any call
+    (`scripts/14_e0b_decision_check.py`). (E0's ceiling branch does not apply, since with two capable tools either
+    choice is correct; E0's per-beta flatness rule and spread are still reported, but decide nothing
+    here: in simulation at this size they misjudge a flat agent too often.)"""
+    ks = [m["by_K"].get(K) for K in Ks]
+
+    def equivalent(k):
+        cs = k["capable_split"]
+        return cs["n"] > 0 and E0B_EQUIV[0] <= cs["earlier_share_lo"] and cs["earlier_share_hi"] <= E0B_EQUIV[1]
+
+    stop = all(k is not None and k["identified"] and k["position_lrt"]["p"] >= E0B_ALPHA and equivalent(k)
+               for k in ks)
+    found = [K for K, k in zip(Ks, ks) if k is not None and k["identified"]
+             and k["position_lrt"]["p"] < E0B_ALPHA and k["spread"] >= SPREAD_MIN]
+    return {"stop_type": stop, "position_found_at_K": found}
+
+
+def e0b_decision(models: dict, expected=E0_MODELS) -> dict:
+    """stop (all three models stop-type: write the short negative paper, as preregistered),
+    position_found (at least one model has position found at some K: the author decides how E1
+    goes on), author_decides otherwise, or incomplete. No further spend
+    follows from any of them without a new gate."""
+    cls = {k: e0b_classify(m) for k, m in models.items()}
+    missing = [k for k in expected if k not in models]
+    found = [k for k, c in cls.items() if c["position_found_at_K"]]
+    if missing:
+        decision = "incomplete"
+    elif all(c["stop_type"] for c in cls.values()):
+        decision = "stop"
+    elif found:
+        decision = "position_found"
+    else:
+        decision = "author_decides"
+    assert not (found and all(c["stop_type"] for c in cls.values()))
+    return {"decision": decision, "missing_models": missing, "position_found_models": found,
             "per_model": cls}
 
 

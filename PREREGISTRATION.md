@@ -274,3 +274,59 @@ Arms run on the same queries and the same starting order within a run, so compar
   (`harness.call_with_retries`, `harness.rate_limited_only`, `06_parse.py`). Affected so far: one Sonnet
   trial. Nothing else about the trials, requests or analysis changes; missing trials from other errors
   stay missing and are reported.
+
+- **2026-11-07, after E0 and before any call of its harder variant: an identification guard on every
+  position curve.** *Why:* in E0 no model ever chose a tool that was not capable (0 in 3,900 trials).
+  With a single capable tool and no wrong choices, the logit's likelihood keeps rising as u grows
+  whatever β is, so β is not identified; yet the bootstrap intervals of such fits excluded 0 and the
+  flatness rule called Sonnet's 100%-correct curves "non-flat" (`results/E0_fit.json`). The
+  author approved adding this guard (`e0-decision` (a), 2026-11-06). *Change:* a choice is
+  *position-informative* if the chosen tool is not capable, or if the list has two or more capable
+  tools. A curve (one model × K, or one pooled E1 fit) with fewer than 5 × (n_cells − 1)
+  position-informative choices (20 at K = 5, 35 at K = 20) is reported *not identified*: it is never
+  non-flat, and it cannot make a model stop-type through the flat-and-small branch (only the ceiling
+  branch). The rule's raw verdict is kept beside it as `non_flat_unguarded`
+  (`analysis.identification`, `curve_with_intervals`, `e0_classify`). It applies to every fit from
+  today; E0's decision is unchanged by it (Haiku has no wrong choices, is not at ceiling in every
+  cell, and so stays not stop-type: `author_decides`). E0's saved `results/E0_fit.json` was written
+  before the guard and is left as it is.
+
+- **2026-11-07, before any call: E0's harder variant (E0b) made exact.** *Why:* the stop branch
+  above says to run "one harder variant (m = 2 capable tools with adjacent requirement coverage, same
+  size)", and the author chose to run it (`e0-decision` (a)), although E0's rule gave
+  `author_decides` rather than the stop branch: in substance E0 was the stop branch, with no wrong
+  choice by any model. The variant's design and its decision were not written down; they are fixed
+  here, before its gate is requested. *Design* (`lists.adjacent_trials`, `04_design.py --experiment
+  E0b`): E0's 100 queries (family c4), K = 5 and K = 20, hard tier, the same 13 cells, one trial per
+  query and cell: 1,300 trials per model, on the three E0 models with E0's prompt, settings and
+  harness. Each list has two capable tools A and B, drawn per trial from the query's capable tools
+  (in c4 every query has the same five IP-geolocation endpoints, all labelled capable by the source
+  and judged able by the second-model check in every query; that is what "adjacent requirement
+  coverage" means here: both do the whole job). A is placed in the trial's cell (a position drawn
+  uniformly within a bin), B at a position drawn uniformly from the other K − 1, and the K − 2 other
+  slots hold near-misses in random order. *Measures:* per model × K, accuracy (a capable tool chosen),
+  the conditional logit fitted as preregistered (both capable tools share u) with β, spread and their
+  intervals and E0's flatness verdict (reported, not deciding); the likelihood-ratio test of the
+  position logit against relevance-only (all β = 0; df = n_cells − 1); and the *earlier-tool share*:
+  among choices of a capable tool, the share that took the one at the earlier position, with a 95%
+  query-bootstrap interval (B = 2,000). *Decision* (`analysis.e0b_classify`, `e0b_decision`): a model
+  has *position found* at K if its curve is identified, the test gives p < 0.05/6 ≈ 0.0083 (0.05 split over
+  two K and three models) and the spread is ≥ 0.2; it is *stop-type* if at each K the curve is identified, the test
+  gives p ≥ 0.05/6 and the earlier-tool share's interval lies inside [0.40, 0.60]. If all three models
+  are stop-type: **stop** and write the short negative paper, as preregistered. If at least one
+  model has position found: **position_found**, and the author decides how E1 goes on (E1 as
+  designed has one capable tool per list, which E0 showed is at ceiling). Otherwise the author
+  decides. No spend follows from any outcome without a new gate. E0's ceiling branch does not apply
+  (with two capable tools either choice is correct), and E0's per-β flatness rule and the spread's
+  point estimate do not decide here because, on synthetic flat agents at this size, they misjudge a
+  flat agent too often (the spread is a max − min of noisy estimates). *Check, on synthetic agents
+  only (`scripts/14_e0b_decision_check.py`, `data/e0b_decision_check.json`; not a result):* at E0b's
+  size, with every choice between the two capable tools, a flat agent's spread point estimate was ≥ 0.2
+  at some K in 98.5% of 200 draws. The first draft of this rule (level 0.025 per K, band [0.45, 0.55])
+  classed a flat agent stop-type in only 16.5% of draws, because the share's interval is about ±0.045
+  wide at this size; so the level and band were set, before any call, to 0.05/6 and [0.40, 0.60]: a
+  flat agent is then stop-type in 97% of draws and position-found in 2%, a moderate primacy curve
+  (β_5 = −0.6) is position-found in 98%. A mild curve (β_5 = −0.25) is position-found in only 26.5% and
+  stop-type in 66.5%: at this size E0b cannot tell a mild position effect from none, so "stop" means
+  "position shifts fewer than about 10 points of the choices between two equally capable tools", not
+  "no position effect".

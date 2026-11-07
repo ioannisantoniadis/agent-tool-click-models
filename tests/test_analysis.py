@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from clickmodels import analysis, choice, compare
-from clickmodels.simulate import parsed_rows, pilot_design
+from clickmodels.simulate import m2_rows, parsed_rows, pilot_design
 
 STEEP = np.array([0.0, -0.5, -0.9, -1.2, -1.4, -1.6, -1.8, -2.0])
 FLAT = np.zeros(8)
@@ -207,3 +207,58 @@ def test_label_check_refuses_dry_run_or_incomplete(tmp_path):
         analysis.load_exclusions(_label_check_file(tmp_path, judged=2))
     with pytest.raises(ValueError, match="incomplete"):
         analysis.load_exclusions(_label_check_file(tmp_path, stopped="limit reached"))
+
+
+def m2_frame(beta, u=6.0, n=100, seed=0):
+    """E0b-shaped synthetic records: tool A in every cell, tool B at a random other position."""
+    return m2_rows(beta, u, n, seed=seed)
+
+
+def test_identification_guard_on_all_correct_single_trials():
+    df = e0_frame(STEEP, 30.0, n=60, p_no_call=0.0)  # every choice is the capable tool
+    data = analysis.choice_data(df[df["K"] == 5])
+    ident = analysis.identification(data)
+    assert ident == {"n_informative": 0, "min_informative": 20, "identified": False}
+    curve = analysis.curve_with_intervals(data, B, seed=1)
+    assert not curve["identified"] and not curve["non_flat"]
+    # a model with plenty of wrong choices is identified
+    data = analysis.choice_data(e0_frame(STEEP, 1.5)[lambda d: d["K"] == 20])
+    assert analysis.identification(data)["identified"]
+    assert analysis.identification(data)["min_informative"] == 35
+
+
+def test_guarded_model_without_wrong_choices_is_not_stop_type_unless_at_ceiling():
+    df = e0_frame(STEEP, 30.0, n=60, p_no_call=0.0)
+    df.loc[df.index[:10], ["outcome", "chosen_position", "correct"]] = ["no_call", None, False]
+    m = analysis.e0_model(df, "a", B=B)
+    c = analysis.e0_classify(m)
+    assert all(not k["identified"] for k in m["by_K"].values())
+    assert not c["flat_and_small_at_every_K"]
+
+
+def test_e0b_two_capable_tools_identify_position_without_wrong_choices():
+    m = analysis.e0b_model(m2_frame(STEEP, u=30.0, n=100), "a", B=B)
+    for K in (5, 20):
+        k = m["by_K"][K]
+        assert k["accuracy"] == 1.0 and k["identified"] and k["non_flat"] and k["spread"] >= 0.2
+        assert k["capable_split"]["earlier_share"] > 0.5
+    assert analysis.e0b_classify(m) == {"stop_type": False, "position_found_at_K": [5, 20]}
+    flat = analysis.e0b_model(m2_frame(FLAT, u=30.0, n=200, seed=4), "b", B=B)
+    assert analysis.e0b_classify(flat)["stop_type"]
+    assert analysis.e0b_decision({"a": m, "b": flat, "c": flat}, expected=("a", "b", "c"))["decision"] \
+        == "position_found"
+    assert analysis.e0b_decision({"a": flat, "b": flat, "c": flat}, expected=("a", "b", "c"))["decision"] \
+        == "stop"
+    assert analysis.e0b_decision({"a": flat}, expected=("a", "b"))["decision"] == "incomplete"
+
+
+def test_e0b_model_that_never_calls_a_tool_is_not_stop_type():
+    df = m2_frame(FLAT, u=30.0, n=100, seed=2)
+    df.loc[df["K"] == 20, ["outcome", "chosen_position", "correct"]] = ["no_call", None, False]
+    m = analysis.e0b_model(df, "a", B=B)
+    assert 20 not in m["by_K"] or not m["by_K"][20]["identified"]
+    c = analysis.e0b_classify(m)
+    assert not c["stop_type"] and not c["position_found_at_K"]
+    flat = analysis.e0b_model(m2_frame(FLAT, u=30.0, n=200, seed=4), "b", B=B)
+    assert analysis.e0b_decision({"a": m, "b": flat, "c": flat}, expected=("a", "b", "c"))["decision"] \
+        == "author_decides"

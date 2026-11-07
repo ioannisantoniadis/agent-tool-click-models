@@ -167,6 +167,22 @@ is stop-type too, the study stops with a negative result. The study *proceeds* i
 has shuffled-list accuracy in [0.3, 0.9] and a non-flat curve at the same K. Any other outcome goes to
 the author before further spending.
 
+*Identification guard (deviation, 2026-11-07, after E0).* A curve with fewer than 5 × (cells − 1)
+position-informative choices (a choice of a tool that is not capable, or any choice in a list with
+two capable tools) is reported *not identified*: it is never non-flat and cannot make a model
+stop-type through the flat branch. With one capable tool and no wrong choices the likelihood does not
+depend on β, which is what E0 met.
+
+*Harder variant, E0b (deviation, 2026-11-07, before its first call).* E0's queries and 13 cells, one
+trial per query and cell, each list with two capable tools: A in the trial's cell and B at a uniformly
+drawn other position, the rest near-misses. Per model and K: a likelihood-ratio test of the position
+logit against relevance-only, and the share of capable choices that went to the earlier of the two
+tools, with a query-bootstrap interval. *Position found* at K: identified, test p < 0.05/6 and spread
+≥ 0.2. *Stop-type*: at each K identified, p ≥ 0.05/6 and the earlier-tool share's interval inside
+[0.40, 0.60]. All three stop-type: stop with the negative result. Any position found: the author
+decides how E1 goes on. E0's per-β flatness rule is reported but does not decide E0b, because at this
+size it misclassifies flat synthetic agents too often (`scripts/14_e0b_decision_check.py`).
+
 **H1 (transfer).** For each model, K and tier, β is fitted on family A; on family B, β is fixed to A's
 estimate and only u_B is fitted. The predicted share of the capable tool at positions 1–5 is compared
 with B's observed share (over B's single-capable trials with a chosen listed tool), and the mean

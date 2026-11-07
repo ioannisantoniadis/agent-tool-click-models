@@ -63,3 +63,21 @@ def parsed_rows(beta, u: float, design: pd.DataFrame, family: str = "f", tier: s
                      "chosen_position": int(ch) if chosen else None,
                      "correct": bool(chosen and ch in caps), "model_version": "synthetic"})
     return pd.DataFrame(rows)
+
+
+def m2_rows(beta, u: float, n_queries: int, seed: int = 0, family: str = "c4") -> pd.DataFrame:
+    """Synthetic parsed records in E0b's shape (two capable tools): tool A at positions 1-5 for
+    K = 5, and 1-5 plus one random position per bin for K = 20; tool B at a random other position."""
+    from .choice import cell_label
+
+    rng = np.random.default_rng([seed, 2])
+    design = pilot_design(n_queries, seed=seed)
+    caps, pa = [], []
+    for K, (a,) in zip(design["K"], design["capable_positions"]):
+        b = int(rng.choice([p for p in range(1, K + 1) if p != a]))
+        caps.append((a, b))
+        pa.append(a)
+    design = design.assign(capable_positions=caps)[["query_id", "K", "capable_positions"]]
+    df = parsed_rows(beta, u, design, family=family, seed=seed)
+    return df.assign(kind="m2", position_a=pa, cell=[cell_label(cell_of(p)) for p in pa],
+                     capable_positions=df["capable_positions"].map(lambda c: tuple(sorted(c))))
