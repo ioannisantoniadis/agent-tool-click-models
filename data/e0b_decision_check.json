@@ -1,0 +1,285 @@
+{
+ "note": "SYNTHETIC agents: a check of the decision rule, not a result",
+ "reps": 200,
+ "queries": 100,
+ "u": 30.0,
+ "bootstrap_B": 200,
+ "shapes": {
+  "flat": {
+   "beta": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "as_coded": {
+    "position_found": 0.02,
+    "stop_type": 0.97
+   },
+   "spread_ge_0.2_at_some_K": 0.985,
+   "settings": [
+    {
+     "alpha": 0.025,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.08,
+     "stop_type": 0.165
+    },
+    {
+     "alpha": 0.025,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.08,
+     "stop_type": 0.915
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.02,
+     "stop_type": 0.97
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.02,
+     "stop_type": 0.165
+    }
+   ]
+  },
+  "mild_primacy": {
+   "beta": [
+    0,
+    -0.1,
+    -0.15,
+    -0.2,
+    -0.25,
+    -0.3,
+    -0.35,
+    -0.4
+   ],
+   "as_coded": {
+    "position_found": 0.265,
+    "stop_type": 0.665
+   },
+   "spread_ge_0.2_at_some_K": 1.0,
+   "settings": [
+    {
+     "alpha": 0.025,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.445,
+     "stop_type": 0.03
+    },
+    {
+     "alpha": 0.025,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.445,
+     "stop_type": 0.52
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.265,
+     "stop_type": 0.665
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.265,
+     "stop_type": 0.03
+    }
+   ]
+  },
+  "moderate_primacy": {
+   "beta": [
+    0,
+    -0.25,
+    -0.4,
+    -0.5,
+    -0.6,
+    -0.7,
+    -0.8,
+    -0.9
+   ],
+   "as_coded": {
+    "position_found": 0.98,
+    "stop_type": 0.01
+   },
+   "spread_ge_0.2_at_some_K": 1.0,
+   "settings": [
+    {
+     "alpha": 0.025,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.995,
+     "stop_type": 0.0
+    },
+    {
+     "alpha": 0.025,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.995,
+     "stop_type": 0.005
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.98,
+     "stop_type": 0.01
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.98,
+     "stop_type": 0.0
+    }
+   ]
+  },
+  "steep_primacy": {
+   "beta": [
+    0,
+    -0.5,
+    -0.9,
+    -1.2,
+    -1.4,
+    -1.6,
+    -1.8,
+    -2.0
+   ],
+   "as_coded": {
+    "position_found": 1.0,
+    "stop_type": 0.0
+   },
+   "spread_ge_0.2_at_some_K": 1.0,
+   "settings": [
+    {
+     "alpha": 0.025,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 1.0,
+     "stop_type": 0.0
+    },
+    {
+     "alpha": 0.025,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 1.0,
+     "stop_type": 0.0
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 1.0,
+     "stop_type": 0.0
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 1.0,
+     "stop_type": 0.0
+    }
+   ]
+  },
+  "dip_2_to_4": {
+   "beta": [
+    0,
+    -0.4,
+    -0.6,
+    -0.4,
+    0,
+    0,
+    0,
+    0
+   ],
+   "as_coded": {
+    "position_found": 0.96,
+    "stop_type": 0.04
+   },
+   "spread_ge_0.2_at_some_K": 1.0,
+   "settings": [
+    {
+     "alpha": 0.025,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.985,
+     "stop_type": 0.005
+    },
+    {
+     "alpha": 0.025,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.985,
+     "stop_type": 0.015
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.4,
+      0.6
+     ],
+     "position_found": 0.96,
+     "stop_type": 0.04
+    },
+    {
+     "alpha": 0.00833,
+     "band": [
+      0.45,
+      0.55
+     ],
+     "position_found": 0.96,
+     "stop_type": 0.005
+    }
+   ]
+  }
+ },
+ "seconds": 971.2
+}

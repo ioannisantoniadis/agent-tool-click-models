@@ -2,36 +2,31 @@
 stage: minimal-experiment       # where the project is now; see the list below
 next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-06
+updated: 2026-11-07
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: e0-decision
+  - id: e0b
     what: >-
-      E0 ran today (3,900 calls, 0 missing) and the preregistered rule says `author_decides`, with no
-      further spend until you decide. Sonnet 5.5 and Qwen3.5-9B are at ceiling in all 13 cells (1.0);
-      Haiku 5.5 is at 0.982 (K = 5) and 0.9575 (K = 20), above the 0.3-0.9 window, and misses the
-      "every cell >= 0.95" stop line only at K = 20 cell 1 (0.93). Exploratory but decisive: in 3,900
-      trials no model ever picked a wrong tool; all 42 misses are Haiku text replies. So family c4's
-      hard tier is not hard, nothing about position was measured, and E0's fitted curves (and their
-      "non_flat" flags, which fire even on Sonnet's 100% data) carry no information
-      (`results/E0_fit.json`, `results/E0_outcomes.json`). Decide how to go on.
+      Run E0's harder variant (E0b), as you chose under `e0-decision` (a): E0's 100 c4 queries and 13
+      cells, two capable tools per list (A in the cell, B at a random other position, the rest
+      near-misses), 1,300 calls per model on Haiku 5.5, Sonnet 5.5 and Qwen3.5-9B, same prompt and
+      harness as E0. Design, decision rule and the identification guard are dated deviations in
+      PREREGISTRATION.md, committed before any call; the mock dry run and the analysis work end to end.
+      Please read the decision rule first: at this size E0b cannot tell a mild position effect (about
+      0.25 log-odds over positions 1-5) from none (synthetic check, `data/e0b_decision_check.json`), so
+      "stop" would mean position moves fewer than about 10 points of the choices between two equally
+      capable tools.
     cost: >-
-      $0 to decide. (a)'s variant has the same size as E0, so about $6-7 at E0's actual cost (worst
-      case about $21 at max_tokens 1024), which fits in what is left of pilot-api ($30 - $7.08 logged =
-      $22.92; key reports $23.28 left). E1 as designed is about $150 worst case (Sonnet $127).
-    recommended_limit: $0 now; (a)'s variant would come back as its own request with a dry-run bound
+      About $6.5: E0 cost $6.22 for the same 3 x 1,300 calls with the same lists' length (Haiku $0.36,
+      Sonnet $5.63, Qwen $0.24). Hard worst case from the dry run at max_tokens 1024: $20.92 (Sonnet
+      $19.52). Paid through the existing pilot-api OpenRouter key, which reports $23.28 left of $30
+      (checked today, free), so no new key or secret is needed.
+    recommended_limit: $21 (the worst case; the run stops before any call that would cross it, and the key's $23.28 is a second backstop)
     options: >-
-      (a) recommended: treat E0 as the stop branch in substance (no wrong choice by any model; Haiku's
-      only misses are no_calls) and run the preregistered harder variant: m = 2 capable tools with
-      adjacent requirement coverage, same size. Two capable tools in one list is the close call where
-      position should decide, so it measures position even when near-misses are easy. Recorded as a
-      dated deviation (the rule as written gives author_decides). Also before any further fit: a
-      guard so a model with (almost) no wrong choices is reported "not identified" instead of
-      non-flat, also as a dated deviation. I build both at $0 next and dry-run them, then request the gate.
-      (b) go straight to E1 (c3, c10, with the 50% tier) under a new gate: its near-misses are mined
-      the same way, so it risks the same ceiling at about 20 times the cost. (c) redesign the hard
-      tier (e.g. names-only descriptions, or near-misses an LLM rates as closest): more work and
-      preregistration changes. (d) stop and write the negative result now (the stop branch says to
-      try the harder variant first).
+      (a) recommended: all three models, $21 cap. (b) Haiku and Qwen only, about $0.60 (cap $1.40):
+      Sonnet is 90% of the cost, but then the "all three" rule cannot be met and only position_found
+      or author_decides can come out. (c) twice the size (2 trials per query and cell), about $13
+      (cap $42, above the key's credit, so it needs a credit top-up): narrows the band at which stop
+      is decidable. (d) skip E0b and write the negative result now.
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -40,7 +35,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: open-model, limit: $0, date: 2026-11-04, choice: "(a) Qwen3.5-9B (qwen/qwen3.5-9b; Hugging Face Qwen/Qwen3.5-9B), pinned to DeepInfra bf16; edit PREREGISTRATION.md's model row before E0's first call. E0 still waits for the author's catalog hand check"}
   - {id: label-check, limit: $3, date: 2026-11-05, choice: "(a) GPT-5 mini via OpenRouter under pilot-api, capped at $3 in code; the rule as proposed (exclude a query if fewer than 3 of its 5 capable tools are judged able, or its reply cannot be parsed; near-misses judged able are only reported), written into PREREGISTRATION.md before the first call; then E0"}
   - {id: e0-decision, limit: $0, date: 2026-11-06, choice: "(a) treat E0 as the stop branch in substance and build the preregistered harder variant (m = 2 capable tools with adjacent requirement coverage, same size as E0), plus the not-identified guard, both as dated deviations; build and dry-run at $0, then request the variant's own gate with its dry-run bound"}
-run: {started: 2026-11-07T03:00:00Z, step: "build the m = 2 harder variant and the not-identified guard ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-07T03:00:00Z, step: "done: E0b built and dry-run; gate e0b requested", finished: 2026-11-07T04:06:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -259,3 +254,18 @@ changes, so it's always clear what runs here and with what access.
   (recommended: the preregistered harder variant, m = 2 capable tools). Next ungated work: build that
   variant and the identification guard at $0 and dry-run them, ready for your choice.
 - 2026-11-06 (author, via Claude in a session): added the Interruptions rules to CLAUDE.md and the run journal (`run`) to this file: a run can stop at the subscription's usage limit at any moment. The API runs already append every call and resume (05_run.py); keep every new paid script that way.
+- 2026-11-07: built E0's harder variant (E0b) and the identification guard, as you chose under
+  `e0-decision` (a). No paid call was made. E0b uses E0's queries and 13 cells, with two of the five
+  IP-geolocation tools per list (A in the cell, B at a random other position), 1,300 trials per model
+  (`04_design.py --experiment E0b`). Guard: a curve with almost no position-informative choices is
+  "not identified", never non-flat. It leaves E0's decision unchanged. Both are dated deviations in
+  PREREGISTRATION.md, written before any E0b call. Found while building it: E0's rule would misjudge
+  E0b. With two capable tools either choice is correct, so the ceiling branch always fires. A flat
+  synthetic agent also shows spread ≥ 0.2 in 98.5% of draws. So E0b decides by a likelihood-ratio
+  test (level 0.05/6) and an equivalence band on the earlier-tool share. The band is [0.40, 0.60],
+  set on synthetic agents with `scripts/14_e0b_decision_check.py`: a flat agent comes out stop-type
+  97% of the time, a moderate curve position-found 98%. A mild curve can't be decided at this size.
+  The mock dry run works end to end, with a worst case of $20.92 and about $6.5 expected. 4 new tests,
+  143 pass. The key still has $23.28 left. **Requested `e0b`** (recommended: all three models, $21
+  cap). Next: on approval, run E0b and its decision. Until then, ungated: the E2/H3 design and
+  related work.
