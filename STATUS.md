@@ -4,29 +4,29 @@ next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
 updated: 2026-11-07
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: e0b
+  - id: e0b-decision
     what: >-
-      Run E0's harder variant (E0b), as you chose under `e0-decision` (a): E0's 100 c4 queries and 13
-      cells, two capable tools per list (A in the cell, B at a random other position, the rest
-      near-misses), 1,300 calls per model on Haiku 5.5, Sonnet 5.5 and Qwen3.5-9B, same prompt and
-      harness as E0. Design, decision rule and the identification guard are dated deviations in
-      PREREGISTRATION.md, committed before any call; the mock dry run and the analysis work end to end.
-      Please read the decision rule first: at this size E0b cannot tell a mild position effect (about
-      0.25 log-odds over positions 1-5) from none (synthetic check, `data/e0b_decision_check.json`), so
-      "stop" would mean position moves fewer than about 10 points of the choices between two equally
-      capable tools.
+      $0 decision. E0b ran (3,900 calls, $7.00 of $21) and its preregistered rule says
+      **position_found** (`results/E0b_fit.json`): when the list holds two equally capable tools, where
+      they sit changes which one Sonnet 5.5 (K = 5 and 20) and Qwen3.5-9B (K = 20) pick
+      (likelihood-ratio p from 3.6e-12 to 2.7e-6, against a 0.0083 level). Haiku 5.5 is undecided.
+      No model picked a wrong tool (0 of 3,900, again). The rule leaves E1's design to you, since E1
+      as built has one capable tool per list, which E0 showed is at ceiling. Shape (from the same
+      file; describing it is not part of the rule): at K = 20 Qwen takes the earlier of the two 66%
+      of the time and Sonnet 60%, both shunning the last bin (16-20); Sonnet also avoids position 1
+      (A at 1 chosen 29-37%), so it is not simple primacy.
     cost: >-
-      About $6.5: E0 cost $6.22 for the same 3 x 1,300 calls with the same lists' length (Haiku $0.36,
-      Sonnet $5.63, Qwen $0.24). Hard worst case from the dry run at max_tokens 1024: $20.92 (Sonnet
-      $19.52). Paid through the existing pilot-api OpenRouter key, which reports $23.28 left of $30
-      (checked today, free), so no new key or secret is needed.
-    recommended_limit: $21 (the worst case; the run stops before any call that would cross it, and the key's $23.28 is a second backstop)
+      $0 to decide. What it unblocks: the E1 redesign and its dry run at $0; E1's paid gate comes
+      later with its own dry-run bound (E1's earlier worst-case bound was $157.88 for four models at 8,600
+      trials, from the 2026-11-04 mock dry run; an m = 2 design with the same list lengths and trial count should have a similar bound).
+    recommended_limit: $0
     options: >-
-      (a) recommended: all three models, $21 cap. (b) Haiku and Qwen only, about $0.60 (cap $1.40):
-      Sonnet is 90% of the cost, but then the "all three" rule cannot be met and only position_found
-      or author_decides can come out. (c) twice the size (2 trials per query and cell), about $13
-      (cap $42, above the key's credit, so it needs a credit top-up): narrows the band at which stop
-      is decidable. (d) skip E0b and write the negative result now.
+      (a) recommended: rebuild E1 on m = 2 lists (two capable tools, A in the cell, B elsewhere, as in
+      E0b) for E1's families c3 and c10, with H1/H1b restated on these curves as a dated deviation
+      before any E1 call; then a mock dry run and an E1 gate request with its bound. (b) run E1 as
+      designed (one capable tool per list): likely at ceiling again, so H1 would not be testable.
+      (c) stop here and write a short paper on E0 + E0b (no position effect on correctness, a
+      position effect on the choice among equals).
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -36,7 +36,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: label-check, limit: $3, date: 2026-11-05, choice: "(a) GPT-5 mini via OpenRouter under pilot-api, capped at $3 in code; the rule as proposed (exclude a query if fewer than 3 of its 5 capable tools are judged able, or its reply cannot be parsed; near-misses judged able are only reported), written into PREREGISTRATION.md before the first call; then E0"}
   - {id: e0-decision, limit: $0, date: 2026-11-06, choice: "(a) treat E0 as the stop branch in substance and build the preregistered harder variant (m = 2 capable tools with adjacent requirement coverage, same size as E0), plus the not-identified guard, both as dated deviations; build and dry-run at $0, then request the variant's own gate with its dry-run bound"}
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
-run: {started: 2026-11-07T12:07:00Z, step: "E0b calls done ($7.00 logged, 0 missing); running 10_fit.py --experiment E0b (free)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-07T12:07:00Z, step: "done: E0b run and decision (position_found); e0b-decision requested", finished: 2026-11-07T15:36:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -271,3 +271,14 @@ changes, so it's always clear what runs here and with what access.
   cap). Next: on approval, run E0b and its decision. Until then, ungated: the E2/H3 design and
   related work.
 - 2026-11-07: the author approved `e0b` (a), all three models, hard limit $21 (via Claude in a session).
+- 2026-11-07: **E0b ran** under `e0b` ($21 cap; credential checked first, free). It made 3 × 1,300 calls with
+  0 missing, at $7.00 logged (Haiku $0.41, Sonnet $6.33, Qwen $0.26); the key reports $16.64 left. The
+  three models ran at once, with per-process limits summing to $21. Qwen on DeepInfra was slow (32 s
+  median, upstream 429s), so it was stopped and resumed twice with different workers; no trial was
+  lost. **E0b decision by the preregistered rule: `position_found`** (`results/E0b_fit.json`). Sonnet
+  shows a position effect at K = 5 and K = 20 (p 2.7e-6, 3.6e-12), Qwen at K = 20 (p 3.5e-14; K = 5,
+  p = 0.20). Haiku shows none at the test level, but its K = 20 earlier-tool share 0.58 [0.55, 0.62]
+  leaves the band, so it is undecided. Exploratory (`results/E0b_outcomes.json`): 0 wrong-tool
+  choices again, so position moves the choice between equals, not correctness. No further spend.
+  **Requested `e0b-decision`** ($0; recommended: rebuild E1 on m = 2 lists). Next ungated work: the
+  E1 m = 2 design as a draft, ready for your choice (no preregistration change until you decide).
