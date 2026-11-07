@@ -43,6 +43,24 @@ instance to terminate at that time, and terminate it in a `finally` block. Never
 running. For paid model APIs, use the key the author provides for this project, and count calls and
 tokens against the approved limit as you go.
 
+### Spending: cheapest informative step first
+
+The author funds these projects out of pocket and wants them close to free. Spend more only when the
+expected output justifies it, which for research means at least a blog post and ideally a conference
+or workshop paper. So every paid request under `needs` also states:
+
+1. **the projected actual cost and the worst case**, and how each was worked out (past runs' actual
+   spend against their bound is the best guide);
+2. **what output it makes possible if it works** (blog post, workshop paper, conference paper), and
+   your honest estimate of how likely that is;
+3. **what happens if it doesn't work**: what is still publishable, and whether the project should stop.
+
+Design for the cheapest step that can answer the question. Run small or open models first, and ask for
+a frontier model only after a cheap run has shown a signal, sized to the specific question the frontier
+run answers (for example, "does the effect hold for the models people deploy?"), not the full design.
+Stay within the credit the author has already loaded where you can. A request that needs more money must
+say why the output justifies it; whether to add money is the author's call.
+
 ## Interruptions: any run can stop mid-step
 
 Your session can end at any moment: the subscription's usage limit, a crash, a timeout. Work so that an
