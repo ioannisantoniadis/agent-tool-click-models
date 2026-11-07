@@ -35,6 +35,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: open-model, limit: $0, date: 2026-11-04, choice: "(a) Qwen3.5-9B (qwen/qwen3.5-9b; Hugging Face Qwen/Qwen3.5-9B), pinned to DeepInfra bf16; edit PREREGISTRATION.md's model row before E0's first call. E0 still waits for the author's catalog hand check"}
   - {id: label-check, limit: $3, date: 2026-11-05, choice: "(a) GPT-5 mini via OpenRouter under pilot-api, capped at $3 in code; the rule as proposed (exclude a query if fewer than 3 of its 5 capable tools are judged able, or its reply cannot be parsed; near-misses judged able are only reported), written into PREREGISTRATION.md before the first call; then E0"}
   - {id: e0-decision, limit: $0, date: 2026-11-06, choice: "(a) treat E0 as the stop branch in substance and build the preregistered harder variant (m = 2 capable tools with adjacent requirement coverage, same size as E0), plus the not-identified guard, both as dated deviations; build and dry-run at $0, then request the variant's own gate with its dry-run bound"}
+  - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
 run: {started: 2026-11-07T03:00:00Z, step: "done: E0b built and dry-run; gate e0b requested", finished: 2026-11-07T04:06:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
@@ -269,3 +270,4 @@ changes, so it's always clear what runs here and with what access.
   143 pass. The key still has $23.28 left. **Requested `e0b`** (recommended: all three models, $21
   cap). Next: on approval, run E0b and its decision. Until then, ungated: the E2/H3 design and
   related work.
+- 2026-11-07: the author approved `e0b` (a), all three models, hard limit $21 (via Claude in a session).
