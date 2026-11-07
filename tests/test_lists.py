@@ -239,3 +239,39 @@ def test_e0_design_unchanged_by_repeats():
     a = lists.pilot_trials(cat, ["q0", "q1"])
     assert all("rep" not in t and "/r" not in t["trial_id"] for t in a)
     assert lists.pilot_trials(cat, ["q0", "q1"], reps=2)[::2] == a
+
+
+def test_adjacent_design_shape_and_contents():
+    cat = make_catalog()
+    qids = [f"q{i}" for i in range(10)]
+    trials = lists.adjacent_trials(cat, qids)
+    assert len(trials) == 10 * 13 and len({t["trial_id"] for t in trials}) == 130
+    assert set(Counter((t["K"], t["cell"]) for t in trials).values()) == {10}
+    b_positions = Counter()
+    for t in trials:
+        K, pa, pb = t["K"], t["position_a"], t["position_b"]
+        assert t["m"] == 2 and t["experiment"] == "E0b" and t["trial_id"].startswith("E0b/")
+        assert pa != pb and t["capable_positions"] == sorted([pa, pb])
+        assert cell_label(cell_of(pa)) == t["cell"]
+        assert t["tools"][pa - 1] == t["tool_a"] and t["tools"][pb - 1] == t["tool_b"]
+        assert {t["tool_a"], t["tool_b"]} == set(cat.queries[t["query_id"]].capable)
+        assert len(t["tools"]) == K and len({cat.tools[x].name for x in t["tools"]}) == K
+        # hard tier: every other slot is a near-miss
+        assert sorted(t["near_miss_positions"] + [pa, pb]) == list(range(1, K + 1))
+        if K == 5:
+            b_positions[pb] += 1
+    assert set(b_positions) == {1, 2, 3, 4, 5}  # B is not tied to any one position
+    # which capable tool is A is drawn per trial
+    assert len({t["tool_a"] for t in trials}) == 2
+
+
+def test_adjacent_trial_regenerates_alone_and_needs_two_capable():
+    cat = make_catalog()
+    t = lists.adjacent_trials(cat, ["q3"])[7]
+    again = lists.adjacent_trial(cat, "q3", t["K"], "hard", cell_of(t["position_a"]), "E0b")
+    assert again == t
+    one = lists.Catalog(list(cat.tools.values()),
+                        [lists.Query("solo", "x", "geo", capable=("geo-srv/geocode",),
+                                     near_misses=cat.queries["q0"].near_misses)])
+    with pytest.raises(ValueError):
+        lists.adjacent_trial(one, "solo", 5, "hard", 0, "E0b")

@@ -288,6 +288,73 @@ def minimal_trials(catalog: Catalog, query_ids, Ks=(5, 20), tiers=("hard", "50")
     return trials
 
 
+def adjacent_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int, experiment: str,
+                   master_seed: int = MASTER_SEED) -> dict:
+    """One trial of E0's harder variant (PREREGISTRATION.md, Deviations, 2026-11-07): m = 2 capable
+    tools with adjacent requirement coverage. Two capable tools with distinct names are drawn from the
+    query's capable set (every one labelled capable by the source and judged able by the second-model
+    check, so the two cover the requirement alike); tool A is placed in the design `cell` (a bin draws
+    its position uniformly), tool B at a position drawn uniformly from the other K - 1, and the other
+    K - 2 slots hold distractors of the tier in a random order. All draws come from the trial's seed.
+    Which tool is A is itself drawn, so no tool is tied to the design cell."""
+    if tier not in TIERS:
+        raise ValueError(f"tier must be one of {TIERS}")
+    if not 0 <= cell < n_cells(K):
+        raise ValueError(f"cell {cell} outside a list of {K}")
+    q = catalog.queries[query_id]
+    trial_id = f"{experiment}/{q.id}/K{K}/{tier}/c{cell_label(cell)}"
+    rng = _rng(trial_id, master_seed)
+    a, b = None, None
+    for i in rng.permutation(len(q.capable)):
+        tid = q.capable[i]
+        if a is None:
+            a = tid
+        elif catalog.tools[tid].name != catalog.tools[a].name:
+            b = tid
+            break
+    if b is None:
+        raise ValueError(f"query {q.id} has no two capable tools with distinct names")
+    taken = {catalog.tools[a].name, catalog.tools[b].name}
+    n_dist = K - 2
+    n_near = n_dist if tier == "hard" else n_dist // 2
+    near = _draw(rng, list(q.near_misses), n_near, taken, catalog.tools, "near-misses")
+    far = _draw(rng, catalog.far_pool(q), n_dist - n_near, taken, catalog.tools, "far distractors")
+    distractors = [(near + far)[i] for i in rng.permutation(n_dist)]
+    choices = [p for p in cell_positions(cell) if p <= K]
+    pos_a = int(choices[int(rng.integers(len(choices)))])
+    others = [p for p in range(1, K + 1) if p != pos_a]
+    pos_b = int(others[int(rng.integers(len(others)))])
+    slots = iter(distractors)
+    tools = [a if i == pos_a else b if i == pos_b else next(slots) for i in range(1, K + 1)]
+    return {
+        "trial_id": trial_id,
+        "seed": trial_seed(trial_id, master_seed),
+        "experiment": experiment,
+        "query_id": q.id,
+        "query": q.text,
+        "family": q.family,
+        "K": K,
+        "tier": tier,
+        "cell": cell_label(cell),
+        "m": 2,
+        "tools": tools,
+        "tool_a": a,
+        "tool_b": b,
+        "position_a": pos_a,
+        "position_b": pos_b,
+        "capable_positions": sorted([pos_a, pos_b]),
+        "near_miss_positions": [i + 1 for i, t in enumerate(tools) if t in set(near)],
+    }
+
+
+def adjacent_trials(catalog: Catalog, query_ids, Ks=(5, 20), tier: str = "hard",
+                    experiment: str = "E0b", master_seed: int = MASTER_SEED) -> list[dict]:
+    """E0's harder variant, the same size as E0: tool A in every cell of every K, once per query
+    (13 trials per query for K = 5, 20)."""
+    return [adjacent_trial(catalog, qid, K, tier, cell, experiment, master_seed)
+            for qid in query_ids for K in Ks for cell in range(n_cells(K))]
+
+
 def function_defs(trial: dict, catalog: Catalog) -> list[dict]:
     """Provider-neutral function definitions, in list order. Adapters map these to each API."""
     return [{"name": catalog.tools[t].name, "description": catalog.tools[t].description,
