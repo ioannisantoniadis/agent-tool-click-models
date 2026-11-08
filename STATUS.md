@@ -3,38 +3,7 @@ stage: minimal-experiment       # where the project is now; see the list below
 next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
 updated: 2026-11-08
-needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: e1
-    what: >-
-      E1, rebuilt on two-capable lists as you chose (`e0b-decision` (a), cheap first): Haiku 5.5 and
-      Qwen3.5-9B, 9,360 calls each (7,800 trials: E1's 200 queries in families c3 and c10, K = 5 and
-      20, every cell, twice at the hard tier and once at the 50% tier, plus temperature-0 repeats of a
-      seeded 20%), paid through the pilot-api OpenRouter key. Design, restated H1/H1b and your stop
-      rule are a dated deviation in PREREGISTRATION.md (2026-11-08), written before any E1 call.
-      Answers: does the position effect between equal tools found in E0b transfer from one task
-      family to another (H1), and is it steeper with near-miss distractors (H1b)?
-    cost: >-
-      Worst case $9.89 (Haiku $6.93, Qwen $2.96; `harness.preflight` on the mock dry run at
-      max_tokens 1024). Projected about $4.8, from E0b's actual spend against its bound (Haiku 42%,
-      Qwen 62%). The key has $16.64 left (checked today, free), so no top-up. Time: Haiku about 1-2 h with 4 workers;
-      Qwen on DeepInfra ran at about 32 s a call in E0b, so roughly 20 h with 4 workers, done in
-      chunks over several daily runs (resumable; nothing is lost on a stop).
-    recommended_limit: $10
-    output: >-
-      If the effect is there and transfers: a workshop paper on E0 + E0b + E1 (no position effect on
-      correctness; a position effect on the choice among equals that a click model predicts across
-      families), my estimate about 40% likely to be accepted somewhere at workshop level; a blog post
-      almost certainly. It also sizes the later Sonnet request (does it hold at the frontier?). If it
-      does not (your stop rule: no positional curve beats the flat baseline): write up E0, E0b and E1
-      as a short negative paper and stop, no further gates. On synthetic agents at E1's size the rule
-      calls a flat agent supporting H1 in 0 of 100 draws and a moderate shared curve in 87
-      (`data/e1_h1_check.json`; synthetic, not a result).
-    options: >-
-      (a) recommended: as described, cap $10 in code. (b) hard tier only (drops H1b and the 50%
-      fallback): 6,240 calls per model, worst case about $6.6 (the bound scaled by call count). (c) drop the temperature-0 repeats
-      (a preregistered secondary analysis): worst case about $8.25 (scaled likewise). (d) Qwen only: worst case $2.96,
-      but H1 would rest on one model. Risk to check on the first calls: a provider may reject
-      temperature 0; the run starts with a few such calls and stops if they fail.
+needs: []                # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -46,7 +15,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
-run: {started: 2026-11-08T11:02:00Z, step: "E1 paid run (Haiku and Qwen, cap $10); checkpoints pushed to data/runs/e1 every 10 min", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-08T11:02:00Z, step: "E1 Qwen paid run in progress (Haiku done); checkpoints in data/runs/e1; resume with 16_checkpoint.py restore, then 05_run.py --limit 10", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -308,3 +277,14 @@ changes, so it's always clear what runs here and with what access.
   Next: on approval, check the key, a few temperature-0 smoke calls, then E1 in resumable chunks (Qwen is
   slow, about 20 h over several runs). Until then, ungated: E2/H3 design and related work.
 - 2026-11-08: the author approved `e1` (a), Haiku and Qwen, hard limit $10 (via Claude in a session).
+- 2026-11-08: **E1 started** under `e1` ($10 cap; key checked first, free: $16.64 left). The data rebuilt to
+  the committed hashes. The risk named in the gate is cleared: temperature-0 smoke calls (5 real E1 trials
+  per model) were accepted by both providers. **Haiku is complete**: 9,360 of 9,360 calls, 0 missing, one
+  model version, $2.63 logged (worst case $6.93); parsed, 9,317 chosen, 42 invalid, 1 no_call. **Qwen is
+  running** on DeepInfra at about 9 calls a minute (537 of 9,360 by 12:10 UTC, $0.11), so it needs about
+  17 more hours over the next daily runs; projected total for E1 about $4.5. Paid work no longer depends
+  on this container: a new `scripts/16_checkpoint.py` saves every log every 10 min to `data/runs/e1/`
+  (trial ids, costs and called positions only, no dataset text; each save verified to restore the same
+  outcomes), committed and pushed. Next run: `16_checkpoint.py restore --gate e1`, then resume Qwen with
+  `--limit 10` (all E1 spend counted); when it finishes, parse it and run the preregistered H1/H1b
+  analysis (`11_transfer.py`) and the stop rule. No result yet; no gate waiting.
