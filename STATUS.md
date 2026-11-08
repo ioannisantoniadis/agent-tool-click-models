@@ -2,31 +2,39 @@
 stage: minimal-experiment       # where the project is now; see the list below
 next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-07
+updated: 2026-11-08
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: e0b-decision
+  - id: e1
     what: >-
-      $0 decision. E0b ran (3,900 calls, $7.00 of $21) and its preregistered rule says
-      **position_found** (`results/E0b_fit.json`): when the list holds two equally capable tools, where
-      they sit changes which one Sonnet 5.5 (K = 5 and 20) and Qwen3.5-9B (K = 20) pick
-      (likelihood-ratio p from 3.6e-12 to 2.7e-6, against a 0.0083 level). Haiku 5.5 is undecided.
-      No model picked a wrong tool (0 of 3,900, again). The rule leaves E1's design to you, since E1
-      as built has one capable tool per list, which E0 showed is at ceiling. Shape (from the same
-      file; describing it is not part of the rule): at K = 20 Qwen takes the earlier of the two 66%
-      of the time and Sonnet 60%, both shunning the last bin (16-20); Sonnet also avoids position 1
-      (A at 1 chosen 29-37%), so it is not simple primacy.
+      E1, rebuilt on two-capable lists as you chose (`e0b-decision` (a), cheap first): Haiku 5.5 and
+      Qwen3.5-9B, 9,360 calls each (7,800 trials: E1's 200 queries in families c3 and c10, K = 5 and
+      20, every cell, twice at the hard tier and once at the 50% tier, plus temperature-0 repeats of a
+      seeded 20%), paid through the pilot-api OpenRouter key. Design, restated H1/H1b and your stop
+      rule are a dated deviation in PREREGISTRATION.md (2026-11-08), written before any E1 call.
+      Answers: does the position effect between equal tools found in E0b transfer from one task
+      family to another (H1), and is it steeper with near-miss distractors (H1b)?
     cost: >-
-      $0 to decide. What it unblocks: the E1 redesign and its dry run at $0; E1's paid gate comes
-      later with its own dry-run bound (E1's earlier worst-case bound was $157.88 for four models at 8,600
-      trials, from the 2026-11-04 mock dry run; an m = 2 design with the same list lengths and trial count should have a similar bound).
-    recommended_limit: $0
+      Worst case $9.89 (Haiku $6.93, Qwen $2.96; `harness.preflight` on the mock dry run at
+      max_tokens 1024). Projected about $4.8, from E0b's actual spend against its bound (Haiku 42%,
+      Qwen 62%). The key has $16.64 left (checked today, free), so no top-up. Time: Haiku about 1-2 h with 4 workers;
+      Qwen on DeepInfra ran at about 32 s a call in E0b, so roughly 20 h with 4 workers, done in
+      chunks over several daily runs (resumable; nothing is lost on a stop).
+    recommended_limit: $10
+    output: >-
+      If the effect is there and transfers: a workshop paper on E0 + E0b + E1 (no position effect on
+      correctness; a position effect on the choice among equals that a click model predicts across
+      families), my estimate about 40% likely to be accepted somewhere at workshop level; a blog post
+      almost certainly. It also sizes the later Sonnet request (does it hold at the frontier?). If it
+      does not (your stop rule: no positional curve beats the flat baseline): write up E0, E0b and E1
+      as a short negative paper and stop, no further gates. On synthetic agents at E1's size the rule
+      calls a flat agent supporting H1 in 0 of 100 draws and a moderate shared curve in 87
+      (`data/e1_h1_check.json`; synthetic, not a result).
     options: >-
-      (a) recommended: rebuild E1 on m = 2 lists (two capable tools, A in the cell, B elsewhere, as in
-      E0b) for E1's families c3 and c10, with H1/H1b restated on these curves as a dated deviation
-      before any E1 call; then a mock dry run and an E1 gate request with its bound. (b) run E1 as
-      designed (one capable tool per list): likely at ceiling again, so H1 would not be testable.
-      (c) stop here and write a short paper on E0 + E0b (no position effect on correctness, a
-      position effect on the choice among equals).
+      (a) recommended: as described, cap $10 in code. (b) hard tier only (drops H1b and the 50%
+      fallback): 6,240 calls per model, worst case about $6.6 (the bound scaled by call count). (c) drop the temperature-0 repeats
+      (a preregistered secondary analysis): worst case about $8.25 (scaled likewise). (d) Qwen only: worst case $2.96,
+      but H1 would rest on one model. Risk to check on the first calls: a provider may reject
+      temperature 0; the run starts with a few such calls and stops if they fail.
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
