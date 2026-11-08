@@ -52,11 +52,15 @@ def main():
             if log.name.endswith(".parsed.jsonl"):
                 continue
             ck = ck_dir / log.name
-            n = checkpoint.write_checkpoint(log, ck, trials, catalog)
             with tempfile.TemporaryDirectory() as d:
+                # a run may still be appending: work on a snapshot of its complete lines
+                data = log.read_bytes()
+                snap = Path(d) / "snapshot.jsonl"
+                snap.write_bytes(data[: data.rfind(b"\n") + 1])
+                n = checkpoint.write_checkpoint(snap, ck, trials, catalog)
                 back = Path(d) / log.name
                 checkpoint.restore_log(ck, back, trials, catalog)
-                same = outcomes(log, trials, catalog) == outcomes(back, trials, catalog)
+                same = outcomes(snap, trials, catalog) == outcomes(back, trials, catalog)
             if not same:
                 sys.exit(f"checkpoint of {log} does not reproduce its outcomes")
             report[log.name] = {"records": n, "checkpoint": str(ck), "verified": same}
