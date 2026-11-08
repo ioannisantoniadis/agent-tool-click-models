@@ -45,7 +45,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0-decision, limit: $0, date: 2026-11-06, choice: "(a) treat E0 as the stop branch in substance and build the preregistered harder variant (m = 2 capable tools with adjacent requirement coverage, same size as E0), plus the not-identified guard, both as dated deviations; build and dry-run at $0, then request the variant's own gate with its dry-run bound"}
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
-run: {started: 2026-11-08T03:00:00Z, step: "E1 m = 2 redesign at $0 (no paid call)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-08T03:00:00Z, step: "done: E1 m = 2 redesign, dry run and rule check ($0); gate e1 requested", finished: 2026-11-08T05:10:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -292,3 +292,17 @@ changes, so it's always clear what runs here and with what access.
   **Requested `e0b-decision`** ($0; recommended: rebuild E1 on m = 2 lists). Next ungated work: the
   E1 m = 2 design as a draft, ready for your choice (no preregistration change until you decide).
 - 2026-11-07: the author chose `e0b-decision` (a), cheap first: E1 on Haiku and Qwen (plus optionally one cheap open model), worst case at most $10, Sonnet deferred, stop rule as recorded (via Claude in a session). New rule in CLAUDE.md: *Spending: cheapest informative step first*.
+- 2026-11-08: rebuilt E1 on two-capable lists as you chose (`e0b-decision` (a), cheap first). No paid
+  call was made. Each trial is E0b's (A in the cell, B at a random other position), for E1's 200
+  queries (c3, c10), K = 5 and 20, both tiers, twice per hard-tier cell; plus the preregistered
+  temperature-0 repeats of a seeded 20%, which the harness now sends (other trials keep the provider
+  default). 9,360 calls per model; swap pairs dropped from E1. Models: Haiku 5.5 and Qwen3.5-9B (a third
+  open model would push the worst case past $10). H1 restated as a dated deviation before any E1 call:
+  a model passes at (K, tier) if the pooled curve is positional (likelihood-ratio test at 0.05/8) and its
+  cross-family transfer predicts tool A's share with MAE <= 0.05 **and** better than a flat curve; the
+  accuracy window no longer decides. Your stop rule is made exact as "no positional curve beats the flat
+  baseline anywhere". On synthetic agents the rule passes a flat agent in 0 of 100 draws and a moderate
+  shared curve in 87 (`data/e1_h1_check.json`). Mock dry run: worst case $9.89 (Haiku $6.93, Qwen $2.96),
+  projected about $4.8; the key has $16.64 left. 10 new tests, 153 pass. **Requested `e1`** (limit $10).
+  Next: on approval, check the key, a few temperature-0 smoke calls, then E1 in resumable chunks (Qwen is
+  slow, about 20 h over several runs). Until then, ungated: E2/H3 design and related work.

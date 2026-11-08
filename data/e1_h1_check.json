@@ -1,0 +1,257 @@
+{
+ "note": "SYNTHETIC agents: a check of the restated H1 rule, not a result",
+ "reps": 100,
+ "queries_per_family": 100,
+ "u": 30.0,
+ "fifty_tier_curve_scale": 0.3,
+ "adopted_alpha": 0.00625,
+ "agents": {
+  "flat": {
+   "curves": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "levels": [
+    {
+     "alpha": 0.0125,
+     "supports_H1": 0.02,
+     "hard_K5_passes": 0.01,
+     "hard_K20_passes": 0.0,
+     "beats_flat_somewhere": 0.03
+    },
+    {
+     "alpha": 0.00625,
+     "supports_H1": 0.0,
+     "hard_K5_passes": 0.0,
+     "hard_K20_passes": 0.0,
+     "beats_flat_somewhere": 0.0
+    }
+   ],
+   "hard_mae_median": 0.0355
+  },
+  "mild_same": {
+   "curves": [
+    [
+     0,
+     -0.1,
+     -0.15,
+     -0.2,
+     -0.25,
+     -0.3,
+     -0.35,
+     -0.4
+    ],
+    [
+     0,
+     -0.1,
+     -0.15,
+     -0.2,
+     -0.25,
+     -0.3,
+     -0.35,
+     -0.4
+    ]
+   ],
+   "levels": [
+    {
+     "alpha": 0.0125,
+     "supports_H1": 0.66,
+     "hard_K5_passes": 0.34,
+     "hard_K20_passes": 0.75,
+     "beats_flat_somewhere": 0.88
+    },
+    {
+     "alpha": 0.00625,
+     "supports_H1": 0.67,
+     "hard_K5_passes": 0.27,
+     "hard_K20_passes": 0.74,
+     "beats_flat_somewhere": 0.86
+    }
+   ],
+   "hard_mae_median": 0.0353
+  },
+  "moderate_same": {
+   "curves": [
+    [
+     0,
+     -0.25,
+     -0.4,
+     -0.5,
+     -0.6,
+     -0.7,
+     -0.8,
+     -0.9
+    ],
+    [
+     0,
+     -0.25,
+     -0.4,
+     -0.5,
+     -0.6,
+     -0.7,
+     -0.8,
+     -0.9
+    ]
+   ],
+   "levels": [
+    {
+     "alpha": 0.0125,
+     "supports_H1": 0.87,
+     "hard_K5_passes": 0.94,
+     "hard_K20_passes": 0.92,
+     "beats_flat_somewhere": 1.0
+    },
+    {
+     "alpha": 0.00625,
+     "supports_H1": 0.87,
+     "hard_K5_passes": 0.94,
+     "hard_K20_passes": 0.92,
+     "beats_flat_somewhere": 1.0
+    }
+   ],
+   "hard_mae_median": 0.0343
+  },
+  "steep_same": {
+   "curves": [
+    [
+     0,
+     -0.5,
+     -0.9,
+     -1.2,
+     -1.4,
+     -1.6,
+     -1.8,
+     -2.0
+    ],
+    [
+     0,
+     -0.5,
+     -0.9,
+     -1.2,
+     -1.4,
+     -1.6,
+     -1.8,
+     -2.0
+    ]
+   ],
+   "levels": [
+    {
+     "alpha": 0.0125,
+     "supports_H1": 0.9,
+     "hard_K5_passes": 0.93,
+     "hard_K20_passes": 0.96,
+     "beats_flat_somewhere": 1.0
+    },
+    {
+     "alpha": 0.00625,
+     "supports_H1": 0.9,
+     "hard_K5_passes": 0.93,
+     "hard_K20_passes": 0.96,
+     "beats_flat_somewhere": 1.0
+    }
+   ],
+   "hard_mae_median": 0.0319
+  },
+  "moderate_vs_flat": {
+   "curves": [
+    [
+     0,
+     -0.25,
+     -0.4,
+     -0.5,
+     -0.6,
+     -0.7,
+     -0.8,
+     -0.9
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "levels": [
+    {
+     "alpha": 0.0125,
+     "supports_H1": 0.01,
+     "hard_K5_passes": 0.07,
+     "hard_K20_passes": 0.0,
+     "beats_flat_somewhere": 0.11
+    },
+    {
+     "alpha": 0.00625,
+     "supports_H1": 0.01,
+     "hard_K5_passes": 0.07,
+     "hard_K20_passes": 0.0,
+     "beats_flat_somewhere": 0.11
+    }
+   ],
+   "hard_mae_median": 0.0797
+  },
+  "primacy_vs_recency": {
+   "curves": [
+    [
+     0,
+     -0.25,
+     -0.4,
+     -0.5,
+     -0.6,
+     -0.7,
+     -0.8,
+     -0.9
+    ],
+    [
+     0,
+     0.25,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ]
+   ],
+   "levels": [
+    {
+     "alpha": 0.0125,
+     "supports_H1": 0.01,
+     "hard_K5_passes": 0.0,
+     "hard_K20_passes": 0.0,
+     "beats_flat_somewhere": 0.01
+    },
+    {
+     "alpha": 0.00625,
+     "supports_H1": 0.01,
+     "hard_K5_passes": 0.0,
+     "hard_K20_passes": 0.0,
+     "beats_flat_somewhere": 0.01
+    }
+   ],
+   "hard_mae_median": 0.1421
+  }
+ },
+ "seconds": 3397.0
+}

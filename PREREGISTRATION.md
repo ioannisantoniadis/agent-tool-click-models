@@ -390,8 +390,11 @@ Arms run on the same queries and the same starting order within a run, so compar
   stop, with no further gates. Otherwise the author may consider a separate, small Sonnet 5.5 request
   sized to "does the effect hold at the frontier?". The stopping rules above ("After E1") still apply.
   *Check, on synthetic agents only (`scripts/15_e1_h1_check.py`, `data/e1_h1_check.json`; not a
-  result):* at E1's size, with every choice between the two capable tools, the rule's rates of
-  supporting H1 for a flat agent, curves shared by both families (mild, moderate, steep), and curves
-  that differ between them; it reports 0.05/4 beside the adopted 0.05/8. The level was set to
+  result):* at E1's size (100 draws per agent, every choice between the two capable tools, the 50%
+  tier's curve 0.3 times the hard tier's), one model supports H1 at the adopted 0.05/8 in 0% of draws
+  for a flat agent (2% at 0.05/4), 67% for a mild curve shared by both families (β_5 = −0.25), 87%
+  for a moderate one (β_5 = −0.6), 90% for a steep one, 1% when one family is moderate and the other
+  flat, and 1% for primacy in one family and recency in the other. The stop rule's `beats_flat` holds
+  somewhere in 0% of flat draws and in 11% of moderate-vs-flat draws. The level was set to
   0.05/8 before the check finished, on the count of deciding tests, after a unit test showed a flat
   agent passing at the 50% tier at 0.05/4 (p = 0.007).
