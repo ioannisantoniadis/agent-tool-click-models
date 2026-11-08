@@ -1,6 +1,6 @@
 ---
-stage: minimal-experiment       # where the project is now; see the list below
-next_checkpoint: 2026-11-10   # the date of the next decision point (YYYY-MM-DD)
+stage: writing       # where the project is now; see the list below
+next_checkpoint: 2026-11-15   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
 updated: 2026-11-08
 needs: []                # requests waiting for the author's approval (see "Gates" below)
@@ -15,7 +15,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
-run: {started: 2026-11-08T11:02:00Z, step: "E1 calls complete (both models, $4.39); preregistered analysis 11_transfer.py running ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-08T11:02:00Z, step: "done: E1 run ($4.39) and preregistered analysis; H1 refuted, stop rule stop", finished: 2026-11-08T20:45:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -288,3 +288,14 @@ changes, so it's always clear what runs here and with what access.
   outcomes), committed and pushed. Next run: `16_checkpoint.py restore --gate e1`, then resume Qwen with
   `--limit 10` (all E1 spend counted); when it finishes, parse it and run the preregistered H1/H1b
   analysis (`11_transfer.py`) and the stop rule. No result yet; no gate waiting.
+- 2026-11-08: **E1 complete and analysed; by the preregistered rule H1 and H1b are refuted and your stop
+  rule says stop.** Qwen finished at 18:34 UTC: 9,360 of 9,360, 0 missing, $1.76; E1 total $4.39 logged
+  of the $10 limit ($4.16 by the key's count; $12.47 left on it). `results/E1_h1.json` (B = 2,000): no
+  (model, K, tier) curve is positional at 0.05/8 (smallest p: Haiku K = 20, 50% tier, 0.009), and in no
+  cell does the cross-family transfer beat the flat curve's MAE, for either model. H1b: the hard tier is
+  not steeper (spread difference -0.11 [-0.37, 0.11] Haiku, -0.06 [-0.32, 0.15] Qwen). Exploratory
+  (`results/E1_outcomes.json`): wrong-tool choices are rare (Haiku 15 of 9,317, Qwen 68 of 9,322).
+  Decision, as you set it under `e0b-decision`: write up E0, E0b and E1 as a short paper and stop, with
+  no further gates (no Sonnet request). Stage moved to `writing`. Next: the short paper in `paper/`
+  (methods from the preregistration, the three results from `results/` only, the nulls stated as nulls),
+  then set `outcome`. Nothing is waiting for your approval; tell me if you want something other than the stop.
