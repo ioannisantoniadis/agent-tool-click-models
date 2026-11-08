@@ -44,7 +44,12 @@ MIN_INFORMATIVE_PER_BETA = 5
 E0B_ALPHA = 0.05 / 6  # likelihood-ratio test of beta = 0, per model and K (0.05 over 2 K x 3 models)
 E0B_EQUIV = (0.40, 0.60)  # stop-type needs the earlier-tool share's interval inside this band
 E0_MODELS = ("haiku-5.5", "sonnet-5.5", "qwen3.5-9b")  # open model: STATUS.md `open-model` (a)
-E1_MODELS = ("sonnet-5.5", "gpt-5-mini", "qwen3.5-9b")
+# E1 on two-capable lists (PREREGISTRATION.md, Deviations, 2026-11-08; the author's `e0b-decision` (a),
+# cheap first): Haiku 5.5 and Qwen3.5-9B only. Sonnet waits for a separate request after E1.
+E1_MODELS = ("haiku-5.5", "qwen3.5-9b")
+# likelihood-ratio test of beta = 0 per model, K and tier: 0.05 over every test that can decide H1
+# (2 models x 2 K x 2 tiers, since the 50% tier is used when the hard tier has no positional K) = 0.00625
+H1_ALPHA = 0.05 / (2 * 2 * len(E1_MODELS))
 
 
 def analysis_seed(*parts) -> int:
@@ -461,6 +466,164 @@ def e1_decision(models: dict, expected=E1_MODELS) -> dict:
             "H1b": "incomplete" if missing else ("holds" if 2 * len(h1b_yes) > n
                                                  else "refuted" if 2 * len(h1b_no) > n else "undecided"),
             "H1b_supporting": h1b_yes}
+
+
+# ---------------------------------------------------------------- E1 on two-capable lists (m = 2)
+# PREREGISTRATION.md, Deviations, 2026-11-08: H1 and H1b restated on E0b-style lists, before any E1
+# call. The single-capable functions above (h1_cell, h1_support, e1_model, e1_decision) are the
+# superseded design's and are kept for the record; `scripts/11_transfer.py` uses the ones below.
+
+
+def e1_primary(df: pd.DataFrame) -> pd.DataFrame:
+    """E1's primary data: non-missing two-capable trials at the provider's default temperature."""
+    temp = df["temperature"] if "temperature" in df else pd.Series(None, index=df.index, dtype=object)
+    return df[(df["kind"] == "m2") & (df["outcome"] != "missing") & temp.isna()]
+
+
+def a_share_transfer(beta: np.ndarray, d: pd.DataFrame) -> dict:
+    """H1 step 1 on m = 2 lists, one direction: with beta fixed (the other family's estimate, or all
+    zero for the flat baseline), fit only u on `d` (one family's trials of one K and tier), then for
+    each position p = 1..5 compare the predicted and the observed share choosing tool A, over the
+    chosen-outcome trials with A at p. The prediction is each trial's logit probability of A given its
+    own list (B's position varies by trial), averaged. Returns the MAE and the per-position shares."""
+    ch = d[d["outcome"] == "chosen"]
+    data = choice_data(d)
+    beta = np.asarray(beta, float)[: data.n_cells]
+    f = choice.fit(data, fixed_beta=beta)
+    v = choice._utilities(data, beta, np.array([f.u["all"]]))
+    prob = np.exp(v - v.max(axis=1, keepdims=True))
+    prob /= prob.sum(axis=1, keepdims=True)
+    pa = ch["position_a"].to_numpy(int)
+    pred = prob[np.arange(len(pa)), pa - 1]
+    obs = (ch["chosen_position"].to_numpy(int) == pa).astype(float)
+    shares = {}
+    for p in range(1, choice.N_FRONT + 1):
+        at = pa == p
+        if not at.any():
+            raise ValueError(f"no chosen trial with tool A at position {p}")
+        shares[p] = (float(pred[at].mean()), float(obs[at].mean()))
+    mae = float(np.mean([abs(a - b) for a, b in shares.values()]))
+    return {"mae": mae, "u": float(f.u["all"]),
+            "predicted": {p: round(a, 4) for p, (a, _) in shares.items()},
+            "observed": {p: round(b, 4) for p, (_, b) in shares.items()}}
+
+
+def h1m2_core(d: pd.DataFrame, families: tuple[str, str], K: int) -> dict:
+    """The deciding part of the restated H1 steps 1-2 (no bootstrap): the two-direction transfer
+    MAE of tool A's share and the flat baseline's, the identification guard and the likelihood-ratio
+    test on the pooled-family fit. The curve is *positional* if identified with p < H1_ALPHA; the
+    model *passes* if positional, MAE <= 0.05 and MAE below the flat baseline's (beta = 0, u refitted
+    the same way)."""
+    a, b = families
+    da, db = d[d["family"] == a], d[d["family"] == b]
+    trans, flat = {}, {}
+    for src, dst, dsrc, ddst in ((a, b, da, db), (b, a, db, da)):
+        trans[f"{src}->{dst}"] = a_share_transfer(choice.fit(choice_data(dsrc)).beta, ddst)
+        flat[f"{src}->{dst}"] = a_share_transfer(np.zeros(choice.n_cells(K)), ddst)
+    mae = float(np.mean([t["mae"] for t in trans.values()]))
+    mae_flat = float(np.mean([t["mae"] for t in flat.values()]))
+    pooled_data = choice_data(d, "family")
+    ident = identification(pooled_data)
+    lrt = position_lrt(pooled_data)
+    positional = bool(ident["identified"] and lrt["p"] < H1_ALPHA)
+    return {"transfer": {k: {**v, "mae": round(v["mae"], 4), "u": round(v["u"], 4)} for k, v in trans.items()},
+            "mae": round(mae, 4), "mae_flat": round(mae_flat, 4), **ident,
+            "position_lrt": lrt, "positional": positional,
+            "passes": bool(positional and mae <= MAE_MAX and mae < mae_flat),
+            "beats_flat": bool(positional and mae < mae_flat)}
+
+
+def h1m2_cell(d: pd.DataFrame, families: tuple[str, str], K: int, tier: str, model: str, B: int) -> dict:
+    """Restated H1 steps 1-2 for one model at one K and tier (`h1m2_core`), with the reported
+    extras: accuracy per family, the pooled curve with intervals, the earlier-tool share, the
+    per-family beta difference, the held-out comparison and the random-intercept refit. `d` is
+    `e1_primary` rows of that K and tier for both families."""
+    a, b = families
+    da, db = d[d["family"] == a], d[d["family"] == b]
+    pooled_data = choice_data(d, "family")
+    pooled = curve_with_intervals(pooled_data, B, analysis_seed("E1m2-H1", model, K, tier))
+    beta_diff = family_beta_difference(choice_data(da), choice_data(db), B,
+                                       analysis_seed("E1m2-H1-betadiff", model, K, tier))
+    return {"accuracy": {f: round(float(x["correct"].mean()), 4) for f, x in ((a, da), (b, db))},
+            "outcomes": outcome_counts(d), **h1m2_core(d, families, K), "pooled": pooled,
+            "capable_split": capable_split(d, B, analysis_seed("E1m2-earlier", model, K, tier)),
+            "family_beta_difference": {"families": f"{a}-{b}", **beta_diff},
+            "model_comparison": model_comparison(pooled_data),
+            "random_intercept": random_intercept(pooled_data)}
+
+
+def h1m2_support(cells: dict, Ks=(5, 20)) -> dict:
+    """Restated H1 step 3. A K is testable at a tier if its curve is positional there. A model
+    supports H1 if it passes at every testable K of the hard tier and at least one K is testable;
+    if none is, the 50% tier is used the same way; with none at either tier it is untestable and
+    does not support."""
+    for tier in ("hard", "50"):
+        testable = [K for K in Ks if (K, tier) in cells and cells[(K, tier)]["positional"]]
+        if testable:
+            return {"tier_used": tier, "K_testable": testable, "testable": True,
+                    "supports": all(cells[(K, tier)]["passes"] for K in testable)}
+    return {"tier_used": None, "K_testable": [], "testable": False, "supports": False}
+
+
+def t0_secondary(df: pd.DataFrame) -> dict:
+    """The preregistered temperature-0 secondary analysis, descriptive: per K and tier, the
+    temperature-0 repeats' outcomes, earlier-tool share and likelihood-ratio test, and how often a
+    repeat chose the same position as its default-temperature twin."""
+    t0 = df[(df["kind"] == "m2") & df.get("temperature", pd.Series(None, index=df.index)).notna()
+            & (df["outcome"] != "missing")]
+    twin = df.set_index("trial_id")
+    out = {}
+    for (K, tier), d in t0.groupby(["K", "tier"]):
+        ch = d[(d["outcome"] == "chosen") & d["correct"].astype(bool)]
+        tw = twin.loc[d["t0_of"]]
+        both = (d["outcome"].to_numpy() == "chosen") & (tw["outcome"].to_numpy() == "chosen")
+        same = d["chosen_position"].to_numpy()[both] == tw["chosen_position"].to_numpy()[both]
+        earlier = (ch["chosen_position"].to_numpy() == ch["capable_positions"].map(min).to_numpy())
+        tw_ch = tw[(tw["outcome"] == "chosen") & tw["correct"].astype(bool)]
+        tw_earlier = tw_ch["chosen_position"].to_numpy() == tw_ch["capable_positions"].map(min).to_numpy()
+        res = {"n": int(len(d)), "outcomes": outcome_counts(d),
+               "earlier_share": round(float(earlier.mean()), 4) if len(ch) else None,
+               "twin_earlier_share": round(float(tw_earlier.mean()), 4) if len(tw_ch) else None,
+               "same_choice_as_twin": round(float(same.mean()), 4) if both.any() else None,
+               "n_both_chosen": int(both.sum())}
+        if (d["outcome"] == "chosen").any():
+            data = choice_data(d)
+            res.update(identification(data))
+            res["position_lrt"] = position_lrt(data) if res["identified"] else None
+        out[f"K{int(K)}/{tier}"] = res
+    return out
+
+
+def e1m2_model(df: pd.DataFrame, model: str, families: tuple[str, str], B: int = B_DEFAULT) -> dict:
+    primary = e1_primary(df)
+    cells = {}
+    for (K, tier), d in primary.groupby(["K", "tier"]):
+        cells[(int(K), str(tier))] = h1m2_cell(d, families, int(K), str(tier), model, B)
+    return {"model": model, "outcomes": outcome_counts(df),
+            "h1_cells": {f"K{K}/{t}": c for (K, t), c in sorted(cells.items())},
+            "h1": h1m2_support(cells), "h1b": h1b_model(primary, model, B),
+            "temperature_0": t0_secondary(df)}
+
+
+def e1m2_decision(models: dict, expected=E1_MODELS) -> dict:
+    """H1 holds if at least half the models support it; H1b holds if most (strictly more than half)
+    support it, refuted if most do not. The author's stop rule (`e0b-decision` (a)): if no model has,
+    at any K and tier, a positional curve whose transfer beats the flat baseline (`beats_flat`),
+    click models fit no better than the simple baseline: write up E0, E0b and E1 and stop."""
+    missing = [k for k in expected if k not in models]
+    n = len(models)
+    h1_yes = [k for k, m in models.items() if m["h1"]["supports"]]
+    h1b_yes = [k for k, m in models.items() if m["h1b"]["supports"]]
+    h1b_no = [k for k, m in models.items() if not m["h1b"]["supports"]]
+    beats = {k: [c for c, v in m["h1_cells"].items() if v["beats_flat"]] for k, m in models.items()}
+    return {"missing_models": missing,
+            "H1": "incomplete" if missing else ("holds" if 2 * len(h1_yes) >= n else "refuted"),
+            "H1_supporting": h1_yes,
+            "H1b": "incomplete" if missing else ("holds" if 2 * len(h1b_yes) > n
+                                                 else "refuted" if 2 * len(h1b_no) > n else "undecided"),
+            "H1b_supporting": h1b_yes,
+            "beats_flat_cells": beats,
+            "stop_rule": "incomplete" if missing else ("continue" if any(beats.values()) else "stop")}
 
 
 # ---------------------------------------------------------------- loading

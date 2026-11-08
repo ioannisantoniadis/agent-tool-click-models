@@ -330,3 +330,68 @@ Arms run on the same queries and the same starting order within a run, so compar
   stop-type in 66.5%: at this size E0b cannot tell a mild position effect from none, so "stop" means
   "position shifts fewer than about 10 points of the choices between two equally capable tools", not
   "no position effect".
+
+- **2026-11-08, before any E1 call: E1 rebuilt on two-capable lists, H1 and H1b restated, models cut
+  to the cheap pair.** *Why:* E0 showed every model at ceiling with one capable tool per list (0 wrong
+  choices in 3,900 trials), so E1 as designed (one capable tool, an accuracy window of [0.3, 0.9])
+  would have no model in the window and H1 would be untestable. E0b found position moving the choice
+  between two equally capable tools (`results/E0b_fit.json`, decision `position_found`). The author
+  chose to rebuild E1 on those lists, cheap first (`e0b-decision` (a), 2026-11-07): Haiku 5.5 and
+  Qwen3.5-9B only, no Sonnet 5.5 and no GPT-5 mini in E1, a dry-run worst case of at most $10, and a
+  stop rule (below). Everything here is fixed before E1's gate is requested.
+  *Models:* Haiku 5.5 and Qwen3.5-9B, as in E0 and E0b (same ids, providers, prompt, settings and
+  harness). No third model: Qwen3-14B, the cheapest other open model checked, would take the worst
+  case to about $12.85. "Most models" for two models means both; "at least half" means one.
+  *Design* (`lists.e1_m2_trials`, `04_design.py --experiment E1`; `trials_E1.jsonl` sha256
+  3782c2cc…): E1's 200 queries (families c3 and c10, 100 each), K = 5 and 20, both tiers, every cell;
+  each trial is E0b's (`lists.adjacent_trial`): two capable tools A and B with distinct names drawn
+  from the query's capable set, A in the cell (a position drawn uniformly within a bin), B at a
+  position drawn uniformly from the other K − 1, K − 2 distractors of the tier. The hard tier has
+  two placements per cell (`e1-power` (c); the repeat's id ends in `/r1`), the 50% tier one: 7,800
+  trials. The swap pairs are dropped from E1 (every trial is already a choice between two capable
+  tools at known positions; E2 keeps its swaps for H3). *Temperature 0* (the preregistered secondary
+  analysis, "Models"): the round(0.2 × 7,800) = 1,560 trials with the smallest SHA-256("20261027:t0/"
+  + trial id) are repeated with the same list, id + `/t0` and `temperature` 0 in the request; the
+  other trials leave temperature at the provider default, as before. 9,360 calls per model. A and B
+  are drawn from all of a query's capable tools, as in E0b; the label check judged 4 of 5 able in 13
+  c3 and 4 c10 queries, and its per-tool answers are not kept, so this cannot be refined (reported).
+  *Primary data:* non-missing two-capable trials at the default temperature.
+  **H1, restated (E1).** For each model, K and tier, on the primary data:
+  1. *Transfer.* Fit β on family A; on family B fix β to A's estimate and fit only u_B by maximum
+     likelihood (one free scalar). For each position p = 1–5, the *predicted* share is the mean over
+     B's chosen-outcome trials with tool A at p of the logit probability of A given that trial's own
+     list (B's position varies by trial); the *observed* share is the share of those trials that
+     chose A. MAE over p = 1–5; repeat B → A; the MAE is the mean of the two directions. The *flat
+     baseline's* MAE is computed the same way with β = 0 (`analysis.a_share_transfer`, `h1m2_core`).
+  2. *Positional:* the pooled-family fit (u per family) passes the identification guard and the
+     likelihood-ratio test of the position logit against relevance-only (all β = 0, df = n_cells − 1)
+     gives p < 0.05/8 = 0.00625 (0.05 over 2 models × 2 K × 2 tiers, every test that can decide H1).
+     A model *passes at (K, tier)* if the curve is positional, MAE ≤ 0.05, **and** MAE < the flat
+     baseline's MAE. The accuracy window no longer decides (with two capable tools accuracy measures
+     correctness, not position; E0 and E0b found it at ceiling); accuracy is reported per family.
+  3. A K is *testable* at a tier if its curve is positional there. A model *supports H1* if it
+     passes at every testable K of the hard tier and at least one K is testable; if no K is testable
+     at the hard tier, the 50% tier is used the same way; a model with no testable K at either tier is
+     *untestable* and does not support.
+  4. H1 holds if at least half the models (one of two) support it; refuted otherwise.
+  5. Reported, deciding nothing: per family and cell β_A − β_B with within-family bootstrap intervals
+     (as in step 5 above), the pooled curve with intervals and E0's per-β flatness verdict, the
+     earlier-tool share with its interval, the held-out comparison of the four choice models, and the
+     random-intercept refit.
+  **H1b, restated:** unchanged in form, on the primary data: Δ = spread_hard − spread_50 of the
+  pooled-family fit at K = 5, with a joint query-bootstrap interval; a model supports H1b if Δ > 0
+  and the interval excludes 0; H1b holds if both models support it, refuted if both do not.
+  **Temperature 0, secondary, descriptive:** per model, K and tier, the repeats' outcomes, earlier-
+  tool share (beside their twins'), the likelihood-ratio test, and the share of repeats choosing the
+  same position as their default-temperature twin (`analysis.t0_secondary`).
+  **Stop rule (the author's, `e0b-decision` (a)):** "click models fit no better than the simple
+  baseline" is made exact as: no model has, at any K and tier, a positional curve whose transfer MAE
+  is below the flat baseline's (`beats_flat`). Then write up E0, E0b and E1 as a short paper and
+  stop, with no further gates. Otherwise the author may consider a separate, small Sonnet 5.5 request
+  sized to "does the effect hold at the frontier?". The stopping rules above ("After E1") still apply.
+  *Check, on synthetic agents only (`scripts/15_e1_h1_check.py`, `data/e1_h1_check.json`; not a
+  result):* at E1's size, with every choice between the two capable tools, the rule's rates of
+  supporting H1 for a flat agent, curves shared by both families (mild, moderate, steep), and curves
+  that differ between them; it reports 0.05/4 beside the adopted 0.05/8. The level was set to
+  0.05/8 before the check finished, on the count of deciding tests, after a unit test showed a flat
+  agent passing at the 50% tier at 0.05/4 (p = 0.007).

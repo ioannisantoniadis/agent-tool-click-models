@@ -6,7 +6,8 @@ the OpenAI-compatible chat-completions shape, which OpenRouter serves for every 
 provider is pinned per model and fallbacks are off, so a trial is never silently served elsewhere.
 
 Temperature and reasoning effort are left out of the request, i.e. at the provider default
-(PREREGISTRATION.md, "Models"). `max_tokens` is set so that every call's cost has a hard upper bound.
+(PREREGISTRATION.md, "Models"), except on a trial that carries `temperature` (E1's seeded 20%
+temperature-0 subset), whose request sets it. `max_tokens` is set so that every call's cost has a hard upper bound.
 
 **Spending limit.** `Budget` holds the approved limit in USD. Before every call it adds the call's
 worst-case cost (estimated input tokens at the input price, plus `max_tokens` at the output price, plus
@@ -97,6 +98,8 @@ def build_request(trial: dict, catalog: Catalog, model: Model, max_tokens: int =
         "max_tokens": max_tokens,
         "usage": {"include": True},  # OpenRouter reports the call's cost in the response
     }
+    if trial.get("temperature") is not None:  # only E1's temperature-0 repeats; others keep the default
+        body["temperature"] = trial["temperature"]
     if model.provider_order:
         body["provider"] = {"order": list(model.provider_order), "allow_fallbacks": False}
     return body
@@ -347,7 +350,7 @@ def run(trials: list[dict], catalog: Catalog, model: Model, transport, budget: B
                     "model_id": model.id, "model_version": version,
                     "version_changed": bool(version and version != state["expected_version"]),
                     "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "temperature": None, "max_tokens": max_tokens, "request_sha256": request_hash(body),
+                    "temperature": trial.get("temperature"), "max_tokens": max_tokens, "request_sha256": request_hash(body),
                     "response": response, "errors": errors, "missing": response is None,
                     "usage": (response or {}).get("usage"), "cost_usd": cost,
                     "seconds": round(time.time() - t0, 3),

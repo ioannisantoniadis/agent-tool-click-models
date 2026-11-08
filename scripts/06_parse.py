@@ -45,6 +45,7 @@ def main():
                   "cell": t["cell"], "kind": "swap" if "pair_id" in t else "m2" if t.get("m") == 2 else "single",
                   "position_a": t.get("position_a"), "position_b": t.get("position_b"),
                   "pair_id": t.get("pair_id"), "order": t.get("order"),
+                  "temperature": t.get("temperature"), "t0_of": t.get("t0_of"),
                   "capable_positions": t["capable_positions"], "correct": correct(p, t)})
         rows.append(p)
     sha = write_jsonl(rows, Path(args.log).with_suffix(".parsed.jsonl"))
@@ -54,7 +55,9 @@ def main():
                "outcomes": {o: int(Counter(df["outcome"])[o]) for o in OUTCOMES},
                "model_versions": sorted(map(str, df["model_version"].dropna().unique())),
                "swap_trials": int((df["kind"] == "swap").sum()), "by_cell_group": {}}
-    single = df[(df["outcome"] != "missing") & (df["kind"].isin(["single", "m2"]))]
+    # the primary summaries use default-temperature trials only (E1's temperature-0 repeats are secondary)
+    single = df[(df["outcome"] != "missing") & (df["kind"].isin(["single", "m2"]))
+                & df["temperature"].isna()]
     for (fam, K, tier), d in single.groupby(["family", "K", "tier"]):
         acc = d.groupby("cell")["correct"].mean()
         labels = [choice.cell_label(c) for c in range(choice.n_cells(K))]

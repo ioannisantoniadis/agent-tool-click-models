@@ -81,3 +81,29 @@ def m2_rows(beta, u: float, n_queries: int, seed: int = 0, family: str = "c4") -
     df = parsed_rows(beta, u, design, family=family, seed=seed)
     return df.assign(kind="m2", position_a=pa, cell=[cell_label(cell_of(p)) for p in pa],
                      capable_positions=df["capable_positions"].map(lambda c: tuple(sorted(c))))
+
+
+def e1m2_rows(beta, u: float, n_queries: int, family: str, tier: str = "hard", reps: int = 1,
+              seed: int = 0, Ks=(5, 20)) -> pd.DataFrame:
+    """Synthetic parsed records in the shape of E1's two-capable design (PREREGISTRATION.md,
+    Deviations, 2026-11-08): per query, K and cell, `reps` trials with tool A in the cell (a random
+    position within a bin) and tool B at a random other position; default temperature."""
+    from .choice import cell_label, n_cells
+    from .lists import cell_positions
+
+    rng = np.random.default_rng([seed, 3])
+    rows = []
+    for q in range(n_queries):
+        for K in Ks:
+            for c in range(n_cells(K)):
+                for _ in range(reps):
+                    choices = [p for p in cell_positions(c) if p <= K]
+                    a = int(rng.choice(choices))
+                    b = int(rng.choice([p for p in range(1, K + 1) if p != a]))
+                    rows.append((f"q{q}", K, (a, b), a))
+    design = pd.DataFrame(rows, columns=["query_id", "K", "capable_positions", "position_a"])
+    df = parsed_rows(beta, u, design[["query_id", "K", "capable_positions"]], family=family, tier=tier, seed=seed)
+    pa = design["position_a"].to_numpy()
+    return df.assign(kind="m2", position_a=pa, cell=[cell_label(cell_of(p)) for p in pa],
+                     capable_positions=df["capable_positions"].map(lambda c: tuple(sorted(c))),
+                     temperature=None, t0_of=None)

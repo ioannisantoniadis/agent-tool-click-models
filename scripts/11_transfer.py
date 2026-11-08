@@ -2,13 +2,15 @@
 hard tier than at the 50% tier?), as preregistered. `12_h1b.py` in the README's plan is folded in here.
 
     uv run python scripts/11_transfer.py --runs data/derived/runs/<e1-gate> --out results/E1_h1.json
-    uv run python scripts/11_transfer.py --runs data/derived/runs/dryrun --models sonnet-5.5 gpt-5-mini qwen3.5-9b
+    uv run python scripts/11_transfer.py --runs data/derived/runs/dryrun --models haiku-5.5 qwen3.5-9b
 
 Reads `<runs>/E1_<model>.parsed.jsonl` (from 06_parse.py with --trials trials_E1.jsonl). Families
-default to E1's in data/splits.json. Per model, K and tier: shuffled-list accuracy per family, the
-two-direction transfer MAE, the pooled-family curve with intervals, pass or fail; then H1 support per
-model, H1b's delta with a joint query-bootstrap interval, and the H1 and H1b verdicts
-(`clickmodels.analysis`). A dry run may not be written into results/.
+default to E1's in data/splits.json. E1 runs on two-capable lists (PREREGISTRATION.md, Deviations,
+2026-11-08). Per model, K and tier: accuracy per family, the two-direction transfer MAE of tool A's
+share against the flat baseline's, the pooled-family curve with intervals and its likelihood-ratio
+test, pass or fail; then H1 support per model, H1b's delta with a joint query-bootstrap interval, the
+temperature-0 secondary analysis, the H1 and H1b verdicts and the author's stop rule
+(`clickmodels.analysis.e1m2_model`, `e1m2_decision`). A dry run may not be written into results/.
 """
 
 import argparse
@@ -49,19 +51,20 @@ def main():
     if dry and "results" in out.parts:
         sys.exit("a dry run is not a result: write it outside results/")
     with ProcessPoolExecutor(max_workers=args.jobs) as ex:
-        futures = {m: ex.submit(analysis.e1_model, df, m, families, args.B) for m, df in frames.items()}
+        futures = {m: ex.submit(analysis.e1m2_model, df, m, families, args.B) for m, df in frames.items()}
         models = {m: f.result() for m, f in futures.items()}
     result = {
         "experiment": "E1", "dry_run": dry,
         "note": "DRY RUN on a mock agent: synthetic data, not a result" if dry else None,
         "commit": analysis.git_commit(), "B": args.B, "label_check": ex_note, "families": families, "inputs": notes,
-        "decision": analysis.e1_decision(models, expected=tuple(args.models)),
+        "decision": analysis.e1m2_decision(models, expected=tuple(args.models)),
         "models": models, "seconds": round(time.time() - t0, 1),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, default=str) + "\n", encoding="utf-8")
     d = result["decision"]
     print(json.dumps({"out": str(out), "H1": d["H1"], "H1_supporting": d["H1_supporting"], "H1b": d["H1b"],
+                      "stop_rule": d["stop_rule"],
                       "H1b_supporting": d["H1b_supporting"], "dry_run": dry, "seconds": result["seconds"]}, indent=1))
 
 

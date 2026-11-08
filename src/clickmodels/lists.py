@@ -289,20 +289,21 @@ def minimal_trials(catalog: Catalog, query_ids, Ks=(5, 20), tiers=("hard", "50")
 
 
 def adjacent_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int, experiment: str,
-                   master_seed: int = MASTER_SEED) -> dict:
+                   master_seed: int = MASTER_SEED, rep: int = 0) -> dict:
     """One trial of E0's harder variant (PREREGISTRATION.md, Deviations, 2026-11-07): m = 2 capable
     tools with adjacent requirement coverage. Two capable tools with distinct names are drawn from the
     query's capable set (every one labelled capable by the source and judged able by the second-model
     check, so the two cover the requirement alike); tool A is placed in the design `cell` (a bin draws
     its position uniformly), tool B at a position drawn uniformly from the other K - 1, and the other
     K - 2 slots hold distractors of the tier in a random order. All draws come from the trial's seed.
-    Which tool is A is itself drawn, so no tool is tied to the design cell."""
+    Which tool is A is itself drawn, so no tool is tied to the design cell. `rep` > 0 is a repeat with
+    its own id (ending in `/r{rep}`) and seed, hence fresh draws; rep 0 keeps E0b's ids."""
     if tier not in TIERS:
         raise ValueError(f"tier must be one of {TIERS}")
     if not 0 <= cell < n_cells(K):
         raise ValueError(f"cell {cell} outside a list of {K}")
     q = catalog.queries[query_id]
-    trial_id = f"{experiment}/{q.id}/K{K}/{tier}/c{cell_label(cell)}"
+    trial_id = f"{experiment}/{q.id}/K{K}/{tier}/c{cell_label(cell)}" + (f"/r{rep}" if rep else "")
     rng = _rng(trial_id, master_seed)
     a, b = None, None
     for i in rng.permutation(len(q.capable)):
@@ -326,7 +327,7 @@ def adjacent_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int
     pos_b = int(others[int(rng.integers(len(others)))])
     slots = iter(distractors)
     tools = [a if i == pos_a else b if i == pos_b else next(slots) for i in range(1, K + 1)]
-    return {
+    out = {
         "trial_id": trial_id,
         "seed": trial_seed(trial_id, master_seed),
         "experiment": experiment,
@@ -345,6 +346,9 @@ def adjacent_trial(catalog: Catalog, query_id: str, K: int, tier: str, cell: int
         "capable_positions": sorted([pos_a, pos_b]),
         "near_miss_positions": [i + 1 for i, t in enumerate(tools) if t in set(near)],
     }
+    if rep:  # only on repeats, so E0b's trials stay byte-identical
+        out["rep"] = rep
+    return out
 
 
 def adjacent_trials(catalog: Catalog, query_ids, Ks=(5, 20), tier: str = "hard",
@@ -353,6 +357,36 @@ def adjacent_trials(catalog: Catalog, query_ids, Ks=(5, 20), tier: str = "hard",
     (13 trials per query for K = 5, 20)."""
     return [adjacent_trial(catalog, qid, K, tier, cell, experiment, master_seed)
             for qid in query_ids for K in Ks for cell in range(n_cells(K))]
+
+
+T0_SHARE = 0.2  # PREREGISTRATION.md, "Models": temperature 0 on a seeded 20% subset of E1 trials
+
+
+def t0_subset(trials: list[dict], share: float = T0_SHARE, master_seed: int = MASTER_SEED) -> list[dict]:
+    """The temperature-0 repeats: the round(share * n) trials with the smallest
+    SHA-256("{master_seed}:t0/{trial_id}"), each copied with the same list, id + "/t0",
+    `temperature` 0 and `t0_of` naming the default-temperature twin."""
+    n = round(share * len(trials))
+    pick = sorted(trials, key=lambda t: (trial_seed(f"t0/{t['trial_id']}", master_seed), t["trial_id"]))[:n]
+    out = []
+    for t in sorted(pick, key=lambda t: t["trial_id"]):
+        tid = f"{t['trial_id']}/t0"
+        out.append(dict(t, trial_id=tid, seed=trial_seed(tid, master_seed), temperature=0, t0_of=t["trial_id"]))
+    return out
+
+
+def e1_m2_trials(catalog: Catalog, query_ids, Ks=(5, 20), tiers=("hard", "50"), experiment: str = "E1",
+                 master_seed: int = MASTER_SEED, hard_reps: int = HARD_REPS, t0_share: float = T0_SHARE) -> list[dict]:
+    """E1 rebuilt on two-capable lists (PREREGISTRATION.md, Deviations, 2026-11-08; the author's
+    `e0b-decision` (a)): E0b's trial (`adjacent_trial`: tool A in the design cell, tool B at a random
+    other position, K - 2 distractors of the tier) for every query, every cell of every K and both
+    tiers, `hard_reps` times per cell at the hard tier (fresh draws) and once at the 50% tier; then
+    the temperature-0 repeats of a seeded `t0_share` of them (`t0_subset`). No swap pairs: every
+    trial is already a choice between two capable tools at known positions (E2 keeps its swaps)."""
+    base = [adjacent_trial(catalog, qid, K, tier, cell, experiment, master_seed, rep)
+            for tier in tiers for qid in query_ids for K in Ks for cell in range(n_cells(K))
+            for rep in range(hard_reps if tier == "hard" else 1)]
+    return base + t0_subset(base, t0_share, master_seed)
 
 
 def function_defs(trial: dict, catalog: Catalog) -> list[dict]:
