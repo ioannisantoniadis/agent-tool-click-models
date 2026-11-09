@@ -49,6 +49,24 @@ The author approves by adding the id to `approved` with the limit they chose (or
 in a session): `approved: [{id: pilot-api, limit: $25, date: 2026-10-28}]`. Work under a gate starts
 only once it is approved, never exceeds the approved limit, and records its spend in `BUDGET.md`.
 
+## Author's note: finish the paper; no submission decided (2026-11-09)
+
+The author doubts the results are enough for a submission, even to a workshop, and has decided:
+
+1. **Finish the paper properly first**, at $0: the figures of the E0b and E1 position curves and the
+   outcome tables, generated from `results/` by code like the rest; the related-work section from
+   checked sources; a complete, renumbered reference list; and an honest limitations section. No new
+   paid experiments.
+2. **Then the author decides on a blog post.** Its main angle is that **the study was carried out
+   primarily by AI agents with minimal human supervision**, so prepare the material for that too:
+   `paper/how-this-was-done.md`, built from the repository's own records (git history, the STATUS.md log
+   and run journal, BUDGET.md, PREREGISTRATION.md's dated deviations, the gates and approvals). It should
+   say plainly what the agents did (design, code, runs, analysis, writing) and what the human did
+   (the idea, approvals and spending, the catalogue hand check, the decisions at each gate), with dates,
+   time and money spent, and where the agents went wrong or needed correcting. Every number comes from
+   those records; nothing is estimated from memory.
+3. Leave `outcome` as `open` until the author has decided; don't submit or publish anything.
+
 ## Author's note: paid gates deferred (2026-10-29)
 
 The author has deferred every request that costs money or needs a new account, key or prepaid budget
@@ -313,3 +331,4 @@ changes, so it's always clear what runs here and with what access.
   `docs/paper.md` §8. Next: a figure of the E0b/E1 curves from `results/`, the related-work paragraph
   from checked sources, and renumbering the references. `outcome` stays `open` until you settle the venue.
   Nothing is waiting for your approval.
+- 2026-11-09 (author, via Claude in a session): finish the paper (figures, related work, references, limitations; $0), then prepare `paper/how-this-was-done.md` on how the study was run by AI agents with minimal human supervision, as the likely angle of a blog post. No submission decided; see the author's note above.
