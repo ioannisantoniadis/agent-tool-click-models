@@ -216,7 +216,7 @@ ALLOWED = [
     r"Haiku 5\.5", r"Sonnet 5\.5", r"Qwen3\.5-9B", r"Qwen3-8B", r"GPT-5 mini", r"Claude",
     r"\bE0b?\b", r"\bE[123]\b", r"\bH[1-5]b?\b", r"\bM[0-9]\b", r"\bc(?:3|4|10)\b",
     r"K = 5 and 20", r"K = (?:5|20)\b", r"K ≥ 50", r"\b6[–-]10\b", r"\b11[–-]15\b", r"\b16[–-]20\b",
-    r"temperature[- ]0", r"β = 0", r"1\[i capable\]", r"Table [12]\b", r"position 1\b", r"β_c(?:3|4|10)\b", r"K ∈ \{5, 20\}", r"positions? 1[–-]5", r"positions? 1[–-]20",
+    r"temperature[- ]0", r"β = 0", r"1\[i capable\]", r"Table [12]\b", r"SHA-256", r"position 1\b", r"β_c(?:3|4|10)\b", r"K ∈ \{5, 20\}", r"positions? 1[–-]5", r"positions? 1[–-]20",
     r"positions 6[–-]10, 11[–-]15 and 16[–-]20", r"\b1[–-]5\b",
     r"0\.05/8", r"0\.05/6", r"0\.00625", r"0\.0083", r"\[0\.40, 0\.60\]", r"\[0\.3, 0\.9\]",
     r"MAE (?:of at most |≤ )0\.05", r"≤ 0\.05", r"≥ 0\.2", r"\b95%", r"\b50%", r"\b100%", r"\b20%",

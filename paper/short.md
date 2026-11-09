@@ -163,18 +163,20 @@ across models and cells, so choices are largely, not fully, deterministic.
 When one tool fits, models find it anywhere in a list of 20. When several fit, position can tip the
 choice, strongly for some model and family pairs (Sonnet 5.5 and Qwen3.5-9B in c4), weakly or not at
 all in others (both E1 models in c3 and c10), and the shape changes with the family. A harness that
-estimated a model's curve on one tool family and corrected rankings on another would be fitting noise.
+estimated a model's curve on one tool family and corrected rankings on another would get no support
+from these data.
 The practical upshot is modest: position bias here changes which of several adequate tools is used,
 not whether the job gets done, so it is a fairness concern for tool providers more than a reliability
 concern for users.
 
 *What it does not say.* E1 tested two models; Sonnet 5.5, the model with the clearest E0b effect, was
 deferred by design (cheapest step first) and not run in E1. The stop rule we committed to before E1
-ends the study rather than adding it. E0b can only rule out effects above about ten points of the
-choices between two capable tools; smaller effects, longer lists (K ≥ 50, where lost-in-the-middle
+ends the study rather than adding it. At E0b's size, a position effect smaller than about ten points of
+the choices between two capable tools could not be told from none (`data/e0b_decision_check.json`);
+E1, though larger, did not set out to bound small effects. Longer lists (K ≥ 50, where lost-in-the-middle
 effects [16] would show) and other formats (numbered text lists, multi-step agents) were not tested.
 Families came from one benchmark with normalised descriptions and empty schemas; in the wild,
-descriptions and schemas differ, and they move choice more than position does [2][22][28].
+descriptions and schemas differ, and wording is known to move tool choice [2][22][28].
 
 *Deviations.* E1 was rebuilt on two-capable lists after E0 showed ceiling accuracy, and H1 was
 restated for that design (transfer of tool A's share, a likelihood-ratio criterion and a flat
@@ -183,9 +185,13 @@ before the first call of the run it governs; none was made after seeing that run
 
 ## 5. Reproducibility
 
-Code, trial designs, ids, seeds, per-call logs (without dataset text) and every result file are in the
-repository; `experiments/LOG.md` records each run with its commit, and `BUDGET.md` its spend. The
-source data are rebuilt from BiasBusters at a pinned commit by `scripts/01_fetch.py`.
+Code, trial designs, ids, seeds and every result file are in the repository; `experiments/LOG.md`
+records each run with its commit, and `BUDGET.md` its spend. E1's per-call records (trial ids, costs
+and called positions, without dataset text) are in `data/runs/e1/`, from which its parsed outcomes can
+be restored (`scripts/16_checkpoint.py`). E0's and E0b's per-call logs were kept only in the run
+containers, which no longer exist; their result files record each log's SHA-256, but those two
+analyses cannot be re-run from the repository without new calls. The source data are rebuilt from
+BiasBusters at a pinned commit by `scripts/01_fetch.py`.
 
 ## References
 
