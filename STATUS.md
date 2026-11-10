@@ -2,7 +2,7 @@
 stage: writing       # where the project is now; see the list below
 next_checkpoint: 2026-11-15   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-09
+updated: 2026-11-10
 needs: []                # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
@@ -15,7 +15,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
-run: {started: 2026-11-10T03:05:00Z, step: "paper: figures of the E0b/E1 curves from results/ ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-10T03:05:00Z, step: "done: paper figures, related work, limitations, renumbered references ($0)", finished: 2026-11-10T04:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -332,3 +332,12 @@ changes, so it's always clear what runs here and with what access.
   from checked sources, and renumbering the references. `outcome` stays `open` until you settle the venue.
   Nothing is waiting for your approval.
 - 2026-11-09 (author, via Claude in a session): finish the paper (figures, related work, references, limitations; $0), then prepare `paper/how-this-was-done.md` on how the study was run by AI agents with minimal human supervision, as the likely angle of a blog post. No submission decided; see the author's note above.
+- 2026-11-10: finished the short paper's remaining items, all at $0 and from `results/` by code
+  (`paper/short.md`): Figures 1 and 2, the E0b and E1 position curves with 95% intervals
+  (`scripts/18_figures.py`, `paper/figures/`); a §2 Related work whose claims were checked against each
+  source's arXiv abstract page (or the garden's review), with what was not checked noted in
+  `paper/README.md`; a Limitations list (among them: the pooled E1 test could hide opposite effects in
+  the two families, and the E0b effect comes from one family); and references renumbered by first
+  citation in the renderer, 15 cited. 174 tests pass. Next: `paper/how-this-was-done.md` from the
+  repository's records, as the author asked. Nothing is waiting for your approval; `outcome` stays
+  `open` until you decide on the blog post.
