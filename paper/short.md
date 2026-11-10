@@ -29,11 +29,11 @@ against per-model click-model corrections for tool lists of this kind.
 
 ## 1. Introduction
 
-A harness that shows an agent a ranked list of tools (a tool-search result [26], a registry, a
+A harness that shows an agent a ranked list of tools (a tool-search result [1], a registry, a
 retriever's top-K) sits where a search engine sits for a human user. Agents are known to be sensitive
-to the order and wording of options [1][2][15][16][22], and in shopping, choice models with position
-effects have been fitted per model [8][21]. If an agent's position curve were stable, the click-model
-toolkit [4][5] and unbiased learning-to-rank [17] would carry over: estimate the curve once, then
+to the order and wording of options [2][3][4][5][6], and in shopping, choice models with position
+effects have been fitted per model [7][8]. If an agent's position curve were stable, the click-model
+toolkit [9][10] and unbiased learning-to-rank [11] would carry over: estimate the curve once, then
 correct logged choices or decide when to shuffle a ranking.
 
 We asked whether that first step holds. Our preregistered hypotheses were that a position curve fitted
@@ -44,9 +44,45 @@ written before its first call: a pilot with one capable tool per list (E0), a ha
 tested in E1. We report it as a null with its design, because the conditions under which position does
 and does not matter are themselves useful to anyone building tool search.
 
-## 2. Setup
+## 2. Related work
 
-**Tools and queries.** BiasBusters [1] groups ToolBench endpoints into clusters of five functionally
+*Tool-selection bias.* BiasBusters [2] built the benchmark we draw on: categories of functionally
+equivalent tools from different providers, on which seven LLMs either fixate on one provider or favour
+tools that appear earlier in the context. Semantic alignment between query and metadata was the
+strongest driver, and its mitigation filters tools to a relevant subset and then samples uniformly.
+Edited descriptions can draw more than ten times the usage of the originals [3]. With identical
+two-tool listings, the first-listed tool was picked far more often by two OpenAI models, and Wang
+recommends that registries randomise order [6]. Li et al. [12] change one metadata factor at a time
+with positions balanced, fit conditional logistic regressions, and find that when only one schema
+satisfies an explicit requirement, all five models they test select it despite position preferences.
+Our E0 agrees with that last finding. E0b and E1 sit between the two designs: the capable tools are
+equal, but the list also holds near-misses, and we ask whether the position curve generalises.
+
+*Agents as consumers of rankings.* ACES [7] fits a conditional logit with position effects per model
+to shopping agents' choices in a mock marketplace, and finds strong position biases that vary across
+providers and model versions. Wadi and Ma [8] compare shopping agents with human field data: rank
+lowers inspection less for agents than for humans, middle listings show a lost-in-the-middle dip, and
+position effects at the choice stage concentrate at lower reasoning effort. Our results fit this
+picture of position effects that depend on the model and the setting; what we add is the tool
+setting, capability held equal among several tools, and a direct test of whether a fitted curve
+transfers between task families.
+
+*Position bias in LLMs.* Reordering options moves multiple-choice answers, and the sensitivity
+appears when a model is uncertain among its top two or three choices [4]. Models use information at
+the start and end of a long context better than in the middle [5], and LLM listwise rerankers
+under-rank passages near the end of their input [13]. The first of these matches what we see with
+tools: position mattered only when two tools could both do the job.
+
+*Click models and learning to rank.* Position-bias click models from web search [9][10] supply the
+propensities with which unbiased learning to rank reweights clicks [11]. Dynamic learning to rank
+integrates such unbiased estimators into the feedback loop to control fairness of exposure for item
+providers [14], and position-aware multinomial-logit bandits learn assortment and placement for a user
+assumed to choose by an MNL with position effects [15]. Each needs a position curve stable enough to
+estimate once and reuse. That premise is what H1 tested for agents choosing tools.
+
+## 3. Setup
+
+**Tools and queries.** BiasBusters [2] groups ToolBench endpoints into clusters of five functionally
 equivalent tools, each with 100 queries every one of them can answer. A cluster is a *task family*.
 Families were assigned to experiments by a seeded split before any call: E0 and E0b use c4 (IP
 geolocation); E1 uses c3 (news headlines) and c10 (weather forecasts). *Near-miss* distractors (tools
@@ -83,16 +119,17 @@ H1b holds if, for both models, the spread at K = 5 is larger at the hard tier th
 with an interval excluding 0. The author's stop rule: if no model has a positional curve that beats the
 flat baseline anywhere, write up and stop.
 
-## 3. Results
+## 4. Results
 
 **E0: no close calls.** With one capable tool per list, the three models made 0
 wrong-tool choices in 3,900 trials. Sonnet 5.5 and Qwen3.5-9B chose the capable tool in
 every trial; Haiku 5.5's misses (42) were all text replies with no call. With
 no wrong choice the logit's likelihood does not depend on β, so no position curve was measured; the
 preregistered rule returned `author_decides`. This agrees with reports that a clearly fitting tool is
-picked wherever it sits [22][28].
+picked wherever it sits [12].
 
-**E0b: position decides between equals, in one family.** Table 1 gives the per-model tests. Again
+**E0b: position decides between equals, in one family.** Table 1 gives the per-model tests and
+Figure 1 the curves. Again
 0 of 3,841 choices went to a near-miss, so position never made a model pick
 a tool that could not do the job; it moved which of the two capable tools was taken. By the rule,
 Sonnet 5.5 and Qwen3.5-9B show position (decision `position_found`). Sonnet 5.5 was positional at
@@ -114,7 +151,13 @@ capable choices, the share taking the earlier-listed of the two.*
 | Qwen3.5-9B | 5 | 0.998 | 0.36 [0.22, 0.79] | 0.199 | 0.47 [0.42, 0.51] | no |
 | Qwen3.5-9B | 20 | 0.996 | 0.66 [0.31, 1.25] | 3.5 × 10^-14 | 0.66 [0.62, 0.69] | yes |
 
-**E1: no positional curve, no transfer.** Table 2 gives every cell. Neither Haiku 5.5 nor Qwen3.5-9B
+![Figure 1](figures/fig1_e0b_curves.svg)
+
+*Figure 1. E0b position curves (family c4, hard tier): β of each position relative to position 1,
+with 95% bootstrap intervals over queries; the legend gives each curve's likelihood-ratio p. Drawn
+from `results/E0b_fit.json` by `scripts/18_figures.py`.*
+
+**E1: no positional curve, no transfer.** Table 2 gives every cell and Figure 2 the curves. Neither Haiku 5.5 nor Qwen3.5-9B
 had a positional curve in any of the 8 cells at the corrected level; the smallest p was
 0.009 (Haiku 5.5, K = 20, 50% tier). No K was therefore testable and neither model supports H1, so H1 is
 **refuted**. The transfer test fails on its own terms as well: the curve transferred from the
@@ -140,6 +183,13 @@ families pooled; positional if p < 0.05/8. MAE: cross-family transfer of tool A'
 | Qwen3.5-9B | 20 / hard | 0.999 / 0.973 | 0.034 | no | 0.061 | 0.045 | 0.53 [0.51, 0.55] |
 | Qwen3.5-9B | 20 / 50% | 0.998 / 0.963 | 0.291 | no | 0.068 | 0.054 | 0.53 [0.51, 0.56] |
 
+![Figure 2](figures/fig2_e1_curves.svg)
+
+*Figure 2. E1 position curves, families c3 and c10 pooled (the fit the likelihood-ratio test uses),
+for each K and tier, with 95% bootstrap intervals over queries. A curve counts as positional only at
+p < 0.05/8. The vertical scale is narrower than in Figure 1. Drawn from `results/E1_h1.json` by
+`scripts/18_figures.py`.*
+
 **Exploratory (not preregistered tests).** Three patterns help read the null. (i) *A small primacy
 remains.* Haiku 5.5's earlier-tool share was 0.54
 [0.52, 0.57] at K = 20 (50% tier), and in 6 of
@@ -157,7 +207,7 @@ overall (0.60): its curve peaks after the first slot. At temperature 0, the repe
 default-temperature twins in between 0.81 and 0.96 of cases
 across models and cells, so choices are largely, not fully, deterministic.
 
-## 4. Discussion
+## 5. Discussion
 
 *What the null says.* For tool lists like these, a per-model position curve is not a portable object.
 When one tool fits, models find it anywhere in a list of 20. When several fit, position can tip the
@@ -169,21 +219,40 @@ The practical upshot is modest: position bias here changes which of several adeq
 not whether the job gets done, so it is a fairness concern for tool providers more than a reliability
 concern for users.
 
-*What it does not say.* E1 tested two models; Sonnet 5.5, the model with the clearest E0b effect, was
-deferred by design (cheapest step first) and not run in E1. The stop rule we committed to before E1
-ends the study rather than adding it. At E0b's size, a position effect smaller than about ten points of
-the choices between two capable tools could not be told from none (`data/e0b_decision_check.json`);
-E1, though larger, did not set out to bound small effects. Longer lists (K ≥ 50, where lost-in-the-middle
-effects [16] would show) and other formats (numbered text lists, multi-step agents) were not tested.
-Families came from one benchmark with normalised descriptions and empty schemas; in the wild,
-descriptions and schemas differ, and wording is known to move tool choice [2][22][28].
+### Limitations
+
+- *Two models in E1.* Sonnet 5.5, the model with the clearest E0b effect, was deferred by design
+  (cheapest step first) and not run in E1; the stop rule we committed to before E1 ends the study
+  rather than adding it. The models are served through an API with each provider's default sampling
+  and may change without notice; ACES saw position effects change between model versions [7].
+- *One family showed position.* The E0b effect comes from a single family, c4, which was also the
+  pilot family; it was not replicated on another family before E1, and E1's families did not show it.
+- *Pooling may hide opposite effects.* E1's preregistered test pools the two families, and the
+  exploratory per-family curves differ; effects of opposite sign in c3 and c10 could partly cancel
+  in the pooled fit. We report the test as preregistered and the family split as exploratory.
+- *Small effects.* At E0b's size, a position effect smaller than about ten points of the choices
+  between two capable tools could not be told from none (`data/e0b_decision_check.json`); E1, though
+  larger, did not set out to bound small effects.
+- *Format.* Single-turn requests, one tool call, tools passed as function definitions, at most
+  K = 20 tools. Longer lists (K ≥ 50, where lost-in-the-middle effects [5] would show), numbered
+  text lists and multi-step agents were not tested.
+- *Tools.* Three families from one benchmark, with descriptions normalised and schemas emptied so
+  that only names, descriptions and position differ. In the wild, descriptions and schemas differ,
+  and both are known to move tool choice [3][6][12].
+- *Labels.* The near-miss distractors were checked by one person (the first author), without a
+  second rater, and the capable tools' fitness for each query by a model (GPT-5 mini), not by people.
+- *Records.* E0's and E0b's per-call logs were not kept in the repository (§6), so those two
+  analyses cannot be re-run without new calls.
+- *Who did the work.* AI agents wrote the code, ran the experiments and the analyses and drafted
+  this text, under the first author's approval at each spending gate and decision point. Every number here is read from result files by code, and the decision rules were fixed before
+  each run, but the prose has had less human review than is usual.
 
 *Deviations.* E1 was rebuilt on two-capable lists after E0 showed ceiling accuracy, and H1 was
 restated for that design (transfer of tool A's share, a likelihood-ratio criterion and a flat
 baseline in place of the accuracy window). Every change was written into `PREREGISTRATION.md`, dated,
 before the first call of the run it governs; none was made after seeing that run's data.
 
-## 5. Reproducibility
+## 6. Reproducibility
 
 Code, trial designs, ids, seeds and every result file are in the repository; `experiments/LOG.md`
 records each run with its commit, and `BUDGET.md` its spend. E1's per-call records (trial ids, costs
@@ -195,25 +264,37 @@ BiasBusters at a pinned commit by `scripts/01_fetch.py`.
 
 ## References
 
-1. Blankenstein, T. et al. "BiasBusters: Uncovering and Mitigating Tool Selection Bias in Large
-   Language Models." arXiv:2510.00307; ICLR 2026.
-2. Faghih, K. et al. "Tool Preferences in Agentic LLMs are Unreliable." arXiv:2505.18135; EMNLP 2025.
-4. Craswell, N., Zoeter, O., Taylor, M. and Ramsey, B. "An experimental comparison of click
-   position-bias models." WSDM 2008.
-5. Chuklin, A., Markov, I. and de Rijke, M. *Click Models for Web Search.* Morgan & Claypool, 2015.
-8. Allouah, A. et al. "What Is Your AI Agent Buying? Evaluation, Biases, Model Dependence, & Emerging
-   Implications for Agentic E-Commerce." arXiv:2508.02630.
-15. Pezeshkpour, P. and Hruschka, E. "Large Language Models Sensitivity to The Order of Options in
-    Multiple-Choice Questions." arXiv:2308.11483.
-16. Liu, N. F. et al. "Lost in the Middle: How Language Models Use Long Contexts." TACL 2024.
-17. Joachims, T., Swaminathan, A. and Schnabel, T. "Unbiased Learning-to-Rank with Biased Feedback."
-    WSDM 2017.
-21. Wadi, D. and Ma, Y. "Does Rank Still Matter? Position Bias When AI Agents Shop on Our Behalf."
-    arXiv:2608.22697.
-22. Wang, H. "Advertising to Agents: Measuring Description-Framing Bias in LLM Tool Selection."
-    arXiv:2605.23916.
-26. Anthropic. "Tool search tool." Claude Platform documentation, accessed 26 October 2026.
-28. Li, X., Qiao, F. and Gao, X. "Which Metadata Matters for LLM Tool Selection in MCP? Evidence from
-    Controlled Factor-Level Interventions." arXiv:2610.14334.
-
-*Reference numbers follow `docs/paper.md`; they will be renumbered for submission.*
+1. Anthropic. "Tool search tool." Claude Platform documentation, accessed 26 October 2026.
+   https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool
+2. Blankenstein, T., Yu, J., Li, Z., Plachouras, V., Sengupta, S., Torr, P., Gal, Y., Paren, A. and
+   Bibi, A. "BiasBusters: Uncovering and Mitigating Tool Selection Bias in Large Language Models."
+   ICLR 2026; arXiv:2510.00307. https://arxiv.org/abs/2510.00307
+3. Faghih, K., Wang, W., Cheng, Y., Bharti, S. et al. "Tool Preferences in Agentic LLMs are
+   Unreliable." EMNLP 2025; arXiv:2505.18135. https://arxiv.org/abs/2505.18135
+4. Pezeshkpour, P. and Hruschka, E. "Large Language Models Sensitivity to The Order of Options in
+   Multiple-Choice Questions." arXiv:2308.11483, 2023. https://arxiv.org/abs/2308.11483
+5. Liu, N. F., Lin, K., Hewitt, J., Paranjape, A. et al. "Lost in the Middle: How Language Models Use
+   Long Contexts." TACL 2024; arXiv:2307.03172. https://arxiv.org/abs/2307.03172
+6. Wang, H. K. "Advertising to Agents: Measuring Description-Framing Bias in LLM Tool Selection."
+   arXiv:2605.23916, 2026. https://arxiv.org/abs/2605.23916
+7. Allouah, A., Besbes, O., Figueroa, J. D., Kanoria, Y. and Kumar, A. "What Is Your AI Agent Buying?
+   Evaluation, Biases, Model Dependence, & Emerging Implications for Agentic E-Commerce."
+   arXiv:2508.02630, 2025. https://arxiv.org/abs/2508.02630
+8. Wadi, D. and Ma, Y. "Does Rank Still Matter? Position Bias When AI Agents Shop on Our Behalf."
+   arXiv:2608.22697, 2026. https://arxiv.org/abs/2608.22697
+9. Craswell, N., Zoeter, O., Taylor, M. and Ramsey, B. "An experimental comparison of click
+   position-bias models." WSDM 2008, pp. 87–94. https://doi.org/10.1145/1341531.1341545
+10. Chuklin, A., Markov, I. and de Rijke, M. *Click Models for Web Search.* Morgan & Claypool, 2015.
+    https://doi.org/10.1007/978-3-031-02294-4
+11. Joachims, T., Swaminathan, A. and Schnabel, T. "Unbiased Learning-to-Rank with Biased Feedback."
+    WSDM 2017; arXiv:1608.04468. https://arxiv.org/abs/1608.04468
+12. Li, X., Qiao, F. and Gao, X. "Which Metadata Matters for LLM Tool Selection in MCP? Evidence from
+    Controlled Factor-Level Interventions." arXiv:2610.14334, 2026. https://arxiv.org/abs/2610.14334
+13. Qiao, J., Huang, J., Ma, X., Wang, S., Yin, D., Kanoulas, E. and Yates, A. "LLM-based Listwise
+    Reranking under the Effect of Positional Bias." arXiv:2604.03642, 2026.
+    https://arxiv.org/abs/2604.03642
+14. Morik, M., Singh, A., Hong, J. and Joachims, T. "Controlling Fairness and Bias in Dynamic
+    Learning-to-Rank." SIGIR 2020; arXiv:2005.14713. https://arxiv.org/abs/2005.14713
+15. Chen, X., Dai, S., Lyu, J. and Zhou, Y. "Learning in Position-Aware Multinomial Logit Bandits: From
+    Multiplicative to General Position Effects." arXiv:2605.17238, 2026.
+    https://arxiv.org/abs/2605.17238

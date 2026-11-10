@@ -210,13 +210,59 @@ def render(template: str, numbers: dict[str, str]) -> str:
     return PLACEHOLDER.sub(lambda mt: numbers[mt.group(1)], template)
 
 
+_CITE = re.compile(r"\[(\d+)\]")
+_REF_ENTRY = re.compile(r"^(\d+)\. ")
+
+
+def renumber_references(text: str) -> str:
+    """Renumber `[n]` citations by first appearance and rebuild the reference list to match.
+
+    The template cites by the numbers of `docs/paper.md`'s reference list and carries those entries
+    under `## References`. Cited entries are kept, renumbered in order of first citation; uncited
+    ones are dropped, and a citation with no entry is an error. Anything after the list's entries
+    (a closing note in italics) is dropped too.
+    """
+    head, sep, tail = text.partition("\n## References\n")
+    if not sep:
+        raise ValueError("no '## References' section")
+    entries: dict[int, list[str]] = {}
+    cur = None
+    for line in tail.splitlines():
+        mt = _REF_ENTRY.match(line)
+        if mt:
+            cur = int(mt.group(1))
+            entries[cur] = [line[mt.end():]]
+        elif cur is not None and line.startswith("   ") and line.strip():
+            entries[cur].append(line.strip())
+        elif line.strip():
+            cur = None
+    order: dict[int, int] = {}
+    for mt in _CITE.finditer(head):
+        order.setdefault(int(mt.group(1)), len(order) + 1)
+    missing = sorted(set(order) - set(entries))
+    if missing:
+        raise KeyError(f"cited but not in the reference list: {missing}")
+    body = _CITE.sub(lambda mt: f"[{order[int(mt.group(1))]}]", head)
+    refs = []
+    for old, new in sorted(order.items(), key=lambda kv: kv[1]):
+        first, *rest = entries[old]
+        pad = " " * len(f"{new}. ")
+        refs.append(f"{new}. {first}" + "".join(f"\n{pad}{r}" for r in rest))
+    return body + sep + "\n" + "\n".join(refs) + "\n"
+
+
+def render_paper(template: str, numbers: dict[str, str]) -> str:
+    """The paper as published: placeholders filled, then references renumbered."""
+    return renumber_references(render(template, numbers))
+
+
 # Design constants and names that may be typed into the template: they are fixed by the
 # preregistration or the design, not measured. Anything else with a digit must be a placeholder.
 ALLOWED = [
     r"Haiku 5\.5", r"Sonnet 5\.5", r"Qwen3\.5-9B", r"Qwen3-8B", r"GPT-5 mini", r"Claude",
     r"\bE0b?\b", r"\bE[123]\b", r"\bH[1-5]b?\b", r"\bM[0-9]\b", r"\bc(?:3|4|10)\b",
     r"K = 5 and 20", r"K = (?:5|20)\b", r"K ≥ 50", r"\b6[–-]10\b", r"\b11[–-]15\b", r"\b16[–-]20\b",
-    r"temperature[- ]0", r"β = 0", r"1\[i capable\]", r"Table [12]\b", r"SHA-256", r"position 1\b", r"β_c(?:3|4|10)\b", r"K ∈ \{5, 20\}", r"positions? 1[–-]5", r"positions? 1[–-]20",
+    r"temperature[- ]0", r"β = 0", r"1\[i capable\]", r"Table [12]\b", r"Figure [12]\b", r"!\[[^\]]*\]\([^)]*\)", r"SHA-256", r"position 1\b", r"β_c(?:3|4|10)\b", r"K ∈ \{5, 20\}", r"positions? 1[–-]5", r"positions? 1[–-]20",
     r"positions 6[–-]10, 11[–-]15 and 16[–-]20", r"\b1[–-]5\b",
     r"0\.05/8", r"0\.05/6", r"0\.00625", r"0\.0083", r"\[0\.40, 0\.60\]", r"\[0\.3, 0\.9\]",
     r"MAE (?:of at most |≤ )0\.05", r"≤ 0\.05", r"≥ 0\.2", r"\b95%", r"\b50%", r"\b100%", r"\b20%",

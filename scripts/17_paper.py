@@ -34,7 +34,7 @@ def main() -> int:
         print("template has digits that are not placeholders or design constants:", *bad, sep="\n  ")
         return 1
     numbers = pn.collect(a.results)
-    text = pn.render(template, numbers)
+    text = pn.render_paper(template, numbers)
     nums = json.dumps({k: v for k, v in sorted(numbers.items()) if not k.startswith("table.")},
                       indent=1, ensure_ascii=False) + "\n"
     if a.check:

@@ -40,7 +40,7 @@ def test_template_is_clean_and_complete():
     t = TEMPLATE.read_text()
     assert pn.lint(t) == []
     n = pn.collect(RESULTS)
-    out = pn.render(t, n)
+    out = pn.render_paper(t, n)
     assert "{{" not in out
 
 
@@ -74,5 +74,25 @@ def test_refuses_dry_run(tmp_path):
 
 def test_rendered_paper_is_current():
     n = pn.collect(RESULTS)
-    assert (ROOT / "paper/short.md").read_text() == pn.render(TEMPLATE.read_text(), n), \
+    assert (ROOT / "paper/short.md").read_text() == pn.render_paper(TEMPLATE.read_text(), n), \
         "paper/short.md is stale: run scripts/17_paper.py"
+
+
+def test_renumber_references_by_first_citation():
+    t = ("See [9] and [4][9], then [2].\n\n## References\n\n"
+         "2. Two, A. Title.\n   https://x/2\n4. Four, B.\n7. Seven (uncited).\n9. Nine, C.\n\n*note*\n")
+    out = pn.renumber_references(t)
+    assert out.startswith("See [1] and [2][1], then [3].")
+    assert out.split("## References\n")[1] == "\n1. Nine, C.\n2. Four, B.\n3. Two, A. Title.\n   https://x/2\n"
+    with pytest.raises(KeyError, match="5"):
+        pn.renumber_references("[5]\n## References\n1. One.\n")
+
+
+def test_paper_references_complete_and_in_order():
+    import re
+    out = pn.render_paper(TEMPLATE.read_text(), pn.collect(RESULTS))
+    body, refs = out.split("\n## References\n")
+    cited = [int(c) for c in re.findall(r"\[(\d+)\]", body)]
+    firsts = list(dict.fromkeys(cited))
+    assert firsts == list(range(1, len(firsts) + 1))
+    assert [int(n) for n in re.findall(r"^(\d+)\. ", refs, re.M)] == firsts
