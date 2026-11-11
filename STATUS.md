@@ -2,6 +2,12 @@
 stage: writing       # where the project is now; see the list below
 next_checkpoint: 2026-11-15   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
+findings: "When an agent picks between equally capable tools in a ranked list, position sometimes decides which one it takes, but the effect is specific to the tool family and mostly small: in the preregistered experiment no position curve learned on one family predicted choices on another better than ignoring position (0 of 8 model \u00d7 condition cells). Both hypotheses were refuted and the study stopped by its own rule on 2026-11-08. With one capable tool per list, models never picked a wrong tool (0 errors in 3,900 trials)."
+outputs:
+  - {title: "Short paper (draft, not submitted)", path: paper/short.md}
+  - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
+  - {title: "Preregistration", path: PREREGISTRATION.md}
+spent: "$18.47 API (of $30 approved)"
 updated: 2026-11-11
 needs: []                # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
@@ -26,6 +32,11 @@ request appears under `needs`. Keep it current: change `stage` when the project 
 `next_checkpoint` to the next decision point, and when the project ends replace `open` with one line on
 what happened ("H1 refuted at the minimal experiment; stopped", "submitted to an ICLR 2027 workshop",
 "first paying customer"). That line goes into the garden's `taste.md`.
+
+`findings`, `outputs` and `spent` feed the *Results* section of the garden's README, the record of what
+every idea that left the garden turned into. Update them whenever a result, a paper, a write-up, a demo
+or a new spend lands: `findings` in plain words a non-specialist could follow (what was found, not what
+was done), `outputs` as links to the finished documents in this repo, `spent` from `BUDGET.md`.
 
 Stages for research: `plan` · `scaffolding` · `minimal-experiment` · `full-study` · `writing` ·
 `submitted` · `published` · `stopped`. For ventures and products: `plan` · `demand-test` · `building` ·
