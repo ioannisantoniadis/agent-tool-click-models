@@ -2,7 +2,7 @@
 stage: writing       # where the project is now; see the list below
 next_checkpoint: 2026-11-15   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
-updated: 2026-11-10
+updated: 2026-11-11
 needs: []                # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
@@ -15,7 +15,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
-run: {started: 2026-11-11T03:05:00Z, step: "writing paper/how-this-was-done.md from the repo records ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-11T03:05:00Z, step: "done: paper/how-this-was-done.md from the repo records ($0)", finished: 2026-11-11T04:10:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -341,3 +341,18 @@ changes, so it's always clear what runs here and with what access.
   citation in the renderer, 15 cited. 174 tests pass. Next: `paper/how-this-was-done.md` from the
   repository's records, as the author asked. Nothing is waiting for your approval; `outcome` stays
   `open` until you decide on the blog post.
+- 2026-11-11: wrote `paper/how-this-was-done.md`, as the author asked ($0, no calls): how the study was
+  run by AI agents with light human supervision, built only from the repository's records. Every
+  number (calendar days, commits by the agent and by the author, the ten gates with request and
+  approval commits and days waiting, spend per gate, paid calls, code size, deviations) is read by
+  `scripts/19_howto.py` / `src/clickmodels/howto_records.py` from git history and the record files as
+  they stood at a fixed cut-off commit (`1029dba`, end of 2026-11-10), so later commits don't make it
+  stale; a lint refuses typed-in numbers. It covers what the agents did, what the author did, a
+  timeline, and eight places where the agents went wrong or needed correcting (among them the
+  nonexistent Qwen3-8B id, the label check nearly skipped, and the lost E0/E0b call logs). It also
+  says what the records can't show: neither the agents' hours nor the author's time were logged, and
+  the agent/session split rests on commit trailers (one approval, `data-source`, has none). Found: this
+  session's clone was shallow, so the script refuses to run without `git fetch --unshallow`. 8 new
+  tests, 182 pass. Author, please read it and decide on the blog post; `outcome` stays `open` until
+  you do. Nothing is waiting for your approval, and the remaining paper work is done, so tomorrow's
+  run will only make small fixes unless you ask for more.
