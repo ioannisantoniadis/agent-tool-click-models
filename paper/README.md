@@ -24,3 +24,12 @@ paper makes about an arXiv source was checked against that paper's arXiv abstrac
 search documentation and Qiao et al. rest on the garden's review (`docs/review.md`). Not checked this
 way: the two click-model classics (Craswell et al. 2008; Chuklin et al. 2015), cited only as standard
 background, and Wang's full text (only its abstract's claims are used).
+
+## How this was done (for a possible blog post)
+
+`how-this-was-done.md` describes how the study was run by AI agents with light human supervision, as
+the author asked on 2026-11-09. Its prose is in `how-this-was-done.template.md`; `scripts/19_howto.py`
+fills it with values read by `src/clickmodels/howto_records.py` from the repository's records as they
+stood at the cut-off commit the template names (git history, `STATUS.md`, `BUDGET.md`,
+`PREREGISTRATION.md`, `experiments/LOG.md`, `results/`, `data/`), and writes them to `how_numbers.json`.
+Edit the template, never the rendered file. It needs the full git history (`git fetch --unshallow`).
