@@ -22,7 +22,8 @@ The rules below protect the result. Follow them even when it's inconvenient.
    happens only under an approved gate (below) and never beyond its limit.
 6. **Report what happened, including nulls.** A refuted hypothesis is a result. Don't change the
    analysis after seeing the data to rescue it; if you explore, label it exploratory.
-7. Keep `STATUS.md` current; its front matter is how the garden follows this project. Don't push to
+7. **Pilot every human task** before the full one (below, *People's time*).
+8. Keep `STATUS.md` current; its front matter is how the garden follows this project. Don't push to
    other repos, submit, or post preprints unless the author asks.
 
 ## Gates: ask before spending
@@ -60,6 +61,36 @@ a frontier model only after a cheap run has shown a signal, sized to the specifi
 run answers (for example, "does the effect hold for the models people deploy?"), not the full design.
 Stay within the credit the author has already loaded where you can. A request that needs more money must
 say why the output justifies it; whether to add money is the author's call.
+
+## People's time: pilot every human task before the full one
+
+Any step that asks people to rate, label, annotate, judge, check or be interviewed (the author
+included) spends their hours, and a flaw found after the hours are spent can sink the study: in
+pain-axis-validity (2026-11-13), rater 1's full 390-item sheet showed that the instructions could not
+produce the labels one condition needed, so 34 of its 60 items were lost and the study's kill signal
+nearly fired for the wrong reason. These rules exist so that never happens again.
+
+1. **Treat people's hours as a cost.** A human task is a gated request under `needs` like a paid one:
+   who does it, how many items, the estimated hours, and what the hours buy.
+2. **Check the instructions against the design before anyone sees them.** For every condition or
+   category, read the written definitions as a careful newcomer would and confirm that the labels the
+   design needs (the intended labels, the inclusion rule) follow from them for typical items and for
+   the borderline ones. Rate a stratified sample yourself strictly by the text (at least 5 items per
+   condition) and put every case where the text is ambiguous into the instructions as a worked example.
+3. **Build the yield check first.** Before any sheet goes out, write and test the script that applies
+   the preregistered inclusion or agreement rule to a sheet, complete or partial, and reports per
+   condition how many items pass, how many can still reach the quota (reserves included), and how far
+   that is from any kill or stop threshold. Check it on synthetic fills where the answer is known.
+4. **Pilot with a person, then decide.** One rater first does a short stratified pilot (about 10% of
+   the items, at least 5 per condition, ideally under 30 minutes), and you run the yield check on it the
+   same day. Release the full task only if every condition is on track for its quota with a margin and
+   nothing is near a stop threshold; otherwise fix the instructions or the items and pilot again. A
+   change to the instructions after the pilot is a new version and needs its own pilot.
+5. **Recheck after every return.** Run the yield check on each sheet as it comes back, before the next
+   person starts, and record the result in `STATUS.md`.
+6. **Record it.** Log each pilot, the instructions version it used and its yield in
+   `experiments/LOG.md`, and say in `PREREGISTRATION.md` which version the main task uses. Never send
+   a sheet whose instructions version has not passed a pilot.
 
 ## Interruptions: any run can stop mid-step
 
