@@ -8,7 +8,7 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-12
+updated: 2026-11-13
 needs: []                # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
@@ -21,7 +21,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
-run: {started: 2026-11-12T03:05:00Z, step: "done: health check, all renders reproduce ($0)", finished: 2026-11-12T03:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-13T03:05:00Z, step: "done: checked for author input; none, no work ($0)", finished: 2026-11-13T03:10:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -372,3 +372,6 @@ changes, so it's always clear what runs here and with what access.
   committed files (logged). No new work: the project is waiting for your decision on the blog post
   (see the author's note); `outcome` stays `open` until then. Nothing is waiting for your approval.
   Until you decide or ask for more, daily runs will stay this light.
+- 2026-11-13: no new commits, issues or author input since yesterday, so nothing to do ($0, no
+  calls). The code is unchanged since yesterday's check, so the tests and regenerations were not rerun.
+  The project is still waiting for your decision on the blog post; nothing is waiting for approval.
