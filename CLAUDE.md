@@ -92,6 +92,29 @@ nearly fired for the wrong reason. These rules exist so that never happens again
    `experiments/LOG.md`, and say in `PREREGISTRATION.md` which version the main task uses. Never send
    a sheet whose instructions version has not passed a pilot.
 
+## Credentials: least privilege, safest option first
+
+A credential the author hands over can do whatever its permissions allow, whoever ends up holding it.
+On 2026-11-13 a RunPod key was nearly given GraphQL read/write so that an agent could start pods;
+RunPod warns that this gives unrestricted access to the whole account. These rules exist so that never
+happens.
+
+1. **Ask for the narrowest scope that does the job**: read-only before read/write, one resource type
+   (pods, one model API, one repo) before many, one project's key before a shared one. Name the exact
+   permissions in the request, check them against the provider's current documentation or console, and
+   say what the key could do if it leaked.
+2. **Never ask for** admin, owner, *All*, account-wide, billing, or "unrestricted" permissions (RunPod:
+   never GraphQL read/write; GitHub: never a classic token or write access beyond this repo), nor for a
+   personal login, password or payment detail.
+3. **Fit the code to the scope, not the scope to the code.** If an operation is refused for lack of
+   permission, don't ask for a wider key: find the API or design that works within the scope (RunPod:
+   create and terminate pods through the REST API, `rest.runpod.io/v1/pods`, with a pods-only key). If
+   none exists, stop that line of work and explain the trade-off under `needs`, with the risk stated
+   plainly and the narrowest option first; the author decides.
+4. **Keep credentials where they belong**: network secrets only, never in files, logs, commits,
+   environment variables or other machines; anything passed to a pod or another service is its own
+   request (see the Gates section).
+
 ## Interruptions: any run can stop mid-step
 
 Your session can end at any moment: the subscription's usage limit, a crash, a timeout. Work so that an
