@@ -8,8 +8,13 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-13
-needs: []                # requests waiting for the author's approval (see "Gates" below)
+updated: 2026-11-14
+needs:                   # requests waiting for the author's approval (see "Gates" below)
+  - id: audit-wording
+    what: "Review the branch audit-wording (commit bc43620): the methods audit's findings 1-3 as wording changes to paper/short.template.md, re-rendered to paper/short.md. Abstract: 'argues against' -> 'gives no support for'; E0b marked as a pilot on one family, not replicated. Section 4: the family-shape point labelled as an untested conjecture. Section 5: the fairness-vs-reliability point labelled as interpretation. Deviations: one sentence that E0b's data motivated the E1 redesign but its rule, test level and stop rule were fixed (0db2e0d) and checked on synthetic agents (073ecbd) before E1's first call on 2026-11-08. No new numbers or analysis; numbers.json unchanged; 182 tests pass."
+    cost: "$0 (a decision; about 5 minutes to read the 25-line diff: github.com/ioannisantoniadis/agent-tool-click-models/compare/main...audit-wording)"
+    recommended_limit: $0
+    options: "(a) merge as is (recommended); (b) merge with your edits; (c) reject. Unblocks: a paper fit for the blog post per the audit. Findings 4 (second rater) and 5 (lost logs) need nothing now."
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -21,7 +26,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b, limit: $21, date: 2026-11-07, choice: "(a) all three models (Haiku 5.5, Sonnet 5.5, Qwen3.5-9B), 1,300 calls each as preregistered, hard cap $21 in code, paid through the pilot-api OpenRouter key; the author accepts that a stop result only rules out position effects above about 10 points"}
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
-run: {started: 2026-11-14T03:05:00Z, step: "drafting audit findings 1-3 wording on branch audit-wording ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-14T03:05:00Z, step: "done: audit wording on branch audit-wording, decision audit-wording raised ($0)", finished: 2026-11-14T03:40:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -376,3 +381,11 @@ changes, so it's always clear what runs here and with what access.
   calls). The code is unchanged since yesterday's check, so the tests and regenerations were not rerun.
   The project is still waiting for your decision on the blog post; nothing is waiting for approval.
 - 2026-11-14 (author, via Claude in a session): a methods audit is in `docs/methods-audit-2026-11-14.md`. Next run, $0: draft the wording changes of findings 1–3 in `paper/short.template.md` on a branch `audit-wording` (no new numbers, no new analysis; re-render with `scripts/17_paper.py`), push the branch, and add one $0 decision under needs (audit-wording) for the author to review the diff. Do not merge it yourself.
+- 2026-11-14: drafted the methods audit's findings 1–3 as wording changes on the branch `audit-wording`
+  (commit `bc43620`; $0, no calls, no new numbers): softer claims in the abstract (§1's "argues against"
+  → "gives no support for"), §4 (an untested conjecture) and §5 (interpretation, not a finding); the
+  E0b result marked in the abstract as a pilot on one family, not replicated; and one sentence in
+  Deviations dating the H1 restatement to commits `0db2e0d` and `073ecbd`, both before E1's first call.
+  Re-rendered with `scripts/17_paper.py` (`numbers.json` unchanged); 182 tests pass. Not merged.
+  **Raised `audit-wording`** ($0): please review the diff and merge, edit or reject. Nothing else is
+  waiting; the blog-post decision is still yours.
