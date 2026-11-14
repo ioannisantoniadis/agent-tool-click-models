@@ -16,16 +16,16 @@ from web search is tempting: fit an examination curve per agent and correct for 
 first premise in a preregistered study on BiasBusters/ToolBench tool families, with near-miss
 distractors mined and checked by hand. With one capable tool per list, three models (Haiku 5.5,
 Sonnet 5.5 and Qwen3.5-9B) made {{e0.out.wrong}} wrong-tool choices in {{e0.out.trials}} trials:
-position cannot move a choice that is never close. With two equally capable tools per list, position
-decided which one was taken for {{e0b.position_found_models}} in one family (likelihood-ratio
-p = {{e0b.sonnet-5.5.K20.p}} and {{e0b.qwen3.5-9b.K20.p}} at K = 20). In the preregistered minimal
+position cannot move a choice that is never close. In a pilot with two equally capable tools per list,
+on one family only and not replicated on another, position decided which one was taken for
+{{e0b.position_found_models}} (likelihood-ratio p = {{e0b.sonnet-5.5.K20.p}} and
+{{e0b.qwen3.5-9b.K20.p}} at K = 20). In the preregistered minimal
 experiment on two further families, however, no curve of Haiku 5.5 or Qwen3.5-9B was positional at the
 corrected level (smallest p = {{e1.min_p}}), and in none of {{e1.n_cells}} model × condition cells did
 a transferred position curve predict choices better than a flat one. Harder distractors did not
 steepen the curve. Both hypotheses are refuted and, by the stop rule we set before the run, the study
 ends here. In our data, position effects among capable tools exist but are family-specific and mostly small,
-which argues
-against per-model click-model corrections for tool lists of this kind.
+which gives no support for per-model click-model corrections for tool lists of this kind.
 
 ## 1. Introduction
 
@@ -183,8 +183,8 @@ from the E0b effect in c4. (ii) *The curves differ between families.* In {{e1.n_
 excluding zero at some position. For Haiku 5.5 at K = 5, hard tier, at position {{e1.haiku-5.5.K5.hard.famdiff_last_pos}} it was
 {{e1.haiku-5.5.K5.hard.famdiff_last}} {{e1.haiku-5.5.K5.hard.famdiff_last_ci}}; for Qwen3.5-9B at K = 20,
 50% tier, it was {{e1.qwen3.5-9b.K20.50.famdiff_last}} {{e1.qwen3.5-9b.K20.50.famdiff_last_ci}} in the
-last bin. Where a curve can be seen, its shape depends on the family, which suggests more data alone
-would not rescue transfer.
+last bin. Where a curve can be seen, its shape depends on the family. We conjecture, without having
+tested it, that more data alone would not rescue transfer.
 (iii) *Not simply primacy.* In E0b, Sonnet 5.5 took tool A at position 1 in only
 {{e0b.sonnet-5.5.K20.a_share_pos1}} of capable choices at K = 20, while preferring the earlier tool
 overall ({{e0b.sonnet-5.5.K20.share}}): its curve peaks after the first slot. At temperature 0, the repeats chose the same position as their
@@ -200,8 +200,8 @@ all in others (both E1 models in c3 and c10), and the shape changes with the fam
 estimated a model's curve on one tool family and corrected rankings on another would get no support
 from these data.
 The practical upshot is modest: position bias here changes which of several adequate tools is used,
-not whether the job gets done, so it is a fairness concern for tool providers more than a reliability
-concern for users.
+not whether the job gets done. Our interpretation, not a finding of this study, is that this makes it
+more a fairness concern for tool providers than a reliability concern for users.
 
 ### Limitations
 
@@ -233,8 +233,11 @@ concern for users.
 
 *Deviations.* E1 was rebuilt on two-capable lists after E0 showed ceiling accuracy, and H1 was
 restated for that design (transfer of tool A's share, a likelihood-ratio criterion and a flat
-baseline in place of the accuracy window). Every change was written into `PREREGISTRATION.md`, dated,
-before the first call of the run it governs; none was made after seeing that run's data.
+baseline in place of the accuracy window). E0b's data motivated this redesign, but E1's rule, its
+test level and the stop rule were fixed in `PREREGISTRATION.md` (commit `0db2e0d`, 2026-11-08) and
+checked on synthetic agents (commit `073ecbd`, `data/e1_h1_check.json`) before E1's first call later
+that day. Every change was written into `PREREGISTRATION.md`, dated, before the first call of the run
+it governs; none was made after seeing that run's data.
 
 ## 6. Reproducibility
 
