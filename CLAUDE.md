@@ -72,7 +72,15 @@ nearly fired for the wrong reason. These rules exist so that never happens again
 
 1. **Treat people's hours as a cost.** A human task is a gated request under `needs` like a paid one:
    who does it, how many items, the estimated hours, and what the hours buy.
-2. **Check the instructions against the design before anyone sees them.** For every condition or
+2. **Base the instructions on an established, cited scheme.** Every label a person assigns needs a
+   definition taken from a published annotation scheme or procedure for that construct (for example
+   MIP/MIPVU for metaphor, MAGPIE's guidelines for idiomatic versus literal use, HIP for hyperbole),
+   cited in the instructions and in `PREREGISTRATION.md`. Where no scheme fits, or the design needs a
+   departure, write the argument down and get the author's agreement before any rater sees it. Never
+   adjust a definition so that items reach their intended labels: if items fail a sound definition,
+   fix the items. (Added 2026-11-14, after pain-axis-validity's version 2 instructions redefined
+   "literal" to rescue its literal items and rater 1 caught it.) Then **check the instructions against the design** before anyone sees them.
+    For every condition or
    category, read the written definitions as a careful newcomer would and confirm that the labels the
    design needs (the intended labels, the inclusion rule) follow from them for typical items and for
    the borderline ones. Rate a stratified sample yourself strictly by the text (at least 5 items per
