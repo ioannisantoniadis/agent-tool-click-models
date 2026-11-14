@@ -20,10 +20,17 @@ The rules below protect the result. Follow them even when it's inconvenient.
    runs too.
 5. **Track the budget** in `BUDGET.md`: planned, approved limit and spent, per experiment. Spending
    happens only under an approved gate (below) and never beyond its limit.
-6. **Report what happened, including nulls.** A refuted hypothesis is a result. Don't change the
+6. **No invented methods.** Every methodological choice (a definition, measure, threshold, scale,
+   statistic, sample size, exclusion, prompt or annotation rule) comes from `docs/paper.md` as the author
+   approved it, or from a published standard you cite and have checked. When the paper leaves a detail
+   open and you must choose, mark it **[spec]** in `PREREGISTRATION.md` with the standard option(s)
+   you considered and their sources, and add it to a `$0` decision under `needs`; it is not settled
+   until the author decides. Never change a definition, threshold or rule so that items, data or a
+   hypothesis come out as hoped; fix the items or report the result. (Added 2026-11-14.)
+7. **Report what happened, including nulls.** A refuted hypothesis is a result. Don't change the
    analysis after seeing the data to rescue it; if you explore, label it exploratory.
-7. **Pilot every human task** before the full one (below, *People's time*).
-8. Keep `STATUS.md` current; its front matter is how the garden follows this project. Don't push to
+8. **Pilot every human task** before the full one (below, *People's time*).
+9. Keep `STATUS.md` current; its front matter is how the garden follows this project. Don't push to
    other repos, submit, or post preprints unless the author asks.
 
 ## Gates: ask before spending
