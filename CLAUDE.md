@@ -20,13 +20,17 @@ The rules below protect the result. Follow them even when it's inconvenient.
    runs too.
 5. **Track the budget** in `BUDGET.md`: planned, approved limit and spent, per experiment. Spending
    happens only under an approved gate (below) and never beyond its limit.
-6. **No invented methods.** Every methodological choice (a definition, measure, threshold, scale,
-   statistic, sample size, exclusion, prompt or annotation rule) comes from `docs/paper.md` as the author
-   approved it, or from a published standard you cite and have checked. When the paper leaves a detail
-   open and you must choose, mark it **[spec]** in `PREREGISTRATION.md` with the standard option(s)
-   you considered and their sources, and add it to a `$0` decision under `needs`; it is not settled
-   until the author decides. Never change a definition, threshold or rule so that items, data or a
-   hypothesis come out as hoped; fix the items or report the result. (Added 2026-11-14.)
+6. **Argue, reference and test every method before it reaches the author.** New methods, measures
+   and definitions are welcome; unexamined ones are not. Every methodological choice (a definition,
+   measure, threshold, scale, statistic, sample size, exclusion, prompt or annotation rule) either comes
+   from `docs/paper.md` as the author approved it, or arrives with: the reasoning for it; the closest
+   published standard or prior work, cited and checked, and how and why the choice departs from it;
+   a test of it (on synthetic data with a known answer, a small pilot, or by applying it to real
+   examples); and a challenge: the strongest objection a skeptical reviewer would raise, and whether the
+   test answers it. Put this in the proposal, mark the choice **[spec]** in `PREREGISTRATION.md`, and
+   add it to a `$0` decision under `needs`; it is not settled until the author decides. Never change a
+   definition, threshold or rule so that items, data or a hypothesis come out as hoped; fix the items or
+   report the result. (Added 2026-11-14.)
 7. **Report what happened, including nulls.** A refuted hypothesis is a result. Don't change the
    analysis after seeing the data to rescue it; if you explore, label it exploratory.
 8. **Pilot every human task** before the full one (below, *People's time*).
@@ -79,15 +83,14 @@ nearly fired for the wrong reason. These rules exist so that never happens again
 
 1. **Treat people's hours as a cost.** A human task is a gated request under `needs` like a paid one:
    who does it, how many items, the estimated hours, and what the hours buy.
-2. **Base the instructions on an established, cited scheme.** Every label a person assigns needs a
-   definition taken from a published annotation scheme or procedure for that construct (for example
-   MIP/MIPVU for metaphor, MAGPIE's guidelines for idiomatic versus literal use, HIP for hyperbole),
-   cited in the instructions and in `PREREGISTRATION.md`. Where no scheme fits, or the design needs a
-   departure, write the argument down and get the author's agreement before any rater sees it. Never
-   adjust a definition so that items reach their intended labels: if items fail a sound definition,
-   fix the items. (Added 2026-11-14, after pain-axis-validity's version 2 instructions redefined
-   "literal" to rescue its literal items and rater 1 caught it.) Then **check the instructions
-   against the design** before anyone sees them: for every condition or category, read the written definitions as a careful newcomer would and confirm that the labels the
+2. **Ground the instructions, and test them.** Each label a person assigns needs a definition with a
+   stated basis: an established annotation scheme or procedure where one fits (for example MIP/MIPVU
+   for metaphor, MAGPIE's guidelines for idiomatic versus literal use, HIP for hyperbole), cited; or,
+   where the design needs something new, the reasoning, the closest standard and how it departs, agreed
+   by the author before any rater sees it. Never adjust a definition so that items reach their intended
+   labels: if items fail a sound definition, fix the items. (Added 2026-11-14, after
+   pain-axis-validity's version 2 instructions redefined "literal" to rescue its literal items and
+   rater 1 caught it.) Then **check the instructions against the design** before anyone sees them: for every condition or category, read the written definitions as a careful newcomer would and confirm that the labels the
    design needs (the intended labels, the inclusion rule) follow from them for typical items and for
    the borderline ones. Rate a stratified sample yourself strictly by the text (at least 5 items per
    condition) and put every case where the text is ambiguous into the instructions as a worked example.
