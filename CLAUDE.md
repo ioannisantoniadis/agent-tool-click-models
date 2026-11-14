@@ -79,9 +79,8 @@ nearly fired for the wrong reason. These rules exist so that never happens again
    departure, write the argument down and get the author's agreement before any rater sees it. Never
    adjust a definition so that items reach their intended labels: if items fail a sound definition,
    fix the items. (Added 2026-11-14, after pain-axis-validity's version 2 instructions redefined
-   "literal" to rescue its literal items and rater 1 caught it.) Then **check the instructions against the design** before anyone sees them.
-    For every condition or
-   category, read the written definitions as a careful newcomer would and confirm that the labels the
+   "literal" to rescue its literal items and rater 1 caught it.) Then **check the instructions
+   against the design** before anyone sees them: for every condition or category, read the written definitions as a careful newcomer would and confirm that the labels the
    design needs (the intended labels, the inclusion rule) follow from them for typical items and for
    the borderline ones. Rate a stratified sample yourself strictly by the text (at least 5 items per
    condition) and put every case where the text is ambiguous into the instructions as a worked example.
