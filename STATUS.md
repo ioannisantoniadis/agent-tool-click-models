@@ -1,6 +1,6 @@
 ---
 stage: writing       # where the project is now; see the list below
-next_checkpoint: 2026-11-15   # the date of the next decision point (YYYY-MM-DD)
+next_checkpoint: 2026-11-22   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
 findings: "When an agent picks between equally capable tools in a ranked list, position sometimes decides which one it takes, but the effect is specific to the tool family and mostly small: in the preregistered experiment no position curve learned on one family predicted choices on another better than ignoring position (0 of 8 model \u00d7 condition cells). Both hypotheses were refuted and the study stopped by its own rule on 2026-11-08. With one capable tool per list, models never picked a wrong tool (0 errors in 3,900 trials)."
 outputs:
@@ -8,13 +8,8 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-14
-needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: audit-wording
-    what: "Review the branch audit-wording (commit bc43620): the methods audit's findings 1-3 as wording changes to paper/short.template.md, re-rendered to paper/short.md. Abstract: 'argues against' -> 'gives no support for'; E0b marked as a pilot on one family, not replicated. Section 4: the family-shape point labelled as an untested conjecture. Section 5: the fairness-vs-reliability point labelled as interpretation. Deviations: one sentence that E0b's data motivated the E1 redesign but its rule, test level and stop rule were fixed (0db2e0d) and checked on synthetic agents (073ecbd) before E1's first call on 2026-11-08. No new numbers or analysis; numbers.json unchanged; 182 tests pass."
-    cost: "$0 (a decision; about 5 minutes to read the 25-line diff: github.com/ioannisantoniadis/agent-tool-click-models/compare/main...audit-wording)"
-    recommended_limit: $0
-    options: "(a) merge as is (recommended); (b) merge with your edits; (c) reject. Unblocks: a paper fit for the blog post per the audit. Findings 4 (second rater) and 5 (lost logs) need nothing now."
+updated: 2026-11-15
+needs: []                   # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -27,7 +22,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
-run: {started: 2026-11-15T03:05:00Z, step: "health check after the audit-wording merge ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-15T03:05:00Z, step: "done: health check after the audit-wording merge ($0)", finished: 2026-11-15T03:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -391,3 +386,9 @@ changes, so it's always clear what runs here and with what access.
   **Raised `audit-wording`** ($0): please review the diff and merge, edit or reject. Nothing else is
   waiting; the blog-post decision is still yours.
 - 2026-11-14 (author, via Claude in a session): approved audit-wording; merged into main. The short paper and how-this-was-done are ready for the author's blog-post decision.
+- 2026-11-15: health check after the audit-wording merge ($0, no calls): 181 tests pass and 1 is
+  skipped (the `how-this-was-done.md` render check, which needs a full clone; this one is shallow);
+  `paper/short.md` and its figures regenerate byte-identical to main. Removed the answered
+  `audit-wording` request from `needs` (its approval stays under `approved`). Nothing is waiting for
+  approval; the blog-post decision is yours, and until then daily runs stay this light. Next
+  checkpoint set to 2026-11-22 as a reminder, not a deadline.
