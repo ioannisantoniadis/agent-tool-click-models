@@ -125,7 +125,7 @@ happens.
    personal login, password or payment detail.
 3. **Fit the code to the scope, not the scope to the code.** If an operation is refused for lack of
    permission, don't ask for a wider key: find the API or design that works within the scope (RunPod:
-   create and terminate pods through the REST API, `rest.runpod.io/v1/pods`, with a pods-only key). If
+   create and terminate pods through REST API v2, `api.runpod.io/v2/pods`, with a pods-only key). If
    none exists, stop that line of work and explain the trade-off under `needs`, with the risk stated
    plainly and the narrowest option first; the author decides.
 4. **Keep credentials where they belong**: network secrets only, never in files, logs, commits,
