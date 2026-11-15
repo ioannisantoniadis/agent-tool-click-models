@@ -108,6 +108,12 @@ nearly fired for the wrong reason. These rules exist so that never happens again
 6. **Record it.** Log each pilot, the instructions version it used and its yield in
    `experiments/LOG.md`, and say in `PREREGISTRATION.md` which version the main task uses. Never send
    a sheet whose instructions version has not passed a pilot.
+7. **Give raters one complete guide.** A rater gets one self-contained document and their sheets,
+   nothing else: no version history, project notes or internal status, a table of every column with
+   its allowed values, and at least one worked example for every value of every column (invented
+   sentences, checked against the stimuli for near-duplicates, and never settling a case a pilot is
+   meant to test). Before it goes out, open the exact file being sent and read it end to end: a
+   truncated or half-edited page is easy to miss when only the changed part is checked.
 
 ## Credentials: least privilege, safest option first
 
