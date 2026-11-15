@@ -11,3 +11,11 @@ the author approved in `STATUS.md`, never beyond its limit. Record spend as it h
 | Minimal experiment (E1, M2) | e1 | ~$130 (paper estimate); cheap-first redesign 2026-11-08: about $4.8 projected, $9.89 worst case | $10 (approved 2026-11-08), paid through the pilot-api key; enforced in code as Haiku $7.00 + Qwen $3.00, each process counting all spend logged under e1 | **$4.39** (complete; key count $4.16) | 2026-10-31 mock dry run of the 6,000-trial E1 design: $0; worst-case bound per model at max_tokens 1024: Sonnet $88.60, Haiku $4.43, Qwen $3.49; 2026-11-01 GPT-5 mini mock dry run: $0, worst-case bound $15.24 (unverified price); 2026-11-04 mock dry run of the 8,600-trial design (e1-power c), prices verified: Sonnet $126.98, GPT-5 mini $21.85, Qwen3.5-9B $2.70 (Qwen3-14B $3.80), Haiku $6.35; 2026-11-08: E1 rebuilt on two-capable lists for Haiku 5.5 and Qwen3.5-9B only (`e0b-decision` (a), worst case at most $10): mock dry run $0, worst-case bound at max_tokens 1024 Haiku $6.93, Qwen3.5-9B $2.96, total $9.89 for 9,360 calls each; gate `e1` requested with a $10 limit; 2026-11-08 run: smoke calls (5 per model; temperature 0 accepted), then Haiku complete, 9,360 calls, $2.628 (worst case $6.93); Qwen complete, 9,360 calls, $1.757 (worst case $2.96). E1 total $4.385 logged of the $10 limit |
 | Full study | | | | $0 | |
 | **Total** | | | | **$18.47** logged (key usage $17.53) | |
+
+## Loaded credit
+
+Filled in by the author: what is prepaid with each provider, so requests can stay within it.
+
+| Provider | Prepaid credit | As of |
+|---|---|---|
+| | | |

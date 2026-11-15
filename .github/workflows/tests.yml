@@ -1,0 +1,23 @@
+# The project's test suite, as a backstop to the agent running it before every commit (CLAUDE.md, How to
+# work). Daily after the agents' runs, on pull requests, and on demand; not on every push, because this
+# repo is private and Actions minutes come out of the author's monthly allowance.
+# Adapt the install step to the project: leave out GPU-only dependency groups (their tests skip
+# without them), and keep the job under about five minutes.
+name: tests
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  pull_request:
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run the tests
+        run: |
+          if [ ! -f pyproject.toml ]; then echo "No pyproject.toml yet: nothing to test."; exit 0; fi
+          # --frozen uses uv.lock exactly as committed; without a lock file, uv resolves the dependencies.
+          if [ -f uv.lock ]; then uv run --frozen --with pytest pytest -q; else uv run --with pytest pytest -q; fi

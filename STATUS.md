@@ -22,6 +22,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e0b-decision, limit: $0, date: 2026-11-07, choice: "(a), cheap first: rebuild E1 on m = 2 lists with H1/H1b restated as a dated deviation, but run it on Haiku 5.5 and Qwen3.5-9B only, plus optionally one more cheap open model (pinned in PREREGISTRATION.md before any call); no Sonnet and no GPT-5 mini in E1. Size the design so its dry-run worst case is at most $10, within the key's remaining credit (no top-up); then request the E1 gate with that bound. Sonnet waits until the cheap E1 result is in, as a separate small request sized to the question it answers (does the effect hold at the frontier?). Stop rule: if E1 shows no better fit for click models than the simple baseline, write up E0, E0b and E1 as a short paper and stop, with no further gates. Follow CLAUDE.md, Spending: cheapest informative step first"}
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
+declined: []             # requests the author turned down: {id, date, note}
 run: {started: 2026-11-15T03:05:00Z, step: "done: health check after the audit-wording merge ($0)", finished: 2026-11-15T03:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
@@ -107,9 +108,9 @@ changes, so it's always clear what runs here and with what access.
 | What | a scheduled task (cloud routine) running Claude Code in Anthropic's cloud |
 | Where to see, pause or delete it | [claude.ai/code/routines/trig_01VPHUTCm6nwV7UGk9HPCtkf](https://claude.ai/code/routines/trig_01VPHUTCm6nwV7UGk9HPCtkf) |
 | When | daily at 03:00 UTC |
-| Model | Claude Opus 5.5, on the author's Claude subscription (counts against its usage limits) |
+| Model and effort | Claude Opus 5.5 at high reasoning effort, on the author's Claude subscription (counts against its usage limits) |
 | Instructions | follow `CLAUDE.md`; do the next ungated step of the plan; raise gates under `needs`; update this file; push |
-| Tools | Bash, Read, Write, Edit, Glob, Grep, WebSearch, WebFetch; no MCP connectors |
+| Tools | Bash, Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Agent (for reviews); no MCP connectors |
 | Environment | its own cloud environment, `agent-tool-click-models` (since 2026-10-28; until then the shared `Default`) |
 | Network | *Limited*, with package managers allowed, plus `pypi.org`, `files.pythonhosted.org`, `raw.githubusercontent.com`, `arxiv.org`, `huggingface.co`, `cdn-lfs.huggingface.co`; GitHub and Anthropic's API are always reachable |
 | Secrets | none yet. A key is added only when a gate is approved, as a network secret on this environment, so the agent never sees it (see `docs/spending-gates.md` in the idea garden) |
@@ -392,3 +393,4 @@ changes, so it's always clear what runs here and with what access.
   `audit-wording` request from `needs` (its approval stays under `approved`). Nothing is waiting for
   approval; the blog-post decision is yours, and until then daily runs stay this light. Next
   checkpoint set to 2026-11-22 as a reminder, not a deadline.
+- 2026-11-15 (Claude, in a session with the author): the garden's kit was updated (idea-garden #99), so this repo has a new `CLAUDE.md`, a new `WRITING.md` and a daily test workflow; read both files before working. Before other work, the next run brings this file to the template in `STATUS.template.md` (Now, Waiting for the author, the last ten log entries with older ones moved to `HISTORY.md`, Execution agent, How this file works), keeping everything in the front matter, then deletes the template. If the test workflow fails, making it pass is the next deliverable.
