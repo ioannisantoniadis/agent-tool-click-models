@@ -1,0 +1,23 @@
+# This project's scheduled agent, as configured in claude.ai (docs/system-plan-2026-11.md in the idea
+# garden, contract 2). The garden's drift check compares it with the live routine; change both together.
+# prompt_sha256 is the SHA-256 of the standing prompt (the idea garden's spinoff-kit/README.md).
+name: 'agent-tool-click-models: execution agent'
+trigger_id: trig_01VPHUTCm6nwV7UGk9HPCtkf
+schedule: 0 3 * * *
+enabled: true
+model: claude-opus-5-5
+effort: high
+tools:
+- Agent
+- Bash
+- Edit
+- Glob
+- Grep
+- Read
+- WebFetch
+- WebSearch
+- Write
+repository: https://github.com/ioannisantoniadis/agent-tool-click-models
+environment: env_01UDJ592yYcCrMM9bRBmpsvX
+connectors: []
+prompt_sha256: 93077700ad3a12844d3204c2f063364dfc2eef01ffe1608ef62c194eaf8d7531
