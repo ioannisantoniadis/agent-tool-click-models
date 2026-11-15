@@ -125,9 +125,10 @@ The author funds this project out of pocket and wants it close to free.
 - **The approved limit is the cap.** Enforce it in code: estimate before starting, count spend as you
   go (calls and tokens for model APIs), and stop at the limit. Record planned, approved and actual
   spend per experiment in `BUDGET.md`.
-- **Loaded credit is a backstop, not a budget.** The author records each provider's prepaid credit in
-  `BUDGET.md`. A request that needs more than that says why the output justifies it; adding money is
-  the author's call.
+- **Loaded credit is a backstop, not a budget.** At the start of any run that may spend, read each
+  provider's balance with a free request (see *Provider notes*) and record it, dated, in the *Loaded
+  credit* table of `BUDGET.md`. A request that needs more than that says why the output justifies it;
+  adding money is the author's call.
 
 ## Requests and approvals
 
@@ -180,7 +181,7 @@ on them.
 - **RunPod.** Create and terminate pods through REST API v2 (`https://api.runpod.io/v2/pods`) with a
   restricted key: REST pods read/write, GraphQL read-only, no serverless. Never ask for GraphQL
   read/write: it gives unrestricted access to the whole account. REST v1 (`rest.runpod.io/v1`) is
-  legacy.
+  legacy. The account balance is the GraphQL query `myself { clientBalance }`, which read-only allows.
 - **OpenRouter.** One key per project, with its credit limit set to the approved amount.
   `GET https://openrouter.ai/api/v1/key` reports the key's limit and remaining credit.
 

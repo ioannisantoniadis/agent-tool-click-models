@@ -14,8 +14,9 @@ the author approved in `STATUS.md`, never beyond its limit. Record spend as it h
 
 ## Loaded credit
 
-Filled in by the author: what is prepaid with each provider, so requests can stay within it.
+Recorded by the agent at the start of any run that may spend: each provider's balance, read with a
+free request (`CLAUDE.md`, *Spending*). For an OpenRouter key, its remaining limit.
 
-| Provider | Prepaid credit | As of |
+| Provider | Balance or remaining limit | Read on |
 |---|---|---|
 | | | |
