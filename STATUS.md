@@ -23,6 +23,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
+ladder: {rung: null, reached: {}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
 run: {started: 2026-11-15T03:05:00Z, step: "done: health check after the audit-wording merge ($0)", finished: 2026-11-15T03:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
@@ -43,6 +44,13 @@ was done), `outputs` as links to the finished documents in this repo, `spent` fr
 Stages for research: `plan` · `scaffolding` · `minimal-experiment` · `full-study` · `writing` ·
 `submitted` · `published` · `stopped`. For ventures and products: `plan` · `demand-test` · `building` ·
 `pilot` · `first-customer` · `revenue` · `stopped`.
+
+## Garden note: kit update (2026-11-15)
+
+The kit gained a STATUS contract (`.garden/status.schema.json`), a hook that refuses agent edits to
+`approved` and `declined`, and a pre-push check (CLAUDE.md, How to work, rules 4 to 6). In your next run:
+set `ladder` to the rungs this project has reached, with the date of each; make one cleanup pass under
+rule 5 (delete superseded files, citing their commits where a record needs them); then delete this note.
 
 ## Gates
 

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "STATUS.md front matter, version 2",
+  "description": "The contract between a project and the idea garden (docs/system-plan-2026-11.md, contract 1). Validated by .garden/check_status.py in the project's CI and pre-push check, and by the garden's project check. Dates may be written as YAML dates or strings.",
+  "type": "object",
+  "required": ["stage", "next_checkpoint", "outcome", "updated", "needs", "approved", "run"],
+  "additionalProperties": false,
+  "properties": {
+    "stage": {
+      "enum": ["plan", "scaffolding", "minimal-experiment", "full-study", "writing", "submitted", "published",
+               "demand-test", "building", "pilot", "first-customer", "revenue", "stopped"]
+    },
+    "next_checkpoint": {"$ref": "#/$defs/date"},
+    "outcome": {"type": "string", "minLength": 1, "description": "open while running; then one line on what happened"},
+    "findings": {"type": ["string", "null"]},
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "anyOf": [{"required": ["path"]}, {"required": ["url"]}],
+        "properties": {"title": {"type": "string"}, "path": {"type": "string"}, "url": {"type": "string"}},
+        "additionalProperties": false
+      }
+    },
+    "spent": {"type": ["string", "null"]},
+    "updated": {"$ref": "#/$defs/date"},
+    "ladder": {
+      "type": "object",
+      "description": "the project's output ladder (system plan, section 11): the rung reached and when each was reached",
+      "properties": {
+        "rung": {"anyOf": [{"$ref": "#/$defs/rung"}, {"type": "null"}]},
+        "reached": {"type": "object", "propertyNames": {"$ref": "#/$defs/rung"}, "additionalProperties": {"$ref": "#/$defs/date"}}
+      },
+      "additionalProperties": false
+    },
+    "needs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "cost"],
+        "anyOf": [{"required": ["decision"]}, {"required": ["what"]}],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+          "decision": {"type": "string"},
+          "what": {"type": "string"},
+          "why_now": {"type": "string"},
+          "cost": {"type": "string"},
+          "recommended_limit": {"type": ["string", "number"]},
+          "options": {"type": "string"},
+          "output": {"type": "string"},
+          "expected_output": {"type": "string"},
+          "recommendation": {"type": "string"},
+          "details": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "approved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "limit", "date"],
+        "properties": {
+          "id": {"type": "string"},
+          "limit": {"type": ["string", "number"]},
+          "date": {"$ref": "#/$defs/date"},
+          "choice": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "declined": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "date"],
+        "properties": {"id": {"type": "string"}, "date": {"$ref": "#/$defs/date"}, "note": {"type": "string"}},
+        "additionalProperties": false
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["started", "step", "finished"],
+      "properties": {
+        "started": {"type": ["string", "null"]},
+        "step": {"type": ["string", "null"]},
+        "finished": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}"},
+    "rung": {
+      "enum": ["preregistered", "minimal-experiment-run", "written-up", "submitted", "accepted",
+               "demand-test-written", "demand-test-run", "decision-written-up", "first-paying-user", "recurring-revenue",
+               "format-hypothesis", "first-published", "audience-reached", "income"]
+    }
+  }
+}

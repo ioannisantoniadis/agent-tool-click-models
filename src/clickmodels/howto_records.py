@@ -172,8 +172,8 @@ def gate_rows(root: Path, rev: str, approvals: list[dict]) -> list[dict]:
     rows = []
     for a in approvals:
         gid = re.escape(a["id"])
-        req = first_commit_matching(root, rev, rf"^\s*- id: {gid}\s*$")
-        app = first_commit_matching(root, rev, rf"^\s*- \{{id: {gid},")
+        req = first_commit_matching(root, rev, rf"^[[:space:]]*- id: {gid}[[:space:]]*$")
+        app = first_commit_matching(root, rev, rf"^[[:space:]]*- \{{id: {gid},")
         rows.append({
             **a,
             "requested": req.day if req else None,

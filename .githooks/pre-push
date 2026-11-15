@@ -1,0 +1,10 @@
+#!/bin/sh
+# The pre-push check (docs/system-plan-2026-11.md, M1): the repository is private and has no branch
+# protection, so nothing reaches the remote unless STATUS.md matches the contract and the tests pass.
+# Turned on for each session by the SessionStart hook in .claude/settings.json
+# (git config core.hooksPath .githooks). Never bypass it with --no-verify.
+set -e
+uv run --quiet --no-project --with pyyaml --with jsonschema python .garden/check_status.py STATUS.md
+if [ -f pyproject.toml ]; then
+  if [ -f uv.lock ]; then uv run --quiet --frozen --with pytest pytest -q; else uv run --quiet --with pytest pytest -q; fi
+fi
