@@ -24,7 +24,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: null, reached: {}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-15T03:05:00Z, step: "done: health check after the audit-wording merge ($0)", finished: 2026-11-15T03:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-16T03:05:00Z, step: "bring STATUS.md to the kit template; ladder; cleanup pass; test workflow check ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
