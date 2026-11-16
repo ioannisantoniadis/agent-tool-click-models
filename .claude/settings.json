@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "hooks": [
-          {"type": "command", "command": "git config core.hooksPath .githooks"}
+          {"type": "command", "command": "git config core.hooksPath .garden/hooks"}
         ]
       }
     ],

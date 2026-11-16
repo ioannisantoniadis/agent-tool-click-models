@@ -83,8 +83,8 @@ you go, but release a file only after this review:
    requests must be declined: an example that would settle a case the study measures, for instance.
    Repeat the test after substantial changes. A file passes at 4 or 5, when no answer or action
    rested on a missing, unclear or contradictory instruction.
-4. **Record the review** in `reviews/<date>-<file name>.md` (for a request,
-   `reviews/<date>-request-<id>.md`): the reader line, how the test was run and what the reader could
+4. **Record the review** in `docs/reviews/<date>-<file name>.md` (for a request,
+   `docs/reviews/<date>-request-<id>.md`): the reader line, how the test was run and what the reader could
    see, the score, what was found and what was changed. Then release the file.
 
 A fresh-reader test by a model is not a test with a person. Instructions for people still get a

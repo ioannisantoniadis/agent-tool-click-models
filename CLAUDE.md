@@ -31,7 +31,7 @@ first deliverable is a $0 request proposing one, with its deadline, page limit a
      and looks for bugs. Fix what it finds, or say in the commit message why not.
    - Don't commit with failing tests. A test that documents a known bug is marked as an expected
      failure, with the reason in the commit message.
-   - A pre-push check (`.githooks/pre-push`, switched on at the start of every session) runs the tests
+   - A pre-push check (`.garden/hooks/pre-push`, switched on at the start of every session) runs the tests
      and checks `STATUS.md` against `.garden/status.schema.json`, and refuses the push if either fails.
      Never bypass it (`--no-verify`); fix what it reports.
 5. **Keep the repo lean.** Git keeps the history, so the repo holds only what is current and needed.
@@ -39,6 +39,13 @@ first deliverable is a $0 request proposing one, with its deadline, page limit a
    dataset) instead of renaming or archiving it, and cite its commit where a record needs the old
    version. Add no file, document or code the project doesn't need, and remove what a change makes
    redundant in the same change.
+   **Layout:** the root holds only the kit's files (README.md, CLAUDE.md, WRITING.md, STATUS.md, and
+   PREREGISTRATION.md or DEMAND-TEST.md), the build files (pyproject.toml, uv.lock, .gitignore), the tool
+   folders (.claude/, .github/, .garden/) and the working folders: one package, scripts/, tests/, data/,
+   results/, experiments/, paper/ and docs/ (budget, history, reviews and notes). About 20 entries at
+   most; anything else goes in docs/ or the folder it belongs to. Dependencies live in pyproject.toml
+   (dependency groups), not in requirements files. Never move or rename a file that the preregistration
+   or a frozen manifest cites by path or hash.
 6. **End every run with this checklist:**
    - `run.finished` and `updated` set;
    - *Now* rewritten, and *Waiting for the author* matching `needs`;

@@ -29,11 +29,20 @@ run: {started: 2026-11-16T03:05:00Z, step: "done: STATUS.md on the kit template,
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
 
+## Garden note: layout pass (2026-11-16)
+
+The kit's rule 5 now sets the layout (CLAUDE.md, How to work): the garden moved the kit's own files
+(`.garden/hooks/`, `docs/budget.md`, `docs/history.md`, `docs/reviews/`). In your next run, make one
+layout pass for the rest: move dependencies from any requirements file into `pyproject.toml` dependency
+groups, gather stray root files and folders into the ones rule 5 names, and delete what nothing uses.
+Never move a file the preregistration or a frozen manifest cites by path or hash. Run the tests, then
+delete this note.
+
 ## Now
 
 The study stopped by its own rule on 2026-11-08, and the short paper and the account of how AI agents
 ran the study are finished. Nothing will run or be spent unless you ask. The project waits for one
-decision of yours: whether to write the blog post (your note of 2026-11-09, now in `HISTORY.md`), and
+decision of yours: whether to write the blog post (your note of 2026-11-09, now in `docs/history.md`), and
 `outcome` stays `open` until then. Until you decide or ask for more, daily runs only check that the
 tests pass and the paper still renders from `results/`.
 
@@ -45,7 +54,7 @@ agents (`paper/how-this-was-done.md`, with `paper/short.md` beside it).
 ## Log
 
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
-what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `HISTORY.md`.
+what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
 - 2026-11-10: finished the short paper's remaining items, all at $0 and from `results/` by code
   (`paper/short.md`): Figures 1 and 2, the E0b and E1 position curves with 95% intervals
@@ -95,9 +104,9 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   `audit-wording` request from `needs` (its approval stays under `approved`). Nothing is waiting for
   approval; the blog-post decision is yours, and until then daily runs stay this light. Next
   checkpoint set to 2026-11-22 as a reminder, not a deadline.
-- 2026-11-15 (Claude, in a session with the author): the garden's kit was updated (idea-garden #99), so this repo has a new `CLAUDE.md`, a new `WRITING.md` and a daily test workflow; read both files before working. Before other work, the next run brings this file to the template in `STATUS.template.md` (Now, Waiting for the author, the last ten log entries with older ones moved to `HISTORY.md`, Execution agent, How this file works), keeping everything in the front matter, then deletes the template. If the test workflow fails, making it pass is the next deliverable.
+- 2026-11-15 (Claude, in a session with the author): the garden's kit was updated (idea-garden #99), so this repo has a new `CLAUDE.md`, a new `WRITING.md` and a daily test workflow; read both files before working. Before other work, the next run brings this file to the template in `STATUS.template.md` (Now, Waiting for the author, the last ten log entries with older ones moved to `docs/history.md`, Execution agent, How this file works), keeping everything in the front matter, then deletes the template. If the test workflow fails, making it pass is the next deliverable.
 - 2026-11-16: brought this file to the kit's template (older log entries and the two author's notes
-  moved verbatim to `HISTORY.md`), set `ladder`, and made the cleanup pass: removed the superseded
+  moved verbatim to `docs/history.md`), set `ladder`, and made the cleanup pass: removed the superseded
   methods draft and the code of the old one-capable E1 design and E2's never-run swap trials ($0, no
   calls). E0's, E0b's and E1's trials still rebuild byte-identical to their logged hashes, and the
   tests pass. Nothing new is waiting for you; the blog-post decision is still yours.
