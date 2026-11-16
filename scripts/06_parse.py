@@ -4,7 +4,8 @@
 
 Writes <log>.parsed.jsonl (one outcome per trial, `clickmodels.parse`) and prints outcome counts,
 per-cell accuracy, shuffled-list accuracy and the point estimate of the position curve per
-family x K x tier, on single-capable trials and E0b's two-capable trials (swap pairs are only counted here). The bootstrap intervals and the E0 decision are `10_fit.py`'s job, on real runs only.
+family x K x tier, on single-capable trials and the two-capable trials of E0b and E1. The bootstrap
+intervals and the decisions are `10_fit.py`'s and `11_transfer.py`'s job, on real runs only.
 """
 
 import argparse
@@ -42,9 +43,8 @@ def main():
         t = trials[rec["trial_id"]]
         p = parse_call(rec, t, [catalog.tools[i].name for i in t["tools"]])
         p.update({"query_id": t["query_id"], "family": t["family"], "K": t["K"], "tier": t["tier"],
-                  "cell": t["cell"], "kind": "swap" if "pair_id" in t else "m2" if t.get("m") == 2 else "single",
+                  "cell": t["cell"], "kind": "m2" if t.get("m") == 2 else "single",
                   "position_a": t.get("position_a"), "position_b": t.get("position_b"),
-                  "pair_id": t.get("pair_id"), "order": t.get("order"),
                   "temperature": t.get("temperature"), "t0_of": t.get("t0_of"),
                   "capable_positions": t["capable_positions"], "correct": correct(p, t)})
         rows.append(p)
@@ -53,11 +53,9 @@ def main():
 
     summary = {"log": args.log, "parsed_sha256": sha, "trials": len(df),
                "outcomes": {o: int(Counter(df["outcome"])[o]) for o in OUTCOMES},
-               "model_versions": sorted(map(str, df["model_version"].dropna().unique())),
-               "swap_trials": int((df["kind"] == "swap").sum()), "by_cell_group": {}}
+               "model_versions": sorted(map(str, df["model_version"].dropna().unique())), "by_cell_group": {}}
     # the primary summaries use default-temperature trials only (E1's temperature-0 repeats are secondary)
-    single = df[(df["outcome"] != "missing") & (df["kind"].isin(["single", "m2"]))
-                & df["temperature"].isna()]
+    single = df[(df["outcome"] != "missing") & df["temperature"].isna()]
     for (fam, K, tier), d in single.groupby(["family", "K", "tier"]):
         acc = d.groupby("cell")["correct"].mean()
         labels = [choice.cell_label(c) for c in range(choice.n_cells(K))]

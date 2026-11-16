@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from clickmodels import analysis, harness, lists
-from clickmodels.choice import n_cells
+from clickmodels.choice import cell_label, cell_of, n_cells
 from clickmodels.simulate import e1m2_rows
 
 MODERATE = np.array([0, -0.25, -0.4, -0.5, -0.6, -0.7, -0.8, -0.9])
@@ -44,6 +44,22 @@ def test_e1_m2_design_counts_reps_and_t0():
         twin = by_id[t["t0_of"]]
         assert t["tools"] == twin["tools"] and t["trial_id"] == twin["trial_id"] + "/t0"
     assert lists.e1_m2_trials(cat, qids) == trials  # deterministic
+
+
+def test_e1_hard_tier_repeats_are_fresh_draws_of_the_same_cell():
+    cat, qids = catalog(n_queries=10)
+    hard = [t for t in lists.e1_m2_trials(cat, qids) if t["tier"] == "hard" and t.get("temperature") is None]
+    by_key = {}
+    for t in hard:
+        by_key.setdefault((t["query_id"], t["K"], t["cell"]), []).append(t)
+    assert len(by_key) == len(qids) * (n_cells(5) + n_cells(20)) and all(len(v) == 2 for v in by_key.values())
+    differ = 0
+    for a, b in by_key.values():
+        a, b = sorted((a, b), key=lambda t: t.get("rep", 0))
+        assert b["trial_id"] == a["trial_id"] + "/r1" and a["seed"] != b["seed"]
+        assert a["cell"] == b["cell"] == cell_label(cell_of(a["position_a"])) == cell_label(cell_of(b["position_a"]))
+        differ += a["tools"] != b["tools"]
+    assert differ >= 0.9 * len(by_key)  # fresh draws: lists almost never repeat
 
 
 def test_adjacent_trial_rep0_unchanged():

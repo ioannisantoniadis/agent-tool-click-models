@@ -12,8 +12,9 @@ it is a submission draft with results left as placeholders). Fill results only f
 E1 refuted H1 and H1b and the author's stop rule applies, so the submission is a short paper on E0, E0b
 and E1. Its prose is in `short.template.md`; `scripts/17_paper.py` renders `short.md` (and
 `numbers.json`, every value it used) from `results/` only. Edit the template, never `short.md`; a test
-fails if `short.md` is stale or the template carries a typed-in number. `methods.md` is the longer
-methods draft from before E0 and predates the E1 deviation; the short paper's §2 supersedes it.
+fails if `short.md` is stale or the template carries a typed-in number. The longer methods draft written
+before E0, which the short paper superseded, was removed on 2026-11-16; its last version is at commit
+`b9fe36b` (`paper/methods.md`).
 
 Figures: `scripts/18_figures.py` (run with `uv run --group paper`, which adds matplotlib) draws
 `figures/fig1_e0b_curves.svg` and `figures/fig2_e1_curves.svg` from `results/` and writes every plotted

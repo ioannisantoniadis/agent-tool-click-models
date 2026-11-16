@@ -398,3 +398,11 @@ Arms run on the same queries and the same starting order within a run, so compar
   somewhere in 0% of flat draws and in 11% of moderate-vs-flat draws. The level was set to
   0.05/8 before the check finished, on the count of deciding tests, after a unit test showed a flat
   agent passing at the 50% tier at 0.05/4 (p = 0.007).
+- **2026-11-16, after the study stopped: superseded design code removed (record only; no measure,
+  threshold, analysis or rule changes).** *What:* the code of the single-capable E1 design named in
+  "E1 size" above (`lists.minimal_trials`, with the single-capable repeat option it used), which the
+  2026-11-08 deviation replaced before any E1 call, and the swap-pair and IIA trial builders kept for
+  E2 (`lists.swap_trials`, `lists.iia_trial`), which will not run because the stop rule ended the
+  study. *Why:* the repository keeps only current code (CLAUDE.md, How to work, rule 5). The last
+  version of each is at commit `b9fe36b`. E0's, E0b's and E1's trial files rebuild from the remaining
+  code byte-identical to the hashes in `experiments/LOG.md`.
