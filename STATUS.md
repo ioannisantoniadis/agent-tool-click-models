@@ -8,7 +8,7 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-16
+updated: 2026-11-17
 needs: []                   # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
@@ -24,19 +24,10 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-17T03:06:56Z, step: "layout pass (kit rule 5) and health check ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-17T03:06:56Z, step: "done: layout pass (nothing to move) and health check ($0)", finished: 2026-11-17T03:15:17Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
-
-## Garden note: layout pass (2026-11-16)
-
-The kit's rule 5 now sets the layout (CLAUDE.md, How to work): the garden moved the kit's own files
-(`.garden/hooks/`, `docs/budget.md`, `docs/history.md`, `docs/reviews/`). In your next run, make one
-layout pass for the rest: move dependencies from any requirements file into `pyproject.toml` dependency
-groups, gather stray root files and folders into the ones rule 5 names, and delete what nothing uses.
-Never move a file the preregistration or a frozen manifest cites by path or hash. Run the tests, then
-delete this note.
 
 ## Now
 
@@ -56,15 +47,6 @@ agents (`paper/how-this-was-done.md`, with `paper/short.md` beside it).
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-10: finished the short paper's remaining items, all at $0 and from `results/` by code
-  (`paper/short.md`): Figures 1 and 2, the E0b and E1 position curves with 95% intervals
-  (`scripts/18_figures.py`, `paper/figures/`); a §2 Related work whose claims were checked against each
-  source's arXiv abstract page (or the garden's review), with what was not checked noted in
-  `paper/README.md`; a Limitations list (among them: the pooled E1 test could hide opposite effects in
-  the two families, and the E0b effect comes from one family); and references renumbered by first
-  citation in the renderer, 15 cited. 174 tests pass. Next: `paper/how-this-was-done.md` from the
-  repository's records, as the author asked. Nothing is waiting for your approval; `outcome` stays
-  `open` until you decide on the blog post.
 - 2026-11-11: wrote `paper/how-this-was-done.md`, as the author asked ($0, no calls): how the study was
   run by AI agents with light human supervision, built only from the repository's records. Every
   number (calendar days, commits by the agent and by the author, the ten gates with request and
@@ -110,6 +92,11 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   methods draft and the code of the old one-capable E1 design and E2's never-run swap trials ($0, no
   calls). E0's, E0b's and E1's trials still rebuild byte-identical to their logged hashes, and the
   tests pass. Nothing new is waiting for you; the blog-post decision is still yours.
+- 2026-11-17: made the layout pass the garden asked for ($0, no calls). Nothing needed moving: there
+  are no requirements files, and `BUDGET.md` stays at the root because the preregistration cites it by
+  path (the garden's note listed it as moved to `docs/`, but it never was). Tests pass, and the paper,
+  its figures and `paper/how-this-was-done.md` regenerate byte-identical; the blog-post decision is
+  still yours.
 
 ## Execution agent
 

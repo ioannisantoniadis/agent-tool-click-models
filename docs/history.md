@@ -233,6 +233,18 @@ and notes from the author that no longer steer the daily run. Nothing here is ed
   Nothing is waiting for your approval.
 - 2026-11-09 (author, via Claude in a session): finish the paper (figures, related work, references, limitations; $0), then prepare `paper/how-this-was-done.md` on how the study was run by AI agents with minimal human supervision, as the likely angle of a blog post. No submission decided; see the author's note above.
 
+## Log, 2026-11-10 (moved from STATUS.md on 2026-11-17)
+
+- 2026-11-10: finished the short paper's remaining items, all at $0 and from `results/` by code
+  (`paper/short.md`): Figures 1 and 2, the E0b and E1 position curves with 95% intervals
+  (`scripts/18_figures.py`, `paper/figures/`); a §2 Related work whose claims were checked against each
+  source's arXiv abstract page (or the garden's review), with what was not checked noted in
+  `paper/README.md`; a Limitations list (among them: the pooled E1 test could hide opposite effects in
+  the two families, and the E0b effect comes from one family); and references renumbered by first
+  citation in the renderer, 15 cited. 174 tests pass. Next: `paper/how-this-was-done.md` from the
+  repository's records, as the author asked. Nothing is waiting for your approval; `outcome` stays
+  `open` until you decide on the blog post.
+
 ## Author's notes moved from STATUS.md on 2026-11-16
 
 Both are kept as the author wrote them. The first still holds (no submission or publication; `outcome` stays
