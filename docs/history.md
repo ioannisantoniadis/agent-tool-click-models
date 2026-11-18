@@ -245,6 +245,24 @@ and notes from the author that no longer steer the daily run. Nothing here is ed
   repository's records, as the author asked. Nothing is waiting for your approval; `outcome` stays
   `open` until you decide on the blog post.
 
+## Log, 2026-11-11 (moved from STATUS.md on 2026-11-18)
+
+- 2026-11-11: wrote `paper/how-this-was-done.md`, as the author asked ($0, no calls): how the study was
+  run by AI agents with light human supervision, built only from the repository's records. Every
+  number (calendar days, commits by the agent and by the author, the ten gates with request and
+  approval commits and days waiting, spend per gate, paid calls, code size, deviations) is read by
+  `scripts/19_howto.py` / `src/clickmodels/howto_records.py` from git history and the record files as
+  they stood at a fixed cut-off commit (`1029dba`, end of 2026-11-10), so later commits don't make it
+  stale; a lint refuses typed-in numbers. It covers what the agents did, what the author did, a
+  timeline, and eight places where the agents went wrong or needed correcting (among them the
+  nonexistent Qwen3-8B id, the label check nearly skipped, and the lost E0/E0b call logs). It also
+  says what the records can't show: neither the agents' hours nor the author's time were logged, and
+  the agent/session split rests on commit trailers (one approval, `data-source`, has none). Found: this
+  session's clone was shallow, so the script refuses to run without `git fetch --unshallow`. 8 new
+  tests, 182 pass. Author, please read it and decide on the blog post; `outcome` stays `open` until
+  you do. Nothing is waiting for your approval, and the remaining paper work is done, so tomorrow's
+  run will only make small fixes unless you ask for more.
+
 ## Author's notes moved from STATUS.md on 2026-11-16
 
 Both are kept as the author wrote them. The first still holds (no submission or publication; `outcome` stays
