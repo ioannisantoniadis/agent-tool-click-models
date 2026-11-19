@@ -1,6 +1,6 @@
 # The kit's answers for this project, written by Copier: don't edit by hand. `copier update` reads them
 # to bring the kit's files up to a new release (the kit's README, *Updating a project*).
-_commit: v1.0.1
+_commit: v1.1.0
 _src_path: gh:ioannisantoniadis/garden-kit
 checkpoint: '2026-11-03'
 date: '2026-10-27'

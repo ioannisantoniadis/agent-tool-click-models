@@ -57,7 +57,10 @@ A file a person will read, such as instructions, a decision request, a paper sec
 *released* when the author is asked to read it, decide on it or send it to someone. Commit drafts as
 you go, but release a file only after this review:
 
-1. **Read the exact file end to end** as it will be sent, in its final format. Check it is complete.
+1. **Read the exact file end to end** as it will be sent, in its final format. Check it is complete. A
+   conversion can drop text without an error: pandoc once read dollar amounts as maths and deleted
+   them. Count what a conversion is known to lose (dollar signs, tables, code) in the source and in
+   the output.
 2. **Run a fresh-reader test.** Copy the file (and, for instructions, the sheets) into an empty folder
    outside the repo. A reader there must see nothing but those files:
    - Preferred: a separate session started in that folder, for example

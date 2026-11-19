@@ -44,15 +44,22 @@ first deliverable is a $0 request proposing one, with its deadline, page limit a
    folders (.claude/, .github/, .garden/) and the working folders: one package, scripts/, tests/, data/,
    results/, experiments/, paper/ and docs/ (budget, history, reviews and notes). About 20 entries at
    most; anything else goes in docs/ or the folder it belongs to. Dependencies live in pyproject.toml
-   (dependency groups), not in requirements files. Never move or rename a file that the preregistration
-   or a frozen manifest cites by path or hash.
+   (dependency groups), not in requirements files. If a tool needs one (a pod, a container), export it
+   from uv.lock when it is needed (`uv export --frozen`) and don't commit it: a committed export goes
+   stale. Never move or rename a file that the preregistration or a frozen manifest cites by path or hash.
 6. **End every run with this checklist:**
    - `run.finished` and `updated` set;
    - *Now* rewritten, and *Waiting for the author* matching `needs`;
    - one entry in the *Log* of `STATUS.md`;
    - `stage`, `next_checkpoint`, `findings`, `outputs`, `spent` and `ladder` (the output ladder:
      the highest rung reached, and the date of each) updated if they changed;
+<<<<<<< before updating
    - `experiments/LOG.md` and `BUDGET.md` updated for any experiment or spend;
+=======
+   - a post-mortem, if this run finished a milestone or failed, or found the last run cut off
+     (*Post-mortems*);
+   - `experiments/LOG.md` and `docs/budget.md` updated for any experiment or spend;
+>>>>>>> after updating
    - everything committed and pushed;
    - a final reply in plain words: what you did, what's next, and what waits for the author.
 
@@ -60,9 +67,12 @@ first deliverable is a $0 request proposing one, with its deadline, page limit a
 
 1. **Preregister first.** Before any experiment runs, `PREREGISTRATION.md` is complete and
    committed: hypotheses, measures, the thresholds that decide each hypothesis, the analysis and the
-   stopping rules. Copy them from `docs/paper.md` and make them exact. After the first experiment,
-   only two sections change, both dated and append-only: *Deviations* (what changed and why) and
-   *Execution record* (which guide version, pilot and sample each task used, and when).
+   stopping rules. Copy them from `docs/paper.md` and make them exact. Before freezing it, run every
+   method and fallback it names once on real input: a fallback that can't run is no fallback. Freeze it
+   by its commit hash. The cloud environment refuses tag pushes, so if a tag is wanted, ask the author
+   to push it. After the first experiment, only two sections change, both dated and append-only:
+   *Deviations* (what changed and why) and *Execution record* (which guide version, pilot and sample
+   each task used, and when).
 2. **Minimal experiment first.** Run the plan's minimal experiment before any other experiment. Then
    put the decision to continue, change course or stop to the author as a request, with your
    recommendation.
@@ -123,6 +133,10 @@ author's included. A flaw found after the hours are spent can sink the study.
    `data/returns/` if it names none. At the start of each run, check for new returns. Run the yield
    check on each one before anything else, and record the result, the rater and the guide version
    (its commit) in `experiments/LOG.md`.
+7. **Model raters are raters.** A model that rates follows the same guide, in isolated sessions that
+   see only the guide and its sheet. Check it against human labels on the riskiest items, and run the
+   yield check on its ratings. Add a rater from another model family: two raters from one family agree
+   with each other far more than either agrees with a person.
 
 ## Spending: cheapest informative step first
 
@@ -160,6 +174,12 @@ What to do:
 - **Ask.** Add a request under `needs` in `STATUS.md`, with the fields its *How this file works*
   section shows, written as `WRITING.md` describes. Add one line for it under *Waiting for the
   author*. Don't file a second request for the same purpose.
+- **Every decision the author owes is a request**, even one that costs nothing: whether to publish,
+  which venue, whether to go on. A decision left out of `needs` is invisible to the garden, which
+  flags requests that wait too long.
+- **Try it on one person first.** Anything a person fills in or follows (a rating sheet, a survey,
+  an interview script, instructions) goes to one person first. Check that their answers can decide
+  what the task is for, then release the rest.
 - **Wait.** Nothing under a request runs until its id appears under `approved`, and then never
   beyond its limit. If the author picked an option (`choice`), do that option. If the id appears
   under `declined`, drop that line of work and follow the note.
@@ -214,12 +234,34 @@ action in progress, but never paid work and never a running bill.
 - **Recover first.** If the last run never finished, do these before anything else:
   1. List paid instances with the provider's free API, and terminate any past its deadline.
   2. Recover the run's partial results.
-  3. Log what you found in `STATUS.md`.
+  3. Log what you found in `STATUS.md`, and write a post-mortem (*Post-mortems*).
+  4. Resume the step it stopped at, from what it pushed, before choosing a new deliverable. The usual
+     cause is the usage limit, which other work on the same subscription can fill. A cut-off run says
+     nothing against the step itself.
 - **Push after every completed action**, not only at the end of the run.
 - **Make paid work resumable.** Write results as they arrive, and skip what's done on a rerun. Split
   long paid work into chunks of about 30 minutes, fetching the results after each.
+- **Raw outputs outlive the machine.** Save a paid run's raw outputs (transcripts, responses, logs)
+  where the next run can read them, pushed or fetched as they arrive. A container's disk is gone when
+  it stops, and with it anything not saved.
 - **Paid instances stop themselves.** Before launching one, set its deadline: the start time plus the
   remaining approved budget divided by its hourly rate, rounded down. Set the instance itself to stop
   at that deadline, not only your code. Put the deadline in its name, and write its id and deadline
   to `run.step` as soon as it starts. Have it save its results where the next run can fetch them, and
   terminate it in a `finally` block.
+
+## Post-mortems
+
+A post-mortem is a short, blameless account of what happened and what it taught. The idea garden
+collects them. When a lesson applies elsewhere, the garden changes the kit, its own prompts or a
+skill, in a session with the author, so every project gains from it.
+
+- **When.** After each milestone in `README.md`, after any run that failed, and at the start of a run
+  that finds the last one cut off (by the usage limit, a crash or a timeout).
+- **How.** Copy `docs/post-mortems/TEMPLATE.md` to `docs/post-mortems/<date>-<slug>.md`, fill in its
+  front matter and its sections, and commit it with the run's other work. Keep it under a page. It
+  is a record, not a release, so it needs no fresh-reader review.
+- **Blameless.** Describe causes, not culprits: the instructions, the tools, the plan, the limits.
+- **Lessons.** Under `lessons`, write what another project could use, one sentence each, or leave it
+  empty. Don't change the kit's rules here to apply one: the garden does that for every project.
+- The pre-push check reads the front matter (`.garden/check_post_mortems.py`), so the garden can too.

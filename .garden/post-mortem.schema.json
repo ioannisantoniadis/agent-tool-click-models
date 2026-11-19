@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ioannisantoniadis/garden-kit/post-mortem.schema.json",
+  "title": "A post-mortem's front matter (docs/post-mortems/<date>-<slug>.md)",
+  "description": "The idea garden reads these fields when it collects a project's post-mortems (CLAUDE.md, Post-mortems).",
+  "type": "object",
+  "required": ["title", "date", "trigger", "lessons"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "minLength": 5, "maxLength": 120},
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "trigger": {"enum": ["milestone", "failed-run", "cut-off-run", "incident"]},
+    "milestone": {"type": ["string", "null"]},
+    "run": {"type": ["string", "null"]},
+    "cost": {"type": ["string", "null"]},
+    "lessons": {"type": "array", "items": {"type": "string", "minLength": 10}}
+  }
+}
