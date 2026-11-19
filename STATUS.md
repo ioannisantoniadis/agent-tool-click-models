@@ -8,7 +8,7 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-18
+updated: 2026-11-19
 needs: []                   # requests waiting for the author's approval (see "Gates" below)
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
@@ -24,7 +24,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-19T03:06:56Z, step: "input check ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-19T03:06:56Z, step: "done: input check, nothing new ($0)", finished: 2026-11-19T03:10:41Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -47,11 +47,6 @@ agents (`paper/how-this-was-done.md`, with `paper/short.md` beside it).
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-12: health check only ($0, no calls): 182 tests pass, and the short paper, its two figures
-  and `paper/how-this-was-done.md` regenerate from `results/` and the records byte-identical to the
-  committed files (logged). No new work: the project is waiting for your decision on the blog post
-  (see the author's note); `outcome` stays `open` until then. Nothing is waiting for your approval.
-  Until you decide or ask for more, daily runs will stay this light.
 - 2026-11-13: no new commits, issues or author input since yesterday, so nothing to do ($0, no
   calls). The code is unchanged since yesterday's check, so the tests and regenerations were not rerun.
   The project is still waiting for your decision on the blog post; nothing is waiting for approval.
@@ -85,6 +80,10 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
 - 2026-11-18: no new commits, issues or author input since yesterday, and yesterday's scheduled test
   run passed, so nothing to do ($0, no calls); the oldest log entry moved to `docs/history.md`. The
   project is still waiting for your decision on the blog post; nothing is waiting for approval.
+- 2026-11-19: no new commits, issues or author input since yesterday, and yesterday's scheduled test
+  run passed, so nothing to do ($0, no calls); the pre-push check reran the tests (176 pass, 1
+  skipped on this shallow clone). The project is still waiting for your decision on the blog post;
+  nothing is waiting for approval.
 
 ## Execution agent
 

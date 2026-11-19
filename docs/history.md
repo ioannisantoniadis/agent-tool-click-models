@@ -263,6 +263,14 @@ and notes from the author that no longer steer the daily run. Nothing here is ed
   you do. Nothing is waiting for your approval, and the remaining paper work is done, so tomorrow's
   run will only make small fixes unless you ask for more.
 
+## Log, 2026-11-12 (moved from STATUS.md on 2026-11-19)
+
+- 2026-11-12: health check only ($0, no calls): 182 tests pass, and the short paper, its two figures
+  and `paper/how-this-was-done.md` regenerate from `results/` and the records byte-identical to the
+  committed files (logged). No new work: the project is waiting for your decision on the blog post
+  (see the author's note); `outcome` stays `open` until then. Nothing is waiting for your approval.
+  Until you decide or ask for more, daily runs will stay this light.
+
 ## Author's notes moved from STATUS.md on 2026-11-16
 
 Both are kept as the author wrote them. The first still holds (no submission or publication; `outcome` stays
