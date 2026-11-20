@@ -53,13 +53,9 @@ first deliverable is a $0 request proposing one, with its deadline, page limit a
    - one entry in the *Log* of `STATUS.md`;
    - `stage`, `next_checkpoint`, `findings`, `outputs`, `spent` and `ladder` (the output ladder:
      the highest rung reached, and the date of each) updated if they changed;
-<<<<<<< before updating
-   - `experiments/LOG.md` and `BUDGET.md` updated for any experiment or spend;
-=======
    - a post-mortem, if this run finished a milestone or failed, or found the last run cut off
      (*Post-mortems*);
-   - `experiments/LOG.md` and `docs/budget.md` updated for any experiment or spend;
->>>>>>> after updating
+   - `experiments/LOG.md` and `BUDGET.md` updated for any experiment or spend;
    - everything committed and pushed;
    - a final reply in plain words: what you did, what's next, and what waits for the author.
 

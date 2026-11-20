@@ -38,7 +38,7 @@ records do not measure, and neither the agents' hours nor the author's time were
 ## Who did what
 
 **The agents.** Two kinds of Claude session wrote to the repository. The *execution agent* is a
-scheduled routine: Claude Code in Anthropic's cloud, on the author's Claude subscription,, started daily at 03:00 UTC with
+scheduled routine: Claude Code in Anthropic's cloud, on the author's Claude subscription, started daily at 03:00 UTC with
 the instruction to read `CLAUDE.md`, do the next step that needs no approval, ask for anything that
 does, and push (`STATUS.md`, "Execution agent"). The author also opened *interactive sessions* with
 Claude to record decisions; those commits carry the author's name and a Claude co-author line. Between

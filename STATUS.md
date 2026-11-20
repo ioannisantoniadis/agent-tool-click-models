@@ -8,8 +8,17 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-19
-needs: []                   # requests waiting for the author's approval (see "Gates" below)
+updated: 2026-11-20
+needs:                   # requests waiting for the author's approval (see "Gates" below)
+  - id: blog-post
+    decision: Should the study end with a blog post on how AI agents ran it, or close now without one?
+    why_now: "The short paper (finished 10 November) and the account of how agents ran the study (finished 11 November, from the records up to 10 November) are done, and the project has waited on this choice since. Nothing else is left to do."
+    cost: "$0 in money: drafting and testing the post use your Claude subscription, no API calls. A post costs you about 1-2 hours to read, edit and publish it yourself (an estimate); closing costs nothing."
+    recommended_limit: $0
+    options: "(a) Blog post. The next daily run drafts a post of about 1,500 words from the two documents, opening with the study's size and its null result. It tests the draft on a fresh Claude session that has never seen the project and leaves it as a file for you. You edit and publish it, then add a line saying so to the log in STATUS.md, and the next run closes the project. (b) Close now, with no post. (c) Keep it open: daily runs go on checking the tests, which uses your subscription and adds nothing. Closing, under (a) or (b), means the agent writes the project's one-line outcome for the garden and sets the stage to stopped; the paper and the account stay in the repo. You then pause the daily routine (the agent can't)."
+    output: "(a) one public post, whose new angle is a whole small study run by agents with every gate and dollar on record; (b) a closed project and its lessons in the garden. Neither option submits the short paper; that would be a separate decision."
+    recommendation: "(a), because the account of how agents ran the study is the one part that is new, and it is already written. Against it: it describes one small, cheap study with a null result, so readers may take it as more general than it is; the draft would say so in its first paragraph. To answer, add blog-post with your choice under approved in STATUS.md."
+    details: paper/how-this-was-done.md
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -24,7 +33,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-20T03:07:03Z, step: "kit v1.1.0 follow-up: CLAUDE.md merge conflict, blog-post decision as a request, retrospective post-mortem ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-20T03:07:03Z, step: "done: kit v1.1.0 follow-up, blog-post request, post-mortem ($0)", finished: 2026-11-20T03:18:05Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -32,24 +41,20 @@ run: {started: 2026-11-20T03:07:03Z, step: "kit v1.1.0 follow-up: CLAUDE.md merg
 ## Now
 
 The study stopped by its own rule on 2026-11-08, and the short paper and the account of how AI agents
-ran the study are finished. Nothing will run or be spent unless you ask. The project waits for one
-decision of yours: whether to write the blog post (your note of 2026-11-09, now in `docs/history.md`), and
-`outcome` stays `open` until then. Until you decide or ask for more, daily runs only check that the
-tests pass and the paper still renders from `results/`.
+ran it are finished. One decision is yours, now filed as the request `blog-post`: write a blog post
+on how agents ran the study, close the project without one, or keep it open. Nothing will run or be
+spent until you decide; daily runs only check that the tests pass.
 
 ## Waiting for the author
 
-No requests. Open, but not a request: whether to write the blog post on how the study was run by AI
-agents (`paper/how-this-was-done.md`, with `paper/short.md` beside it).
+- `blog-post` ($0): a blog post on how AI agents ran the study, or close the project now. Recommended:
+  the post.
 
 ## Log
 
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-13: no new commits, issues or author input since yesterday, so nothing to do ($0, no
-  calls). The code is unchanged since yesterday's check, so the tests and regenerations were not rerun.
-  The project is still waiting for your decision on the blog post; nothing is waiting for approval.
 - 2026-11-14 (author, via Claude in a session): a methods audit is in `docs/methods-audit-2026-11-14.md`. Next run, $0: draft the wording changes of findings 1–3 in `paper/short.template.md` on a branch `audit-wording` (no new numbers, no new analysis; re-render with `scripts/17_paper.py`), push the branch, and add one $0 decision under needs (audit-wording) for the author to review the diff. Do not merge it yourself.
 - 2026-11-14: drafted the methods audit's findings 1–3 as wording changes on the branch `audit-wording`
   (commit `bc43620`; $0, no calls, no new numbers): softer claims in the abstract ("argues against"
@@ -84,6 +89,10 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   run passed, so nothing to do ($0, no calls); the pre-push check reran the tests (176 pass, 1
   skipped on this shallow clone). The project is still waiting for your decision on the blog post;
   nothing is waiting for approval.
+- 2026-11-20: finished the kit update ($0, no calls). A leftover merge conflict in `CLAUDE.md` is
+  resolved (`BUDGET.md` stays at the root), and the blog-post choice is now the request `blog-post`,
+  as the kit requires, after two fresh-reader tests (4/5 each). Wrote the post-mortem the kit now asks
+  for after the minimal experiment, with five lessons for the garden; the blog-post decision is yours.
 
 ## Execution agent
 

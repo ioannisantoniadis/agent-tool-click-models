@@ -312,3 +312,9 @@ moving everything that needs no approval, for example:
   each one unblocks.
 
 If only gated work is left, say so in the log and stop for that day.
+
+## Log, 2026-11-13 (moved from STATUS.md on 2026-11-20)
+
+- 2026-11-13: no new commits, issues or author input since yesterday, so nothing to do ($0, no
+  calls). The code is unchanged since yesterday's check, so the tests and regenerations were not rerun.
+  The project is still waiting for your decision on the blog post; nothing is waiting for approval.
