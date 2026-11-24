@@ -1,6 +1,6 @@
 ---
 stage: writing       # where the project is now; see the list below
-next_checkpoint: 2026-11-22   # the date of the next decision point (YYYY-MM-DD)
+next_checkpoint: 2026-12-01   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
 findings: "When an agent picks between equally capable tools in a ranked list, position sometimes decides which one it takes, but the effect is specific to the tool family and mostly small: in the preregistered experiment no position curve learned on one family predicted choices on another better than ignoring position (0 of 8 model \u00d7 condition cells). Both hypotheses were refuted and the study stopped by its own rule on 2026-11-08. With one capable tool per list, models never picked a wrong tool (0 errors in 3,900 trials)."
 outputs:
@@ -8,7 +8,7 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-20
+updated: 2026-11-24
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: blog-post
     decision: Should the study end with a blog post on how AI agents ran it, or close now without one?
@@ -33,7 +33,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-24T03:06:56Z, step: "input check: new commits, issues, returns and test runs ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-24T03:06:56Z, step: "done: input check, nothing new ($0)", finished: 2026-11-24T03:11:16Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -55,7 +55,6 @@ spent until you decide; daily runs only check that the tests pass.
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-14 (author, via Claude in a session): a methods audit is in `docs/methods-audit-2026-11-14.md`. Next run, $0: draft the wording changes of findings 1–3 in `paper/short.template.md` on a branch `audit-wording` (no new numbers, no new analysis; re-render with `scripts/17_paper.py`), push the branch, and add one $0 decision under needs (audit-wording) for the author to review the diff. Do not merge it yourself.
 - 2026-11-14: drafted the methods audit's findings 1–3 as wording changes on the branch `audit-wording`
   (commit `bc43620`; $0, no calls, no new numbers): softer claims in the abstract ("argues against"
   → "gives no support for"), §4 (an untested conjecture) and §5 (interpretation, not a finding); the
@@ -93,6 +92,10 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   resolved (`BUDGET.md` stays at the root), and the blog-post choice is now the request `blog-post`,
   as the kit requires, after two fresh-reader tests (4/5 each). Wrote the post-mortem the kit now asks
   for after the minimal experiment, with five lessons for the garden; the blog-post decision is yours.
+- 2026-11-24: no new commits, issues, returns or author input since 20 November, and the daily
+  test runs of 21–23 November passed, so nothing to do ($0, no calls); the pre-push check reran the
+  tests (176 pass, 1 skipped on this shallow clone). The `blog-post` decision is still yours; the next
+  checkpoint moves to 1 December as a reminder.
 
 ## Execution agent
 
