@@ -322,3 +322,14 @@ If only gated work is left, say so in the log and stop for that day.
 ## Log, 2026-11-14 (moved from STATUS.md on 2026-11-24)
 
 - 2026-11-14 (author, via Claude in a session): a methods audit is in `docs/methods-audit-2026-11-14.md`. Next run, $0: draft the wording changes of findings 1–3 in `paper/short.template.md` on a branch `audit-wording` (no new numbers, no new analysis; re-render with `scripts/17_paper.py`), push the branch, and add one $0 decision under needs (audit-wording) for the author to review the diff. Do not merge it yourself.
+
+## Log, 2026-11-14 (moved from STATUS.md on 2026-11-25)
+
+- 2026-11-14: drafted the methods audit's findings 1–3 as wording changes on the branch `audit-wording`
+  (commit `bc43620`; $0, no calls, no new numbers): softer claims in the abstract ("argues against"
+  → "gives no support for"), §4 (an untested conjecture) and §5 (interpretation, not a finding); the
+  E0b result marked in the abstract as a pilot on one family, not replicated; and one sentence in
+  Deviations dating the H1 restatement to commits `0db2e0d` and `073ecbd`, both before E1's first call.
+  Re-rendered with `scripts/17_paper.py` (`numbers.json` unchanged); 182 tests pass. Not merged.
+  **Raised `audit-wording`** ($0): please review the diff and merge, edit or reject. Nothing else is
+  waiting; the blog-post decision is still yours.

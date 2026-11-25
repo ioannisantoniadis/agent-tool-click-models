@@ -8,7 +8,7 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-24
+updated: 2026-11-25
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: blog-post
     decision: Should the study end with a blog post on how AI agents ran it, or close now without one?
@@ -33,7 +33,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-25T03:06:38Z, step: "input check: kit v1.1.1 merge, author decisions, returns ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-25T03:06:38Z, step: "done: input check; test workflow blocked by Actions minutes, not the code ($0)", finished: 2026-11-25T03:12:31Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -55,14 +55,6 @@ spent until you decide; daily runs only check that the tests pass.
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-14: drafted the methods audit's findings 1–3 as wording changes on the branch `audit-wording`
-  (commit `bc43620`; $0, no calls, no new numbers): softer claims in the abstract ("argues against"
-  → "gives no support for"), §4 (an untested conjecture) and §5 (interpretation, not a finding); the
-  E0b result marked in the abstract as a pilot on one family, not replicated; and one sentence in
-  Deviations dating the H1 restatement to commits `0db2e0d` and `073ecbd`, both before E1's first call.
-  Re-rendered with `scripts/17_paper.py` (`numbers.json` unchanged); 182 tests pass. Not merged.
-  **Raised `audit-wording`** ($0): please review the diff and merge, edit or reject. Nothing else is
-  waiting; the blog-post decision is still yours.
 - 2026-11-14 (author, via Claude in a session): approved audit-wording; merged into main. The short paper and how-this-was-done are ready for the author's blog-post decision.
 - 2026-11-15: health check after the audit-wording merge ($0, no calls): 181 tests pass and 1 is
   skipped (the `how-this-was-done.md` render check, which needs a full clone; this one is shallow);
@@ -96,6 +88,10 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   test runs of 21–23 November passed, so nothing to do ($0, no calls); the pre-push check reran the
   tests (176 pass, 1 skipped on this shallow clone). The `blog-post` decision is still yours; the next
   checkpoint moves to 1 December as a reminder.
+- 2026-11-25: checked inputs after your kit v1.1.1 merge ($0, no calls). Its three test-workflow
+  runs failed without starting (no runner was assigned and 0 minutes were billed), which fits the
+  Actions minutes being used up, as the kit's own note says; nothing in the repo can fix that, and
+  the suite passes here (176 pass, 1 skipped on this shallow clone). The `blog-post` decision is still yours.
 
 ## Execution agent
 
