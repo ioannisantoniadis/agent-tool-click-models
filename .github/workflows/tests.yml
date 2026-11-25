@@ -1,5 +1,5 @@
 # The contract check and the test suite, as a backstop to the pre-push check (CLAUDE.md, How to work).
-# On every push that changes more than Markdown, daily, on pull requests and on demand. The repo is
+# On every push that changes more than Markdown, weekly, on pull requests and on demand. The repo is
 # private, so Actions minutes come out of the author's monthly allowance: keep the job short.
 # Adapt the install step to the project: leave out GPU-only dependency groups (their tests skip
 # without them), and keep the job under about five minutes.
@@ -8,7 +8,7 @@ on:
   push:
     paths-ignore: ["**.md"]   # STATUS.md and other text: the pre-push check already validated them
   schedule:
-    - cron: "30 6 * * *"
+    - cron: "30 6 * * 1"     # weekly (Mondays): pushes already run it, and the minutes ran out in Nov 2026
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true   # dependencies from the cache, not downloaded every run
       - name: STATUS.md matches the contract
         run: uv run --no-project --with pyyaml --with jsonschema python .garden/check_status.py STATUS.md
       - name: Repository review (report only; the system plan's M6 decides what to enforce)

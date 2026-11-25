@@ -25,7 +25,7 @@ first deliverable is a $0 request proposing one, with its deadline, page limit a
 4. **Code is part of the result.**
    - Write tests for what the code claims, and test analysis code on synthetic data with a known
      answer.
-   - Before committing, run the whole suite (`uv run pytest -q`, as the daily test workflow does) and
+   - Before committing, run the whole suite (`uv run pytest -q`, as the test workflow does) and
      reread your diff.
    - Code that produces a reported result also gets a review: a subagent reads the diff and its tests
      and looks for bugs. Fix what it finds, or say in the commit message why not.
