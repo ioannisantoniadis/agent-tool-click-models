@@ -333,3 +333,4 @@ If only gated work is left, say so in the log and stop for that day.
   Re-rendered with `scripts/17_paper.py` (`numbers.json` unchanged); 182 tests pass. Not merged.
   **Raised `audit-wording`** ($0): please review the diff and merge, edit or reject. Nothing else is
   waiting; the blog-post decision is still yours.
+- 2026-11-14 (author, via Claude in a session): approved audit-wording; merged into main. The short paper and how-this-was-done are ready for the author's blog-post decision.

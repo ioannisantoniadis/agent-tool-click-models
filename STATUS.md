@@ -8,7 +8,7 @@ outputs:
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-25
+updated: 2026-11-26
 needs:                   # requests waiting for the author's approval (see "Gates" below)
   - id: blog-post
     decision: Should the study end with a blog post on how AI agents ran it, or close now without one?
@@ -33,7 +33,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-26T03:08:00Z, step: "input check ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-26T03:08:00Z, step: "done: input check, nothing new ($0)", finished: 2026-11-26T03:20:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
@@ -55,7 +55,6 @@ spent until you decide; daily runs only check that the tests pass.
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-14 (author, via Claude in a session): approved audit-wording; merged into main. The short paper and how-this-was-done are ready for the author's blog-post decision.
 - 2026-11-15: health check after the audit-wording merge ($0, no calls): 181 tests pass and 1 is
   skipped (the `how-this-was-done.md` render check, which needs a full clone; this one is shallow);
   `paper/short.md` and its figures regenerate byte-identical to main. Removed the answered
@@ -92,6 +91,10 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   runs failed without starting (no runner was assigned and 0 minutes were billed), which fits the
   Actions minutes being used up, as the kit's own note says; nothing in the repo can fix that, and
   the suite passes here (176 pass, 1 skipped on this shallow clone). The `blog-post` decision is still yours.
+- 2026-11-26: no new commits, issues, pull requests, returns or author input since yesterday ($0, no
+  calls); no scheduled test-workflow run appears after the failed runs of 25 November, consistent
+  with the Actions minutes still being used up. The pre-push check reran the suite here (176 pass, 1
+  skipped on this shallow clone). The `blog-post` decision is still yours.
 
 ## Execution agent
 
