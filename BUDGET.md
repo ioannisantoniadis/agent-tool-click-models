@@ -12,6 +12,16 @@ the author approved in `STATUS.md`, never beyond its limit. Record spend as it h
 | Full study | | | | $0 | |
 | **Total** | | | | **$18.47** logged (key usage $17.53) | |
 
+## People's time
+
+Hours people spend on the project, recorded like money (`CLAUDE.md`, *People's time*). Hours that
+were never logged are marked so rather than estimated after the fact.
+
+| Who | Task | Request | Planned | Actual |
+|---|---|---|---|---|
+| The author | Hand check of the 90 near-miss tools (2026-11-04) | `catalog-design` | not stated | not recorded |
+| The author | Edit and publish the blog post | `blog-post` | about 1–2 hours (estimate) | pending |
+
 ## Loaded credit
 
 Recorded by the agent at the start of any run that may spend: each provider's balance, read with a

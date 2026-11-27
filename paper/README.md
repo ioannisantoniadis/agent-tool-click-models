@@ -34,3 +34,12 @@ fills it with values read by `src/clickmodels/howto_records.py` from the reposit
 stood at the cut-off commit the template names (git history, `STATUS.md`, `BUDGET.md`,
 `PREREGISTRATION.md`, `experiments/LOG.md`, `results/`, `data/`), and writes them to `how_numbers.json`.
 Edit the template, never the rendered file. It needs the full git history (`git fetch --unshallow`).
+
+## Blog post (draft for the author)
+
+`blog.md` is the draft post on how AI agents ran the study, written in the author's voice for them to
+edit and publish (request `blog-post`, approved 2026-11-27). Its prose is in `blog.template.md`;
+`scripts/20_blog.py` fills it from `numbers.json` and `how_numbers.json` only (`src/clickmodels/blog.py`,
+which adds `pct.<key>` percentages of two-decimal shares). Edit the template, never `blog.md`; a test
+fails if `blog.md` is stale or the template carries a typed-in number. Its review is in
+`docs/reviews/2026-11-27-blog.md`.
