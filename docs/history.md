@@ -334,3 +334,9 @@ If only gated work is left, say so in the log and stop for that day.
   **Raised `audit-wording`** ($0): please review the diff and merge, edit or reject. Nothing else is
   waiting; the blog-post decision is still yours.
 - 2026-11-14 (author, via Claude in a session): approved audit-wording; merged into main. The short paper and how-this-was-done are ready for the author's blog-post decision.
+- 2026-11-15: health check after the audit-wording merge ($0, no calls): 181 tests pass and 1 is
+  skipped (the `how-this-was-done.md` render check, which needs a full clone; this one is shallow);
+  `paper/short.md` and its figures regenerate byte-identical to main. Removed the answered
+  `audit-wording` request from `needs` (its approval stays under `approved`). Nothing is waiting for
+  approval; the blog-post decision is yours, and until then daily runs stay this light. Next
+  checkpoint set to 2026-11-22 as a reminder, not a deadline.

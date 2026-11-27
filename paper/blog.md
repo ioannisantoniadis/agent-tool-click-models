@@ -2,7 +2,7 @@
 
 Over 15 days in late 2026, AI agents (Claude, mostly as a scheduled daily routine) ran a
 small preregistered study for me. They wrote
-the code, made 26,820 paid model calls for $18.47 in API fees, analysed the results
+the code, made 26,820 paid model calls (plus a few smoke-test calls not counted here) for $18.47 in API fees, analysed the results
 and drafted the paper. The question was whether the position of a tool in a list sways which tool an
 AI agent picks, in a way you could measure once and correct for. The answer was no: position
 sometimes tipped the choice, but no position effect carried over from one kind of tool to another.
@@ -46,7 +46,8 @@ plain text, with no tool call.
 family (IP geolocation), two of the three models showed a position effect by the preregistered
 test: Sonnet 5.5 with lists of both lengths, Qwen3.5-9B only with twenty tools. With twenty tools,
 Sonnet 5.5 took the earlier-listed of the two capable tools in 60% of
-its choices and Qwen3.5-9B in 66%; no preference would give 50%. This
+its choices between them, and Qwen3.5-9B in 66%; no preference would
+give half. This
 pilot was not repeated on another family.
 
 **The preregistered main test found no portable curve.** It used two other families (news headlines
@@ -57,13 +58,15 @@ the near-misses were swapped for unrelated tools. Two checks were made in each o
 combinations. First, was there any position effect at all? With both families pooled, no model's
 curve passed the preregistered likelihood-ratio test, at a threshold corrected for the
 8 comparisons. Second, does a curve carry over? A curve fitted on one family was used to
-predict how often each slot was chosen on the other, scored by the average error. It beat simply assuming no position effect in
-0 of the 8. And position did not matter more in hard lists than in
-easier ones. Neither hypothesis reached the bar the preregistration set, which it calls
+predict how often the measured tool was chosen in each of the first five slots on the other, scored
+by the average error. It beat simply assuming no position effect in
+0 of the 8. And with five tools, the comparison the preregistration named, position did not
+matter more in hard lists than in easier ones. Neither hypothesis reached the bar the preregistration set, which it calls
 "refuted", and the stop rule (stop if no curve beats ignoring position) ended the study.
 
 "Refuted" here means not supported, not proof that position has no effect. A slight preference for the earlier tool remained:
-Haiku 5.5, for example, took it in 54% of choices in one condition, and
+Haiku 5.5, for example, took it in 54% of its choices between the two capable tools
+in one condition, and
 the test was not designed to rule out effects that small. And in an exploratory comparison, not one
 of the preregistered tests, the two families' curves differed at some slot in
 6 of the 8 combinations. Effects running in opposite directions in
@@ -77,8 +80,8 @@ more a fairness question for the companies whose tools compete in a list than a 
 for users.
 
 How far does this go? Not far beyond its own conditions. The main test had two models. Sonnet 5.5,
-the only model with a pilot effect at both list lengths, was left out to save money, which tilted
-the main test toward a null. Lists had at most twenty tools,
+the only model with a pilot effect at both list lengths, was left out to save money, so the test
+says nothing about whether its effect carries over. Lists had at most twenty tools,
 each request was a single turn, and all tools came from one benchmark, with their descriptions
 trimmed to a common form. The short paper gives the full design, every test and its limitations.
 
@@ -100,7 +103,9 @@ sessions I ran, mostly to record my decisions. Between them they wrote all the c
 with its spending cap to the statistical fits and the paper's figures. The question and hypotheses
 came from a research proposal written before the study began; the agents turned it into an exact
 preregistration, ran every experiment after dry runs on mock models, proposed each change of design,
-and drafted the paper. The scheduled routine made 118 of the 137 commits;
+and drafted the paper. The scheduled routine made 118 of the 137 commits
+(54 of those carrying work, the rest automatic checkpoints and run-journal
+updates);
 the other 19 carry my name, and Claude made 13 of those in my
 sessions.
 
@@ -110,9 +115,9 @@ make sure none of them could in fact do the job; the few that might were replace
 
 **The decisions.** There were 10 requests in all: 4 to spend money and
 6 free decisions, such as which data source to use or whether to continue after a
-result. I decided 7 of them on the day they were asked. I made
-every approval, either by editing the file myself or by having Claude write it down in a session I
-was running; the scheduled agent never wrote one. Every paid run enforced its limit in code.
+result. I decided 7 of them on the day they were asked. Each approval
+was written either by me or by Claude in a session I was running; the scheduled agent never wrote
+one. Every paid run enforced its limit in code.
 
 | Step | Calls | Spent |
 |---|---|---|
@@ -122,14 +127,15 @@ was running; the scheduled agent never wrote one. Every paid run enforced its li
 | Main test: two capable tools per list, two families, two models | 18,720 | $4.39 |
 | **Total** | **26,820** | **$18.47** |
 
-Most of the cost of the first experiment and the pilot was Sonnet 5.5, the priciest model. The code
-counted spend at list prices; the provider's own meter for the key showed a little less,
+Most of the cost of the first experiment and the pilot was Sonnet 5.5, the priciest model. The code's
+own count was $18.47; the provider's meter for the key showed a little less,
 $17.53, and the records do not say why.
 
 **The records.** Every run, failed starts included, went into a log of 76 entries. Each of
-the 4 changes to the preregistration was added as a dated entry before anyone
-looked at the results it could affect. The largest was the main test's redesign after the first
-experiment, and the stop rule above was written with it. No result is typed into the paper: a script
+the 4 changes to the preregistration was added as a dated entry before any look at
+the outcomes it could affect. The largest was the main test's redesign, prompted by the data of the
+first experiment and the pilot but written down before the main test's first call; the stop rule
+above was written with it. No result is typed into the paper: a script
 fills each one in from the result files, and a test fails if a number is typed into its source by
 hand. This post was made the same way.
 
@@ -146,8 +152,8 @@ The records show five problems worth knowing about.
    preparing the first paid run, and built and ran it first.
 3. **A first experiment that was too easy.** It followed the plan, but the models almost never chose a
    wrong tool, so position had nothing to decide. That was a flaw in the plan, not the code. The agent
-   proposed the pilot with two capable tools, and found on simulated agents, before any paid call,
-   that the old decision rule gave wrong verdicts for it, so the pilot got a rule of its own.
+   proposed the pilot with two capable tools, and found on simulated agents, before any call of the
+   pilot, that the old decision rule gave wrong verdicts for it, so the pilot got a rule of its own.
 4. **Raw logs lost.** The per-call logs of the first experiment and the pilot stayed on the cloud
    container's disk and vanished with it. Those two analyses, the pilot's result included, cannot be
    re-run without new calls; their summary results and checksums of the logs remain. In the main test,
@@ -171,6 +177,6 @@ usually gets, though every number in it comes from the results by code.
 
 In my reading, the rules did what they were for: every dollar went through a written request, and
 when the stop rule fired, the study stopped. They did not prevent the five problems above, but each
-is on the record and led to a new check or rule. The decisions that mattered most took me little time: cutting the
-main test to cheap models, and fixing the stop rule before its data came in. And a negative result
+is on the record and led to a new check or rule. The decisions that mattered most were short written choices: cutting
+the main test to cheap models, and fixing the stop rule before its data came in. And a negative result
 reached the page as a negative result.

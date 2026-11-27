@@ -25,7 +25,7 @@ def main() -> int:
     a = ap.parse_args()
 
     template = a.template.read_text()
-    bad = hr.lint(template)
+    bad = blog.lint(template)
     if bad:
         print("template has digits that are not placeholders or allowed names:", *bad, sep="\n  ")
         return 1

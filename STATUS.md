@@ -1,24 +1,25 @@
 ---
 stage: writing       # where the project is now; see the list below
-next_checkpoint: 2026-12-01   # the date of the next decision point (YYYY-MM-DD)
+next_checkpoint: 2026-12-04   # the date of the next decision point (YYYY-MM-DD)
 outcome: open            # "open" while running; then one line on what happened
 findings: "When an agent picks between equally capable tools in a ranked list, position sometimes decides which one it takes, but the effect is specific to the tool family and mostly small: in the preregistered experiment no position curve learned on one family predicted choices on another better than ignoring position (0 of 8 model \u00d7 condition cells). Both hypotheses were refuted and the study stopped by its own rule on 2026-11-08. With one capable tool per list, models never picked a wrong tool (0 errors in 3,900 trials)."
 outputs:
   - {title: "Short paper (draft, not submitted)", path: paper/short.md}
   - {title: "How this study was run by AI agents", path: paper/how-this-was-done.md}
+  - {title: "Blog post on how AI agents ran the study (draft, not published)", path: paper/blog.md}
   - {title: "Preregistration", path: PREREGISTRATION.md}
 spent: "$18.47 API (of $30 approved)"
-updated: 2026-11-26
+updated: 2026-11-27
 needs:                   # requests waiting for the author's approval (see "Gates" below)
-  - id: blog-post
-    decision: Should the study end with a blog post on how AI agents ran it, or close now without one?
-    why_now: "The short paper (finished 10 November) and the account of how agents ran the study (finished 11 November, from the records up to 10 November) are done, and the project has waited on this choice since. Nothing else is left to do."
-    cost: "$0 in money: drafting and testing the post use your Claude subscription, no API calls. A post costs you about 1-2 hours to read, edit and publish it yourself (an estimate); closing costs nothing."
+  - id: blog-publish
+    decision: Will you publish the drafted blog post after editing it, ask for changes, or close the project without it?
+    why_now: "The post you asked for on 27 November (option (a) of blog-post) is drafted and tested. Publishing it, or deciding not to, is the last step before the project closes."
+    cost: "$0 in money. Your time: about 1-2 hours to read, edit and publish (an estimate)."
     recommended_limit: $0
-    options: "(a) Blog post. The next daily run drafts a post of about 1,500 words from the two documents, opening with the study's size and its null result. It tests the draft on a fresh Claude session that has never seen the project and leaves it as a file for you. You edit and publish it, then add a line saying so to the log in STATUS.md, and the next run closes the project. (b) Close now, with no post. (c) Keep it open: daily runs go on checking the tests, which uses your subscription and adds nothing. Closing, under (a) or (b), means the agent writes the project's one-line outcome for the garden and sets the stage to stopped; the paper and the account stay in the repo. You then pause the daily routine (the agent can't)."
-    output: "(a) one public post, whose new angle is a whole small study run by agents with every gate and dollar on record; (b) a closed project and its lessons in the garden. Neither option submits the short paper; that would be a separate decision."
-    recommendation: "(a), because the account of how agents ran the study is the one part that is new, and it is already written. Against it: it describes one small, cheap study with a null result, so readers may take it as more general than it is; the draft would say so in its first paragraph. To answer, add blog-post with your choice under approved in STATUS.md."
-    details: paper/how-this-was-done.md
+    options: "(a) Publish, on any blog you like. Edits are optional polish; no errors are known. The paper exists only in this private repository, so either put a copy somewhere public (a PDF on your site, say) and link the sentence that sends readers to it ('The short paper gives the full design, every test and its limitations.'), or cut that sentence. (b) Changes: write what to change in the choice text; the next run revises and retests the draft. (c) Close without publishing: the draft stays in the repository."
+    output: "(a) one public post; (b) a revised draft; (c) nothing public. After (a) or (c), the next daily run closes the project: it writes the project's one-line outcome and sets the stage to stopped. Once its log entry says the project is closed, pause the routine at the link in the Execution agent section of STATUS.md (the agent can't pause it)."
+    recommendation: "(a). The draft opens with the study's size and its null result, and passed five tests in which a separate Claude session that had never seen the project read it and listed what was unclear; each scored 4 of 5, the pass mark. Against it: at about 2,100 words it is longer than the 1,500 planned, and a skeptical reader wanted more statistics than a post can carry. To answer, add this line under approved in STATUS.md, with the day you decide, your option and, for (a), the post's link: - {id: blog-publish, limit: $0, date: YYYY-MM-DD, choice: \"(a) <link>\"}"
+    details: paper/blog.md
 approved:                # the author's approvals: the id of a request, its hard limit, the date
   - {id: data-source, limit: $0, date: 2026-10-28, choice: "(a) BiasBusters/ToolBench now, with TF-IDF near-miss mining; ship ids and the fetch script, not their data"}
   - {id: catalog-design, limit: $0, date: 2026-10-29, choice: "(a) accept all four as they stand; the author does the hand check of the 90 near-misses later, before E0 runs (not now)"}
@@ -34,34 +35,28 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: blog-post, limit: $0, date: 2026-11-27, choice: "(a) blog post: the next run drafts it from the two documents and tests it on a fresh session; the author edits and publishes it, then the project closes"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-27T03:10:00Z, step: "drafting the blog post (blog-post approved; $0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-27T03:10:00Z, step: "done: blog post drafted, tested and reviewed ($0)", finished: 2026-11-27T03:41:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
 
 ## Now
 
-The study stopped by its own rule on 2026-11-08, and the short paper and the account of how AI agents
-ran it are finished. One decision is yours, now filed as the request `blog-post`: write a blog post
-on how agents ran the study, close the project without one, or keep it open. Nothing will run or be
-spent until you decide; daily runs only check that the tests pass.
+The draft blog post on how AI agents ran the study is ready for you to edit: `paper/blog.md`. It
+passed five fresh-reader tests and a code review; it is about 2,100 words and has no links yet,
+since the repository is private. One decision is yours, filed as `blog-publish`: publish it after
+editing, ask for changes, or close without it. Nothing will run or be spent until you decide.
 
 ## Waiting for the author
 
-- `blog-post` ($0): a blog post on how AI agents ran the study, or close the project now. Recommended:
-  the post.
+- `blog-publish` ($0; about 1-2 hours of your time): publish the drafted post after editing, ask for
+  changes, or close without it. Recommended: publish.
 
 ## Log
 
 Newest last. Each entry: the date and at most three plain sentences (what was done, what was found,
 what's next). Details are in the commits and `experiments/LOG.md`; older entries are in `docs/history.md`.
 
-- 2026-11-15: health check after the audit-wording merge ($0, no calls): 181 tests pass and 1 is
-  skipped (the `how-this-was-done.md` render check, which needs a full clone; this one is shallow);
-  `paper/short.md` and its figures regenerate byte-identical to main. Removed the answered
-  `audit-wording` request from `needs` (its approval stays under `approved`). Nothing is waiting for
-  approval; the blog-post decision is yours, and until then daily runs stay this light. Next
-  checkpoint set to 2026-11-22 as a reminder, not a deadline.
 - 2026-11-15 (Claude, in a session with the author): the garden's kit was updated (idea-garden #99), so this repo has a new `CLAUDE.md`, a new `WRITING.md` and a daily test workflow; read both files before working. Before other work, the next run brings this file to the template in `STATUS.template.md` (Now, Waiting for the author, the last ten log entries with older ones moved to `docs/history.md`, Execution agent, How this file works), keeping everything in the front matter, then deletes the template. If the test workflow fails, making it pass is the next deliverable.
 - 2026-11-16: brought this file to the kit's template (older log entries and the two author's notes
   moved verbatim to `docs/history.md`), set `ladder`, and made the cleanup pass: removed the superseded
@@ -96,6 +91,10 @@ what's next). Details are in the commits and `experiments/LOG.md`; older entries
   calls); no scheduled test-workflow run appears after the failed runs of 25 November, consistent
   with the Actions minutes still being used up. The pre-push check reran the suite here (176 pass, 1
   skipped on this shallow clone). The `blog-post` decision is still yours.
+- 2026-11-27: you approved `blog-post` (a), so this run drafted the post ($0, no API calls), with
+  every number filled in by a tested script from the paper's and the account's number files. It
+  passed five fresh-reader rounds (4/5 each) and a code review whose findings were fixed. The draft
+  waits for you under `blog-publish`.
 
 ## Execution agent
 

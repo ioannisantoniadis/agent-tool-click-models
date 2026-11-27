@@ -25,10 +25,26 @@ def test_pct():
 
 
 def test_with_percents_adds_only_shares():
-    n = blog.with_percents({"a": "0.54", "b": "0.946", "c": "3,900", "d": "[0.51, 0.55]", "e": "1.00"})
-    assert n["pct.a"] == "54%" and n["pct.e"] == "100%"
-    assert not {"pct.b", "pct.c", "pct.d"} & set(n)
-    assert n["a"] == "0.54"  # originals kept
+    n = blog.with_percents({"x.share": "0.54", "share": "1.00", "y.share": "0.946", "z.share": "[0.51, 0.55]",
+                            "x.spread": "0.66", "x.famdiff_last": "0.55", "x.a_share_pos1": "0.29"})
+    assert n["pct.x.share"] == "54%" and n["pct.share"] == "100%"
+    assert not [k for k in n if k.startswith("pct.") and k not in ("pct.x.share", "pct.share")]
+    assert n["x.share"] == "0.54"  # originals kept
+
+
+@pytest.mark.parametrize("line", [
+    "It cost $18.47.", "Spent $18.47 <!-- note -->", "We spent $18.47. <!--\nnote\n-->",
+    "It cost $18. Then", "made 2047 calls", "made 1234567 calls", "a 95% share", "| $5 |",
+    "[18]", "`3,900`", "{{spend total}}", "{{spend.total}", "9,360 calls",
+])
+def test_lint_catches_typed_numbers_and_broken_placeholders(line):
+    assert blog.lint(line) != []
+
+
+def test_lint_allows_placeholders_names_and_year():
+    ok = ("In late 2026 Haiku 5.5, Sonnet 5.5, Qwen3.5-9B, Qwen3-8B and GPT-5 mini cost {{spend.total}} "
+          "(<!-- 42 in a comment -->{{pct.e1.x.share}}).\n<!--\nmulti-line 18.47\n-->\n1. fine\n2. too")
+    assert blog.lint(ok) == []
 
 
 def test_merge_refuses_shared_keys():
@@ -45,7 +61,7 @@ def test_load_reads_both_files(tmp_path):
 
 def test_template_is_clean_and_every_placeholder_has_a_value():
     t = TEMPLATE.read_text()
-    assert hr.lint(t) == []
+    assert blog.lint(t) == []
     numbers = blog.load(ROOT / "paper")
     body = hr.render(t, numbers)  # raises KeyError on a missing value
     assert not pn.PLACEHOLDER.search(body)
