@@ -33,6 +33,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: e1, limit: $10, date: 2026-11-08, choice: "(a) as requested: Haiku 5.5 and Qwen3.5-9B, 9,360 calls each per the 2026-11-08 deviation in PREREGISTRATION.md, hard cap $10 in code, paid through the pilot-api OpenRouter key (no top-up); the stop rule as recorded under e0b-decision"}
   - {id: audit-wording, limit: $0, date: 2026-11-14, choice: "approved: branch audit-wording (bc43620) merged into main"}
   - {id: blog-post, limit: $0, date: 2026-11-27, choice: "(a) blog post: the next run drafts it from the two documents and tests it on a fresh session; the author edits and publishes it, then the project closes"}
+  - {id: blog-publish, limit: $0, date: 2026-11-27, choice: "(c) close without publishing; the draft stays in the repository"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
 run: {started: 2026-11-27T03:10:00Z, step: "done: blog post drafted, tested and reviewed ($0)", finished: 2026-11-27T03:41:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
