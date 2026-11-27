@@ -21,8 +21,9 @@ on one family only and not replicated on another, position decided which one was
 {{e0b.position_found_models}} (likelihood-ratio p = {{e0b.sonnet-5.5.K20.p}} and
 {{e0b.qwen3.5-9b.K20.p}} at K = 20). In the preregistered minimal
 experiment on two further families, however, no curve of Haiku 5.5 or Qwen3.5-9B was positional at the
-corrected level (smallest p = {{e1.min_p}}), and in none of {{e1.n_cells}} model × condition cells did
-a transferred position curve predict choices better than a flat one. Harder distractors did not
+corrected level (smallest p = {{e1.min_p}}), and a transferred position curve predicted choices better than a
+flat one in only {{e1.mae_below_flat_cells}} of {{e1.n_cells}} model × condition cells, by at most {{e1.max_mae_gain}} in mean
+absolute error. Harder distractors did not
 steepen the curve. Both hypotheses are refuted and, by the stop rule we set before the run, the study
 ends here. In our data, position effects among capable tools exist but are family-specific and mostly small,
 which gives no support for per-model click-model corrections for tool lists of this kind.
@@ -154,8 +155,9 @@ from `results/E0b_fit.json` by `scripts/18_figures.py`.*
 had a positional curve in any of the {{e1.n_cells}} cells at the corrected level; the smallest p was
 {{e1.min_p}} ({{e1.min_p_where}}). No K was therefore testable and neither model supports H1, so H1 is
 **{{e1.H1}}**. The transfer test fails on its own terms as well: the curve transferred from the
-other family predicted tool A's share better than a flat curve in {{e1.beats_flat_cells}} of
-{{e1.n_cells}} cells. H1b is **{{e1.H1b}}**: the hard tier was not steeper (Δ spread = {{e1.haiku-5.5.h1b.delta}}
+other family predicted tool A's share better than a flat curve in {{e1.mae_below_flat_cells}} of
+{{e1.n_cells}} cells, by at most {{e1.max_mae_gain}}, and in no cell where the curve was positional, so
+{{e1.beats_flat_cells}} cells meet the rule's transfer condition. H1b is **{{e1.H1b}}**: the hard tier was not steeper (Δ spread = {{e1.haiku-5.5.h1b.delta}}
 {{e1.haiku-5.5.h1b.delta_ci}} for Haiku 5.5 and {{e1.qwen3.5-9b.h1b.delta}}
 {{e1.qwen3.5-9b.h1b.delta_ci}} for Qwen3.5-9B). Wrong-tool choices stayed rare
 ({{e1.out.haiku-5.5.wrong}} of {{e1.out.haiku-5.5.chosen}} and {{e1.out.qwen3.5-9b.wrong}} of

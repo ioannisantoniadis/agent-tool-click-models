@@ -59,8 +59,8 @@ combinations. First, was there any position effect at all? With both families po
 curve passed the preregistered likelihood-ratio test, at a threshold corrected for the
 8 comparisons. Second, does a curve carry over? A curve fitted on one family was used to
 predict how often the measured tool was chosen in each of the first five slots on the other, scored
-by the average error. It beat simply assuming no position effect in
-0 of the 8. And with five tools, the comparison the preregistration named, position did not
+by the average error. It beat simply assuming no position effect in only
+1 of the 8, by at most 0.001, and never where a curve had passed the first test. And with five tools, the comparison the preregistration named, position did not
 matter more in hard lists than in easier ones. Neither hypothesis reached the bar the preregistration set, which it calls
 "refuted", and the stop rule (stop if no curve beats ignoring position) ended the study.
 

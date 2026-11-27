@@ -151,6 +151,8 @@
  "e1.haiku-5.5.h1b.spread_50": "0.33",
  "e1.haiku-5.5.h1b.spread_hard": "0.23",
  "e1.haiku-5.5.supports_H1": "no",
+ "e1.mae_below_flat_cells": "1",
+ "e1.max_mae_gain": "0.001",
  "e1.min_p": "0.009",
  "e1.min_p_where": "Haiku 5.5, K = 20, 50% tier",
  "e1.n_cells": "8",

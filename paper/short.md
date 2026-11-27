@@ -21,8 +21,9 @@ on one family only and not replicated on another, position decided which one was
 Sonnet 5.5 and Qwen3.5-9B (likelihood-ratio p = 3.6 × 10^-12 and
 3.5 × 10^-14 at K = 20). In the preregistered minimal
 experiment on two further families, however, no curve of Haiku 5.5 or Qwen3.5-9B was positional at the
-corrected level (smallest p = 0.009), and in none of 8 model × condition cells did
-a transferred position curve predict choices better than a flat one. Harder distractors did not
+corrected level (smallest p = 0.009), and a transferred position curve predicted choices better than a
+flat one in only 1 of 8 model × condition cells, by at most 0.001 in mean
+absolute error. Harder distractors did not
 steepen the curve. Both hypotheses are refuted and, by the stop rule we set before the run, the study
 ends here. In our data, position effects among capable tools exist but are family-specific and mostly small,
 which gives no support for per-model click-model corrections for tool lists of this kind.
@@ -161,8 +162,9 @@ from `results/E0b_fit.json` by `scripts/18_figures.py`.*
 had a positional curve in any of the 8 cells at the corrected level; the smallest p was
 0.009 (Haiku 5.5, K = 20, 50% tier). No K was therefore testable and neither model supports H1, so H1 is
 **refuted**. The transfer test fails on its own terms as well: the curve transferred from the
-other family predicted tool A's share better than a flat curve in 0 of
-8 cells. H1b is **refuted**: the hard tier was not steeper (Δ spread = -0.11
+other family predicted tool A's share better than a flat curve in 1 of
+8 cells, by at most 0.001, and in no cell where the curve was positional, so
+0 cells meet the rule's transfer condition. H1b is **refuted**: the hard tier was not steeper (Δ spread = -0.11
 [-0.37, 0.11] for Haiku 5.5 and -0.06
 [-0.32, 0.15] for Qwen3.5-9B). Wrong-tool choices stayed rare
 (15 of 9,317 and 68 of

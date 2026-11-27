@@ -132,7 +132,7 @@ def _e1(n: dict, h1: dict) -> None:
     n["e1.beats_flat_cells"] = count(sum(len(v) for v in dec["beats_flat_cells"].values()))
     rows = ["| Model | K / tier | Accuracy c3 / c10 | LR test p | Positional | Transfer MAE | Flat MAE | Earlier-tool share [95% CI] |",
             "|---|---|---|---|---|---|---|---|"]
-    ps, n_positional, n_mae_ok, n_above_half, n_famdiff = [], 0, 0, 0, 0
+    ps, n_positional, n_mae_ok, n_above_half, n_famdiff, gains = [], 0, 0, 0, 0, []
     for m, v in h1["models"].items():
         n[f"e1.{m}.supports_H1"] = "yes" if v["h1"]["supports"] else "no"
         b = v["h1b"]
@@ -148,6 +148,7 @@ def _e1(n: dict, h1: dict) -> None:
             ps.append((p, m, cell))
             n_positional += bool(c["positional"])
             n_mae_ok += c["mae"] <= 0.05
+            gains.append(c["mae_flat"] - c["mae"])  # > 0: the transferred curve's error is below the flat one's
             n_above_half += cs["earlier_share_lo"] > 0.5
             n[f"{k}.p"] = pval(p)
             n[f"{k}.mae"] = f3(c["mae"])
@@ -183,6 +184,8 @@ def _e1(n: dict, h1: dict) -> None:
     n["e1.min_p_where"] = f"{name(m)}, K = {cell.split('/')[0][1:]}, {'hard' if cell.endswith('hard') else '50%'} tier"
     n["e1.n_cells"] = count(len(ps))
     n["e1.n_positional"] = count(n_positional)
+    n["e1.mae_below_flat_cells"] = count(sum(g > 0 for g in gains))  # whatever the rule: positional or not
+    n["e1.max_mae_gain"] = f3(max(max(gains), 0.0))
     n["e1.n_mae_ok"] = count(n_mae_ok)
     n["e1.n_share_above_half"] = count(n_above_half)
     n["e1.n_famdiff_excl0"] = count(n_famdiff)
