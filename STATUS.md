@@ -36,7 +36,7 @@ approved:                # the author's approvals: the id of a request, its hard
   - {id: blog-publish, limit: $0, date: 2026-11-27, choice: "(c) close without publishing; the draft stays in the repository"}
 declined: []             # requests the author turned down: {id, date, note}
 ladder: {rung: written-up, reached: {preregistered: 2026-10-27, minimal-experiment-run: 2026-11-08, written-up: 2026-11-10}}   # the output ladder: the rung reached, and the date of each (CLAUDE.md, How to work)
-run: {started: 2026-11-27T03:10:00Z, step: "done: blog post drafted, tested and reviewed ($0)", finished: 2026-11-27T03:41:00Z}   # the execution agent's run journal (CLAUDE.md, Interruptions)
+run: {started: 2026-11-28T03:08:00Z, step: "closing the project (blog-publish (c)); correcting the 0-of-8 claim outside the paper ($0)", finished: null}   # the execution agent's run journal (CLAUDE.md, Interruptions)
 ---
 
 # Status: Agents Are Users Too: Click Models for How LLM Agents Pick Tools From a Ranked List
