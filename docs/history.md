@@ -340,3 +340,4 @@ If only gated work is left, say so in the log and stop for that day.
   `audit-wording` request from `needs` (its approval stays under `approved`). Nothing is waiting for
   approval; the blog-post decision is yours, and until then daily runs stay this light. Next
   checkpoint set to 2026-11-22 as a reminder, not a deadline.
+- 2026-11-15 (Claude, in a session with the author): the garden's kit was updated (idea-garden #99), so this repo has a new `CLAUDE.md`, a new `WRITING.md` and a daily test workflow; read both files before working. Before other work, the next run brings this file to the template in `STATUS.template.md` (Now, Waiting for the author, the last ten log entries with older ones moved to `docs/history.md`, Execution agent, How this file works), keeping everything in the front matter, then deletes the template. If the test workflow fails, making it pass is the next deliverable.

@@ -34,7 +34,9 @@ later. The facts come from `docs/history.md`, `BUDGET.md`, `experiments/LOG.md` 
   E0's rule would have misjudged it, so E0b got its own rule as a dated deviation.
 - **2026-11-08, E1** ($4.39 of $10). The author cut E1 to two cheap models. No position curve learned
   on one tool family predicted another better than ignoring position. H1 and H1b were refuted, and the
-  author's stop rule ended the study.
+  author's stop rule ended the study. *(Corrected 2026-11-28: in one of the 8 cells, a curve that
+  was not itself positional predicted slightly better than ignoring position, by 0.001 in mean
+  absolute error; no cell met the stop rule's condition, so the conclusion stands.)*
 - **2026-11-09 to 11-11.** Short paper and the account of how agents ran the study, at $0.
 
 ## What it cost

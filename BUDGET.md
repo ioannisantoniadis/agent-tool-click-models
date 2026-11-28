@@ -20,7 +20,7 @@ were never logged are marked so rather than estimated after the fact.
 | Who | Task | Request | Planned | Actual |
 |---|---|---|---|---|
 | The author | Hand check of the 90 near-miss tools (2026-11-04) | `catalog-design` | not stated | not recorded |
-| The author | Edit and publish the blog post | `blog-post` | about 1–2 hours (estimate) | pending |
+| The author | Read the blog-post draft and decide (2026-11-27: not published) | `blog-post`, `blog-publish` | about 1–2 hours (estimate, to edit and publish) | not recorded; editing and publishing not done |
 
 ## Loaded credit
 
@@ -29,4 +29,4 @@ free request (`CLAUDE.md`, *Spending*). For an OpenRouter key, its remaining lim
 
 | Provider | Balance or remaining limit | Read on |
 |---|---|---|
-| | | |
+| OpenRouter (`pilot-api` key) | $12.47 remaining of the $30 limit ($17.53 used) | 2026-11-28 |
