@@ -4,7 +4,7 @@
 name: 'garden-tool-click-models: execution agent'
 trigger_id: trig_01VPHUTCm6nwV7UGk9HPCtkf
 schedule: 0 3 * * *
-enabled: false
+enabled: false  # paused 2026-11-28: the project closed (stopped, written up)
 model: claude-opus-5-5
 effort: high
 tools:
